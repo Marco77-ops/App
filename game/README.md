@@ -31,6 +31,8 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
+| `scripts/low_poly.gd` | Baut Tannen, Stümpfe, Felsen und Berge als Low-Poly-Meshes im Code |
+| `scripts/scenery.gd` | Kulisse: Berge am Horizont, Felsen |
 | `scripts/sfx.gd` | Autoload `Sfx`: Töne, im Code erzeugt |
 | `scripts/fx.gd` | Autoload `Fx`: Späne und Schneewolken |
 | `scripts/hud.gd` | Anzeige |

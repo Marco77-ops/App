@@ -16,15 +16,20 @@ const PUSH_STRENGTH := 4.5
 
 var hp := MAX_HP
 var size := 1.0
+## Welche Form aus LowPoly.FIR_VARIANTS dieser Baum hat. Wird beim Pflanzen gesetzt.
+var variant := 0
 var falling := false
 
 var _fall_time := 0.0
 var _fall_direction := Vector3.FORWARD
 
 @onready var model: Node3D = $Model
+@onready var mesh: MeshInstance3D = $Model/Mesh
 
 
 func _ready() -> void:
+	# Das Modell kommt aus dem Code (siehe low_poly.gd), deshalb ist die Szene im Editor leer.
+	mesh.mesh = LowPoly.fir(variant)
 	model.scale = Vector3.ONE * size
 	model.rotation.y = randf() * TAU
 	set_physics_process(false)
@@ -56,6 +61,7 @@ func _start_fall(from: Vector3) -> void:
 	direction = direction.normalized() if direction.length() > 0.01 else Vector3.FORWARD
 	collision_layer = FALLING_LAYER
 	collision_mask = WORLD_MASK
+	_leave_stump()
 	freeze = false
 	# Dämpfung, damit der Stamm nach dem Aufschlag liegen bleibt und nicht wegrollt.
 	linear_damp = 1.0
@@ -64,6 +70,14 @@ func _start_fall(from: Vector3) -> void:
 	set_physics_process(true)
 	Sfx.play(&"crack", -8.0)
 	GameState.tree_felled()
+
+
+func _leave_stump() -> void:
+	var stump := MeshInstance3D.new()
+	stump.mesh = LowPoly.stump()
+	stump.position = position
+	stump.scale = Vector3.ONE * size
+	get_parent().add_child(stump)
 
 
 func _physics_process(delta: float) -> void:

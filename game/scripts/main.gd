@@ -2,10 +2,10 @@ extends Node3D
 ## Hauptszene: pflanzt den Wald, verdrahtet die Verkaufszone und lässt es schneien.
 
 const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
-const TREE_COUNT := 140
+const TREE_COUNT := 380
 const WORLD_SIZE := 150.0
-const CLEARING_RADIUS := 15.0
-const MIN_TREE_DISTANCE := 3.2
+const CLEARING_RADIUS := 13.0
+const MIN_TREE_DISTANCE := 2.3
 
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
@@ -38,7 +38,8 @@ func _plant_forest() -> void:
 			continue
 		spots.append(spot)
 		var tree: Node3D = TREE_SCENE.instantiate()
-		tree.size = randf_range(0.8, 1.4)
+		tree.size = randf_range(0.8, 1.5)
+		tree.variant = randi() % LowPoly.FIR_VARIANTS.size()
 		tree.position = Vector3(spot.x, 0.0, spot.y)
 		forest.add_child(tree)
 	GameState.register_trees(spots.size())

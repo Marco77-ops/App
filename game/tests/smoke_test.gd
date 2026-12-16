@@ -14,7 +14,7 @@ func _ready() -> void:
 	await _frames(3)
 	var player: CharacterBody3D = get_tree().get_first_node_in_group("player")
 	var total := GameState.trees_total
-	_check(total > 100, "Wald gepflanzt (%d Bäume)" % total)
+	_check(total > 300, "Wald gepflanzt (%d Bäume)" % total)
 
 	var tree: Node3D = get_tree().get_first_node_in_group("tree")
 	var tree_pos: Vector3 = tree.global_position
