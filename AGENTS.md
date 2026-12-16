@@ -20,6 +20,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 | `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben und "Fertig, wenn" | Ja, Status pflegen |
 | `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen (E) und offene Punkte (O) | Nur ergänzen, nichts still umwerfen |
 | `docs/KONZEPT.md` | Spielkonzept und Story-Ideen | Ja |
+| `docs/entwuerfe/` | Vorschläge mit Varianten, über die das Team noch entscheidet | Ja |
 | `docs/TECHNIK.md` | Engine-Vergleich und Marktlage mit Quellen | Ja |
 | `3d/` | Alter Browser-Prototyp (Three.js), nur Anschauung | Nein, eingefroren |
 | `index.html`, `js/`, `css/`, `scripts/` | 2D-Clicker, geht von `main` live auf GitHub Pages | Nur auf ausdrücklichen Wunsch |
@@ -31,7 +32,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
    Entscheidungen nicht neu aufrollen.
 2. In `docs/PLAN.md` die oberste offene Aufgabe der aktuellen Phase nehmen,
    außer der Mensch nennt eine andere.
-3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O11), erst nachfragen.
+3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O16), erst nachfragen.
 4. Vor dem Bauen klären, was gewollt ist, und Beispiele zeigen, wie in
    `docs/ARBEITSWEISE.md` beschrieben. Dann Spec, dann Tests, dann Code.
 5. Eine Aufgabe aus dem Plan ist eine Sitzung. Für die nächste Aufgabe neu anfangen.

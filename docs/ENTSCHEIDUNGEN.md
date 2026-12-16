@@ -38,6 +38,11 @@ Bitte Anmerkungen direkt unter den jeweiligen Punkt schreiben, mit Namen.
 Zehn Vorschläge stehen in [KONZEPT.md](KONZEPT.md). Der Vorschlag "Santa ist pleite"
 ist abgelehnt. Die Entscheidung fällt gemeinsam und blockiert Phase 1 bis 4 nicht.
 
+- Alexandros (16.12.2026): Bleibt offen, es bleibt bei den zehn Ideen. Vieles wirkt schnell
+  kitschig, das soll die Story nicht sein. Welche vier Fragen die Story beantworten muss,
+  steht in [entwuerfe/vier-weichen.md](entwuerfe/vier-weichen.md).
+- Hinweis: Grinch und Rudolph sind geschützte Figuren. Die Ideen 4 und 7 brauchen für Steam
+  eigene Namen. Das ist eine Einschätzung, keine Rechtsberatung.
 - Anmerkungen:
 
 ### O2 Wer übernimmt was?
@@ -127,3 +132,83 @@ Zwei Umzüge, die bestehende Dateien verschieben und deshalb abgesprochen sein m
    Live-Seite und ist seine Entscheidung.
 
 - Anmerkungen:
+
+### O12 bis O16: Vier Weichen für das Konzept
+
+Das Konzept hat ein gutes Gerüst, aber die Teile hängen noch nicht zusammen: Holz wird nur
+verkauft, Gebäude gibt es nur fürs Geld. Dazu liegt ein ausgearbeiteter Vorschlag mit
+Varianten, Beispielen und Recherche vor (Claude im Auftrag von Alexandros, 16.12.2026):
+
+- Zum Lesen: [entwuerfe/vier-weichen.md](entwuerfe/vier-weichen.md)
+- Zum Durchklicken: `docs/entwuerfe/vier-weichen.html` nach dem Pull im Browser öffnen
+
+Alexandros entscheidet diese Punkte nicht allein. Bitte jeweils Buchstabe und Namen eintragen.
+Die Punkte blockieren Phase 2 nicht. O12, O14 und O15 sollten vor Phase 3 geklärt sein, weil
+sie bestimmen, welche Gebäude gebaut werden.
+
+### O12 Wofür wird das Holz gebraucht?
+
+| Variante | Kurz |
+|----------|------|
+| A Nur fürs Geld | Alles wird verkauft, wie heute |
+| B Das Dorf wächst mit | Jedes gebaute Haus bringt vier Elfen, die mitarbeiten. Das Dorf entsteht auf dem Kahlschlag. Je Haus die Wahl: einziehen lassen oder verkaufen. |
+| C Die Großbaustelle | Ein riesiges Bauwerk verlangt Lieferungen in Etappen |
+
+Vorschlag: B, weil nur dort Fällen, Verarbeiten, Bauen und Helfer ein Kreis sind.
+
+- Marco:
+- Emre:
+- Alexandros:
+
+### O13 Welcher Humor-Ton?
+
+| Variante | Beispiel: der erste Baum mit der Nagelfeile |
+|----------|---------------------------------------------|
+| A Trocken-amtlich | "Baum 1 von 2.000 gefällt. Dauer: 48 Sekunden. Bei diesem Tempo fertig in 27 Stunden. Pausen nicht eingerechnet." |
+| B Lakonische Stimme | "Ein Baum. Mit einer Nagelfeile. Ich sag dazu nichts." |
+| C Herzlich-schräg | "Juhu, dein erster Baum! Die anderen Tannen zittern schon!" |
+
+Vorschlag: A als Grundton, B sparsam für große Momente. Dazu fünf Regeln gegen Albernheit,
+siehe Vorschlag.
+
+- Marco:
+- Emre:
+- Alexandros:
+
+### O14 Wie wird der Spieler durchs Spiel geführt?
+
+| Variante | Kurz |
+|----------|------|
+| A Adventskalender plus Baum | 24 Türchen als Meilensteine, die nach Ziel aufgehen, nicht nach Uhrzeit. Verbesserungen hängen als Kugeln an einem Weihnachtsbaum in der Zentrale (das ist der Fähigkeitenbaum aus P3-06). |
+| B Nur der Fähigkeitenbaum | Freie Wahl, wie bisher geplant |
+| C Das Auftragsbuch | Bestellungen an der Zentrale schalten Neues frei |
+
+Vorschlag: A. Man weiß immer, was als Nächstes kommt, und Türchen 24 ist das Ende.
+
+- Marco:
+- Emre:
+- Alexandros:
+
+### O15 Wie tief geht die Produktkette?
+
+| Variante | Umfang |
+|----------|--------|
+| A Schlank | 3 Waren, 2 Gebäude: Stamm, Bretter, Haus |
+| B Nichts wird weggeworfen | 9 Waren, 5 Gebäude: dazu Balken, Späne fürs Heizwerk, Tannengrün für Adventskränze, Möbel |
+| C Tief | Über 15 Waren mit Papier, Pellets, Strom, Holzarten |
+
+Vorschlag: B, in Stufen gebaut. Erst A, dann das Heizwerk, dann der Rest.
+
+- Marco:
+- Emre:
+- Alexandros:
+
+### O16 Weitere Ideen: Was kommt wann?
+
+15 Ideen mit Vorschlag "Erster Release", "Später" oder "Raus" stehen im Vorschlag unter
+"Was noch geht", zum Beispiel Fundsachen in Bäumen, Deko mit Zweck und die Baumschule nach
+dem Ende. Bitte eintragen, was ihr anders einsortieren würdet.
+
+- Marco:
+- Emre:
+- Alexandros:

@@ -2,6 +2,11 @@
 
 Arbeitstitel: **Santas Tannenfabrik**. Ein Low-Poly-Spiel in Ego-Sicht für Steam.
 
+> **Vorschlag zur Ausarbeitung:** Wie die Teile dieses Konzepts zusammenhängen sollen
+> (wofür das Holz gebraucht wird, Humor-Ton, Führung durchs Spiel, Produktkette), steht mit
+> Varianten in [entwuerfe/vier-weichen.md](entwuerfe/vier-weichen.md). Entschieden ist davon
+> noch nichts, siehe O12 bis O16 in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md).
+
 ## Die Idee in einem Satz
 
 Der Spieler fällt jeden Baum eines riesigen Winterwaldes, erst quälend langsam
