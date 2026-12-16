@@ -11,6 +11,14 @@ const LOGS_PER_TREE := 3
 ## Lebenspunkte eines Baums.
 const TREE_HP := 60.0
 
+## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
+## und Mindestabstand zwischen zwei Bäumen. Gemessen läuft die Darstellung auch mit
+## 2.000 Bäumen auf 340 Metern flüssig (siehe docs/PLAN.md, P2-10).
+const TREE_COUNT := 380
+const WORLD_SIZE := 150.0
+const CLEARING_RADIUS := 13.0
+const MIN_TREE_DISTANCE := 2.3
+
 ## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
 ## "style" bestimmt Aussehen, Animation und Ton (siehe tool_view.gd und sfx.gd).
 const TOOLS: Array[Dictionary] = [

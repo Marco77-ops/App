@@ -4,8 +4,6 @@ extends Node3D
 const MOUNTAIN_COUNT := 16
 const MOUNTAIN_DISTANCE := 165.0
 const ROCK_COUNT := 45
-const WORLD_SIZE := 150.0
-const CLEARING_RADIUS := 15.0
 
 
 func _ready() -> void:
@@ -26,11 +24,11 @@ func _add_mountains() -> void:
 
 
 func _add_rocks() -> void:
-	var half := WORLD_SIZE / 2.0
+	var half := Balance.WORLD_SIZE / 2.0
 	var placed := 0
 	while placed < ROCK_COUNT:
 		var spot := Vector3(randf_range(-half, half), 0.0, randf_range(-half, half))
-		if spot.length() < CLEARING_RADIUS:
+		if spot.length() < Balance.CLEARING_RADIUS + 2.0:
 			continue
 		placed += 1
 		var size := randf_range(0.4, 1.3)

@@ -76,6 +76,8 @@ environment = SubResource("env")
 transform = Transform3D(0.866, -0.383, 0.321, 0, 0.643, 0.766, -0.5, -0.663, 0.557, 0, 20, 0)
 light_color = Color(1, 0.95, 0.85, 1)
 shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
 
 [node name="Boden" type="StaticBody3D" parent="."]
 

@@ -3,10 +3,6 @@ extends Node3D
 ## und speichert regelmäßig den Spielstand.
 
 const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
-const TREE_COUNT := 380
-const WORLD_SIZE := 150.0
-const CLEARING_RADIUS := 13.0
-const MIN_TREE_DISTANCE := 2.3
 const AUTOSAVE_SECONDS := 20.0
 
 @onready var forest: Node3D = $Wald
@@ -58,16 +54,16 @@ func _plant_forest() -> void:
 	rng.seed = GameState.world_seed
 	var left := 0
 	var spots: Array[Vector2] = []
-	var half := WORLD_SIZE / 2.0
+	var half := Balance.WORLD_SIZE / 2.0
 	var tries := 0
-	while spots.size() < TREE_COUNT and tries < 20000:
+	while spots.size() < Balance.TREE_COUNT and tries < Balance.TREE_COUNT * 100:
 		tries += 1
 		var spot := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
-		if spot.length() < CLEARING_RADIUS:
+		if spot.length() < Balance.CLEARING_RADIUS:
 			continue
 		var free := true
 		for other in spots:
-			if spot.distance_to(other) < MIN_TREE_DISTANCE:
+			if spot.distance_to(other) < Balance.MIN_TREE_DISTANCE:
 				free = false
 				break
 		if not free:

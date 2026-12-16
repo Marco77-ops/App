@@ -79,7 +79,13 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
   - Mit Balance-Test: Ein Unit-Test rechnet die ersten zehn Minuten nur mit Zahlen durch und prüft
     Ziele wie "die Axt ist nach vier bis sieben Minuten erreichbar". Die Zielwerte legt die Spec fest.
 - [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)
-- [ ] `P2-10` Wald aus vielen Bäumen performant darstellen (Ziel: 2.000 Bäume flüssig)
+- [x] `P2-10` Wald aus vielen Bäumen performant darstellen (Ziel: 2.000 Bäume flüssig)
+  - Gemessen am 16.12.2026 auf Intel Iris Plus, Fenster 1280x720, Blick von der Zentrale:
+    380 Bäume 7 ms Grafikzeit pro Bild, 2.000 Bäume auf 340 m erst 13,4 ms, nach Begrenzen der
+    Schatten auf 60 m rund 11,5 ms (ohne Schatten 4,5 ms). Das Ziel von 16,6 ms ist damit erreicht.
+  - Nicht gemessen: Vollbild in höherer Auflösung und die Rechenzeit der Physik. Wird es dort eng,
+    ist der nächste Schritt, ferne Bäume als MultiMesh zu zeichnen.
+  - Der Wald bleibt bei 380 Bäumen. Größe und Anzahl stehen in `game/data/balance.gd`.
 
 Fertig, wenn: Ein neuer Spieler versteht ohne Erklärung, was zu tun ist, kauft
 innerhalb von zehn Minuten die Axt und will weiterspielen. Spielstand übersteht
