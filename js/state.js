@@ -7,6 +7,32 @@ const PRICE = 10;                          // € pro verkauftem Baum
 const SAVE_KEY = "tannenfabrik_v2";
 const MAX_OFFLINE_HOURS = 12;              // Max. Offline-Progress
 
+/* Balancing-Konfiguration — zentraler Ort für alle Spielzahlen */
+const BALANCING = {
+  // Klick-Werkzeug
+  sharpBaseCost: 30,
+  sharpFactor: 1.8,
+  sharpDamagePerLevel: 0.25,
+  // Passive Produktion
+  elfBaseCost: 60,
+  elfFactor: 1.40,
+  elfBaseRate: 0.06,        // Bäume/Sek pro Elf (Stufe 0)
+  elfLevelFactor: 2.5,
+  // Rentier
+  rentierBaseCost: 300,
+  rentierFactor: 1.65,
+  rentierRate: 0.6,
+  // Schlitten
+  sledBaseCost: 1500,
+  sledFactor: 1.75,
+  sledRate: 3.0,
+  // Prestige
+  starBaseCost: 12000,
+  starFactor: 1.4,
+  starBonus: 0.30,          // +30 % pro Stern
+  starClickBonus: 0.10,     // +10 % Klick-Schaden pro Stern
+};
+
 const TOOLS = [
   {name:"Nagelfeile",    baseCost:0,   hint:"Maustaste halten und kurz hin und her feilen."},
   {name:"Handsäge",      baseCost:120, hint:"Maustaste halten und in langen Zügen sägen."},
@@ -63,21 +89,25 @@ function offlineProgress() {
 
 /** Aktuelle Bäume pro Sekunde (Elfen + Rentier + Schlitten + Sterne). */
 function elfRate() {
-  const base = S.elves * 0.05 * (1 + S.level);
-  const rentier = S.rentiers * 0.8;
-  const sled = S.sleds * 4.0;
-  const starBonus = 1 + S.stars * 0.25;
+  const base = S.elves * BALANCING.elfBaseRate * (1 + S.level);
+  const rentier = S.rentiers * BALANCING.rentierRate;
+  const sled = S.sleds * BALANCING.sledRate;
+  const starBonus = 1 + S.stars * BALANCING.starBonus;
   return (base + rentier + sled) * starBonus;
 }
 
 /** Kostenfunktionen (exponentiell steigend — klassischer Idle-Loop). */
 const costs = {
-  sharp: () => Math.round(30 * 1.8 ** S.sharp),
-  elf: () => Math.round(50 * 1.35 ** S.elves),
-  level: () => Math.round(200 * 2.5 ** S.level),
-  rentier: () => Math.round(120 * 1.6 ** S.rentiers),
-  sled: () => Math.round(600 * 1.9 ** S.sleds),
+  sharp: () => Math.round(BALANCING.sharpBaseCost * BALANCING.sharpFactor ** S.sharp),
+  elf:   () => Math.round(BALANCING.elfBaseCost * BALANCING.elfFactor ** S.elves),
+  level: () => Math.round(200 * BALANCING.elfLevelFactor ** S.level),
+  rentier: () => Math.round(BALANCING.rentierBaseCost * BALANCING.rentierFactor ** S.rentiers),
+  sled: () => Math.round(BALANCING.sledBaseCost * BALANCING.sledFactor ** S.sleds),
 };
+
+function prestigeCost() {
+  return Math.round(BALANCING.starBaseCost * BALANCING.starFactor ** S.stars);
+}
 
 /** Ein Baum wird verkauft. */
 function sell(n) {
@@ -89,7 +119,7 @@ function sell(n) {
 // Export für andere Module (window-Objekt als einfaches Modul-System)
 window.GameState = {
   S, TOOLS, PRICE, save, fresh,
-  secondsSinceLastSave, offlineProgress, elfRate, costs, sell,
+  secondsSinceLastSave, offlineProgress, elfRate, costs, prestigeCost, sell,
   get money() { return S.money; },
   set money(v) { S.money = v; },
   get sold() { return S.sold; },

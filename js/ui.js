@@ -102,10 +102,15 @@ function renderShop() {
   $("automation").appendChild(levelBtn);
 
   const rentierBtn = document.createElement("button");
-  rentierBtn.textContent = `Rentier (${GS.S.rentiers})`;
+  const rentierUnlocked = GS.S.owned > 2;
+  rentierBtn.disabled = !rentierUnlocked || GS.S.money < GS.costs.rentier();
+  rentierBtn.textContent = rentierUnlocked
+    ? `Rentier (${GS.S.rentiers})`
+    : "Rentier (erst Axt kaufen)";
   rentierBtn.innerHTML += ` <span class="price">${GS.costs.rentier().toLocaleString("de-DE")} €</span>`;
   rentierBtn.dataset.cost = GS.costs.rentier();
   rentierBtn.onclick = () => {
+    if (!rentierUnlocked) { GA.playError(); return false; }
     if (GS.S.money < GS.costs.rentier()) { GA.playError(); return false; }
     GS.S.money -= GS.costs.rentier();
     GS.S.rentiers++;
@@ -183,7 +188,7 @@ function renderOffline() {
 function renderPrestige() {
   const GS = window.GameState;
   const GA = window.GameAudio;
-  const cost = Math.round(10000 * 1.5 ** GS.S.stars);
+  const cost = GS.prestigeCost();
 
   const btn = $("prestigeBtn");
   btn.textContent = `Stern kaufen (${cost.toLocaleString("de-DE")} €)`;

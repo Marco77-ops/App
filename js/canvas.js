@@ -171,7 +171,7 @@ c.onpointermove = (e) => {
       if (stroke > 120) { hit(34); wind = 0; stroke = 0; }
     }
   } else if (GS.S.tool === 3) {
-    if (v < 0.8) hit(Math.abs(dx) * 0.25);
+    if (v < 0.8) hit(Math.max(4, Math.abs(dx) * 0.25));
     else { msg = "Zu hastig, die Säge verkantet!"; msgT = 90; }
   } else if (GS.S.tool === 4) {
     hit(4);

@@ -12,6 +12,10 @@ const ACHIEVEMENTS = [
   { id: "rentier", name: "Rentier", desc: "Kaufe ein Rentier.", reward: 3 },
   { id: "prestige", name: "Sternenstaub", desc: "Erhalte deinen ersten Weihnachtsstern.", reward: 5 },
   { id: "million", name: "Millionär", desc: "Erreiche 1.000.000 €.", reward: 10 },
+  { id: "forest_king", name: "Waldkönig", desc: "Verkaufe 10.000 Bäume.", reward: 5 },
+  { id: "elf_legion", name: "Elfenlegion", desc: "Stelle 50 Elfen ein.", reward: 5 },
+  { id: "sled_fleet", name: "Schlittenflotte", desc: "Kaufe 10 Schlitten.", reward: 5 },
+  { id: "tycoon", name: "Tannen-Tycoon", desc: "Erreiche 10.000.000 €.", reward: 10 },
 ];
 
 let achieved = new Set();
@@ -64,6 +68,10 @@ function checkCondition(a) {
     case "rentier": return S.rentiers >= 1;
     case "prestige": return S.stars >= 1;
     case "million": return S.money >= 1e6;
+    case "forest_king": return S.sold >= 10000;
+    case "elf_legion": return S.elves >= 50;
+    case "sled_fleet": return S.sleds >= 10;
+    case "tycoon": return S.money >= 1e7;
     default: return false;
   }
 }
