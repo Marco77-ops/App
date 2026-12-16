@@ -1,43 +1,36 @@
 /**
  * canvas.js — Canvas-Rendering und Input
- * Single Responsibility: Zeichnet die Spielwelt (Baum, Hintergrund, Partikel,
- * Werkzeug), verarbeitet Maus-/Touch-Eingaben fürs aktive Fällen und verwaltet
- * floatText-Animationen. Keine DOM-Shop-Logik, kein Speichern.
+ * Single Responsibility: Zeichnet die Spielwelt, verarbeitet Input,
+ * verwaltet floatText-Animationen. Keine DOM-Shop-Logik, kein Speichern.
  */
 const c = document.getElementById("view");
 const g = c.getContext("2d");
 
-// Spielwelt-Zustand
 let W, H;
 let hp = 100;
-let fall = 0;        // >0 wenn Baum fällt
-let down = false;    // Maustaste gedrückt
-let mx = 0, my = 0;  // Mausposition
-let last = 0;        // letzter Pointer-Event Zeitstempel
-let dir = 0;         // letzte Bewegungsrichtung
-let stroke = 0;      // aktueller Schlag-Zug (Länge)
-let wind = 0;        // Axt-Vorholbewegung
-let msg = "";        // temporäre Meldung
-let msgT = 0;        // Meldung-Timer
-let chips = [];      // Holzsplitter
-let elfAcc = 0;      // angesammelte Elf-Produktion
-let shake = 0;       // Screen-Shake
-let offlineShown = false;
+let fall = 0;
+let down = false;
+let mx = 0, my = 0;
+let last = 0;
+let dir = 0;
+let stroke = 0;
+let wind = 0;
+let msg = "";
+let msgT = 0;
+let chips = [];
+let shake = 0;
 
 const floatTexts = [];
 
-/** Baut Canvas auf Fenstergröße. */
 function resize() {
   W = c.width = c.clientWidth;
   H = c.height = c.clientHeight;
 }
 
-/** Ein Schadens-/Geld-Text der nach oben schwebt. */
 function floatText(txt, x, y, color) {
   floatTexts.push({ txt, x, y, life: 60, color });
 }
 
-/** Zeichnet alle schwebenden Texte. */
 function drawFloats() {
   for (let i = floatTexts.length - 1; i >= 0; i--) {
     const f = floatTexts[i];
@@ -73,13 +66,10 @@ function tree(x, y, s, col) {
   }
 }
 
-/** Zeichnet das aktuell ausgewählte Werkzeug am Mauszeiger. */
 function drawTool() {
   const GS = window.GameState;
-  const tool = GS.TOOLS[Math.min(GS.S.tool, GS.TOOLS.length - 1)];
   const x = down ? mx : W / 2 + 90;
   const y = down ? Math.max(my, H * 0.55) : H * 0.78;
-
   g.lineCap = "round";
   g.strokeStyle = "#b3262d";
   g.lineWidth = 70;
@@ -87,13 +77,11 @@ function drawTool() {
   g.moveTo(W * 0.85, H + 40);
   g.lineTo(x + 90, y + 60);
   g.stroke();
-
   g.strokeStyle = "#fff";
   g.beginPath();
   g.moveTo(x + 105, y + 70);
   g.lineTo(x + 85, y + 57);
   g.stroke();
-
   if (GS.S.tool === 0) {
     box("#d8a7b1", x - 70, y - 5, 110, 11);
     box("#555", x + 40, y - 8, 40, 17);
@@ -106,7 +94,40 @@ function drawTool() {
   if (GS.S.tool === 2) {
     box("#8a5a32", x - 70, y - 8, 170, 16);
     poly("#c8d0d4", [x - 110, y - 50], [x - 60, y - 20], [x - 60, y + 20], [x - 110, y + 50]);
-// --- Pointer-Events (aktives Fällen) ---
+  }
+  if (GS.S.tool === 3) {
+    box("#555", x - 180, y - 16, 200, 32);
+    box("#e8731c", x + 10, y - 40, 100, 75);
+  }
+  if (GS.S.tool === 4) {
+    poly("#b3262d", [x - 40, y + 10], [x, y - 30], [x + 40, y + 10]);
+    box("#f2c14e", x - 12, y - 10, 24, 14);
+  }
+  if (GS.S.tool === 5) {
+    box("#e8731c", x - 90, y - 20, 180, 40);
+    poly("#fff", [x - 70, y + 10], [x, y - 30], [x + 70, y + 10]);
+  }
+  g.fillStyle = "#2f6b45";
+  g.beginPath();
+  g.arc(x + 75, y + 28, 34, 0, 7);
+  g.fill();
+}
+
+function hit(d) {
+  if (fall) return;
+  const GS = window.GameState;
+  hp -= d * (1 + 0.25 * GS.S.sharp) * (1 + GS.S.stars * 0.1);
+  shake = 6;
+  for (let i = 0; i < 4; i++) {
+    chips.push({ x: W / 2, y: H * 0.72, vx: Math.random() * 8 - 4, vy: -Math.random() * 6, l: 30 });
+  }
+  if (hp <= 0) {
+    fall = 1;
+    window.GameAudio.playTreeFall();
+    floatText("Baum fällt!", W / 2, H * 0.6, "#f2c14e");
+  }
+}
+
 c.onpointerdown = (e) => {
   down = true;
   c.setPointerCapture(e.pointerId);
@@ -127,16 +148,12 @@ c.onpointermove = (e) => {
   my = e.offsetY;
   last = e.timeStamp;
   if (!down || !dx) return;
-
   const GS = window.GameState;
   const atTrunk = Math.abs(mx - W / 2) < 260 && my > H * 0.45;
   const d = Math.sign(dx);
   const v = Math.abs(dx) / dt;
-
   if (!atTrunk) { dir = 0; stroke = 0; wind = 0; return; }
-
   if (GS.S.tool < 2) {
-    // Nagelfeile / Handsäge — Richtung wechseln vollendet Schlag
     if (dir && d !== dir) {
       if (GS.S.tool === 0 && stroke > 20) hit(Math.min(stroke, 80) / 80 * 2);
       if (GS.S.tool === 1) {
@@ -148,35 +165,26 @@ c.onpointermove = (e) => {
     dir = d;
     stroke += Math.abs(dx);
   } else if (GS.S.tool === 2) {
-    // Axt — ausholen (rechts), dann schnell nach links schlagen
     if (dx > 0) wind = Math.min(250, wind + dx);
     else if (v > 1.2 && wind >= 100) {
       stroke += -dx;
       if (stroke > 120) { hit(34); wind = 0; stroke = 0; }
     }
   } else if (GS.S.tool === 3) {
-    // Kettensäge — langsam, sonst verkantet
     if (v < 0.8) hit(Math.abs(dx) * 0.25);
     else { msg = "Zu hastig, die Säge verkantet!"; msgT = 90; }
   } else if (GS.S.tool === 4) {
-    // Rentier — direkter kleiner Schaden pro Tick
     hit(4);
   } else if (GS.S.tool === 5) {
-    // Schlitten — hoher Schaden
     hit(12);
   }
 };
 
-/** Haupt-Render-Funktion (wird pro Frame aus main.js aufgerufen). */
 function draw() {
   const GS = window.GameState;
   resize();
-
-  // Hintergrund
   box("#0b151c", 0, 0, W, H * 0.45);
   box("#142833", 0, H * 0.45, W, H * 0.55);
-
-  // Hintergrund-Wälder (Parallax-Look)
   for (let r = 0; r < 6; r++) {
     const y = H * (0.5 + r * r * 0.009);
     const s = 35 + r * 22;
@@ -186,15 +194,10 @@ function draw() {
       }
     }
   }
-
-  // Screen-Shake
   const sx = shake ? Math.random() * shake - shake / 2 : 0;
   if (shake) shake--;
-
   g.save();
   g.translate(W / 2 + sx, H * 0.82);
-
-  // Baum fällt um
   if (fall) {
     g.rotate(-fall * fall * 1.5);
     fall += 0.025;
@@ -205,12 +208,9 @@ function draw() {
       window.GameAchievements.checkAndRender();
     }
   }
-
   tree(0, 0, H * 0.75, "#1c5c3b");
   box("#f2c9a0", -H * 0.052, -H * 0.09, H * 0.105 * (1 - Math.max(0, hp) / 100), 9);
   g.restore();
-
-  // Elfen
   for (let i = 0; i < Math.min(GS.S.elves, 12); i++) {
     const x = 20 + i * 40;
     const y = H - 30 + Math.sin(Date.now() / 120 + i) * 5;
@@ -218,8 +218,6 @@ function draw() {
     box("#f2c9a0", x - 8, y - 20, 16, 14);
     poly("#b3262d", [x - 10, y - 18], [x + 10, y - 40], [x + 10, y - 18]);
   }
-
-  // Rentier-Symbole (automatisch)
   for (let i = 0; i < GS.S.rentiers; i++) {
     const x = 20 + i * 40;
     const y = H - 60;
@@ -227,8 +225,6 @@ function draw() {
     box("#f2c14e", x - 4, y - 6, 8, 6);
     poly("#b3262d", [x - 8, y - 14], [x + 4, y - 24], [x + 8, y - 14]);
   }
-
-  // Holzsplitter
   for (let i = chips.length - 1; i >= 0; i--) {
     const p = chips[i];
     p.l--;
@@ -238,19 +234,14 @@ function draw() {
     p.vy += 0.4;
     box("#d9a066", p.x, p.y, 5, 4);
   }
-
   drawTool();
   drawFloats();
-
-  // HP-Balken und Tooltip im Canvas
   box("#0008", 16, 16, Math.min(520, W - 32), 74);
   g.fillStyle = "#fff";
   g.font = "15px Trebuchet MS";
   g.fillText(GS.TOOLS[Math.min(GS.S.tool, GS.TOOLS.length - 1)].hint, 28, 42, Math.min(496, W - 56));
   box("#223a33", 28, 58, 220, 14);
   box("#f2c14e", 28, 58, 2.2 * Math.max(0, hp), 14);
-
-  // Temporäre Meldung
   if (msgT) {
     msgT--;
     g.fillStyle = "#fff";
@@ -259,42 +250,4 @@ function draw() {
 }
 
 window.GameCanvas = { draw, resize, floatText, hit };
-window.floatText = floatText; // global für ui.js und achievements.js
-  }
-  if (GS.S.tool === 3) {
-    box("#555", x - 180, y - 16, 200, 32);
-    box("#e8731c", x + 10, y - 40, 100, 75);
-  }
-  if (GS.S.tool === 4) {
-    // Rentier-Gesicht
-    poly("#b3262d", [x - 40, y + 10], [x, y - 30], [x + 40, y + 10]);
-    box("#f2c14e", x - 12, y - 10, 24, 14);
-  }
-  if (GS.S.tool === 5) {
-    // Schlitten
-    box("#e8731c", x - 90, y - 20, 180, 40);
-    poly("#fff", [x - 70, y + 10], [x, y - 30], [x + 70, y + 10]);
-  }
-
-  g.fillStyle = "#2f6b45";
-  g.beginPath();
-  g.arc(x + 75, y + 28, 34, 0, 7);
-  g.fill();
-}
-
-/** Ein Schlag auf den Baum. */
-function hit(d) {
-  if (fall) return;
-  const GS = window.GameState;
-  hp -= d * (1 + 0.25 * GS.S.sharp) * (1 + GS.S.stars * 0.1);
-  shake = 6;
-  for (let i = 0; i < 4; i++) {
-    chips.push({ x: W / 2, y: H * 0.72, vx: Math.random() * 8 - 4, vy: -Math.random() * 6, l: 30 });
-  }
-  if (hp <= 0) {
-    fall = 1;
-    window.GameAudio.playTreeFall();
-    window.GameUI.floatText = floatText;
-    floatText("Baum fällt!", W / 2, H * 0.6, "#f2c14e");
-  }
-}
+window.floatText = floatText;
