@@ -49,10 +49,12 @@ jobs:
 
       - name: Prepare Pages artifact
         run: |
-          mkdir -p site
+          mkdir -p site/css site/js
           cp index.html site/index.html
           cp MVP.html site/MVP.html
           cp *.jpg site/
+          cp css/style.css site/css/style.css
+          cp js/*.js site/js/
 
       - name: Configure Pages
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

@@ -3,32 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Santas Tannenfabrik</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;display:flex;height:100vh;background:#10231c;color:#f4f7f5;font:15px "Trebuchet MS",sans-serif;user-select:none}
-#view{flex:1;min-width:0;display:block;cursor:grab;touch-action:none}
-#view:active{cursor:grabbing}
-aside{width:290px;overflow:auto;padding:16px;border-left:6px solid #b3262d}
-h1{font:bold 24px Georgia,serif;margin:0 0 8px}
-h2{font-size:16px;margin:18px 0 6px;color:#f2c14e}
-#money{font:bold 34px Georgia,serif;color:#f2c14e}
-button{width:100%;margin:4px 0;padding:9px;text-align:left;font:inherit;background:#1d3b30;color:inherit;border:1px solid #47705f;border-radius:6px;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-button.on{border-color:#f2c14e;background:#2c5546}
-</style>
+<title>Santas Tannenfabrik — Idle Clicker</title>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="app">
 <canvas id="view"></canvas>
 <aside>
-<h1>Santas Tannenfabrik</h1>
-<div id="money"></div>
-<div id="stats"></div>
-<h2>Händisch: dein Werkzeug</h2><div id="tools"></div>
-<h2>Automatisierung: Elfen</h2><div id="elves"></div>
-<h2>Spielstand</h2><button id="reset">Neu anfangen</button>
+<h1>🎄 Santas Tannenfabrik</h1>
+<div class="sub">Idle Clicker • Weihnachts-Edition</div>
+<div id="money">0 €</div>
+<div id="cps">0 Bäume / Sek.</div>
+
+<h2>Werkzeug (aktiv klicken)</h2>
+<div id="tools" class="grid"></div>
+
+<h2>Automatisierung</h2>
+<div id="automation" class="grid"></div>
+
+<h2>Upgrades</h2>
+<div id="upgrades" class="grid"></div>
+
+<div id="prestige">
+<h2>⭐ Weihnachtsstern (Prestige)</h2>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Sterne:</span><b id="stars">0</b></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Multiplikator:</span><b id="starMult">1.00x</b></div>
+<button id="prestigeBtn">Werkstatt zurücksetzen &amp; Stern erhalten</button>
+<div class="hint" style="margin-top:4px">Setzt Geld, Werkzeuge und Elfen zurück. Gib dauerhafte Sterne und einen globalen Multiplikator.</div>
+</div>
+
+<div id="offline">
+  <b>Während du weg warst:</b><br><span id="offlineText"></span>
+</div>
+
+<div id="savebox">
+<button id="btnSave">Speichern</button>
+<button id="btnLoad">Laden</button>
+</div>
+<button id="reset">Komplett zurücksetzen</button>
+
+<h2>Erfolge</h2>
+<div id="achievements"></div>
+
+<div class="sound-row">
+<label>🔊 Sound</label>
+<div class="toggle" id="soundToggle"></div>
+</div>
 </aside>
-<script>
+</div>
+<div id="tip"></div>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/canvas.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
 const TOOLS=[
  {name:"Nagelfeile",cost:0,hint:"Maustaste halten und kurz hin und her feilen."},
  {name:"Handsäge",cost:100,hint:"Maustaste halten und in langen Zügen sägen."},
