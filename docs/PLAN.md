@@ -110,6 +110,11 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [x] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung (mit `P2-03` gebaut)
 - [x] `P3-12` Goldene Tanne: selten und überall im Wald zufällig (3 Prozent der Bäume), 50 € Bonus beim Fällen und ein Zähler "2 von 9". Idee aus dem Team (Alexandros, 16.12.2026).
   Zahlen in `Balance.GOLD_TREE_*`.
+- [ ] `P3-14` Töne ersetzen: Alle Töne sind im Code erzeugte Platzhalter. Alexandros nach dem Test am
+  16.12.2026: nicht die besten, aber lustig, vorerst so lassen. Später durch echte Aufnahmen mit freier
+  Lizenz ersetzen (hängt an O17).
+- [ ] `P3-15` Laden neu gestalten: schöner, mit Icons, und so, dass man merkt, dass man etwas kauft.
+  Schlicht und textarm bleibt er trotzdem (Alexandros, 16.12.2026). Erst Entwürfe zeigen, dann bauen.
 - [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Bleibt bewusst
   offen, die Idee soll nicht verloren gehen. Drei Vorschläge: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
   Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.

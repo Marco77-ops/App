@@ -13,7 +13,7 @@ const GRAVITY := 20.0
 ## So nah muss der Spieler stehen und dabei zum Fahrzeug schauen, um mit E etwas zu tun.
 const REACH := 4.2
 ## Sitzplatz des Fahrers und Platz zum Aussteigen, vom Fahrzeug aus gesehen.
-const SEAT := Vector3(0.0, 1.95, -1.45)
+const SEAT := Vector3(0.0, 1.95, -1.85)
 const EXIT_OFFSET := Vector3(-2.1, 0.1, -1.0)
 ## Sichtbare Ladung: Stämme quer, hoch und hintereinander. Zusammen die volle Kapazität.
 const LOAD_GRID := Vector3i(5, 4, 3)
@@ -219,9 +219,8 @@ func _build_model() -> void:
 	_box(Vector3(0.06, 0.6, 0.9), Vector3(0.76, 1.9, -1.55), GLASS)
 	_box(Vector3(0.06, 0.6, 0.9), Vector3(-0.76, 1.9, -1.55), GLASS)
 	_box(Vector3(1.6, 0.1, 1.4), Vector3(0.0, 2.38, -1.55), DARK)
-	# Armaturenbrett und Lenkrad, damit man aus der Kabine etwas vom Fahrzeug sieht.
-	_box(Vector3(1.3, 0.3, 0.3), Vector3(0.0, 1.42, -2.02), DARK)
-	_cylinder(0.17, 0.05, Vector3(0.0, 1.5, -1.8), DARK, 2)
+	# Ein flaches Armaturenbrett, damit man aus der Kabine etwas vom Fahrzeug sieht.
+	_box(Vector3(1.3, 0.2, 0.25), Vector3(0.0, 1.3, -2.05), DARK)
 	# Sechs Räder.
 	for z: float in [-1.6, 0.3, 1.6]:
 		for side: float in [-1.0, 1.0]:
