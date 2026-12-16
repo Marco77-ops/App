@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Santas Tannenfabrik 3D — Prototyp</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <div id="money">0 €</div>
+  <div id="carry"></div>
+  <div id="tool"></div>
+  <div id="trees"></div>
+  <div id="saw" class="hidden"></div>
+</div>
+
+<div id="crosshair"></div>
+<div id="target" class="hidden">
+  <div id="targetName">Tanne</div>
+  <div class="bar"><div id="targetFill"></div></div>
+</div>
+<div id="hint"></div>
+<div id="toast"></div>
+
+<div id="shop" class="overlay hidden">
+  <div class="panel">
+    <h2>🎅 Zentrale — Werkstatt-Laden</h2>
+    <div id="shopItems"></div>
+    <p class="muted">E oder Esc schließt den Laden.</p>
+  </div>
+</div>
+
+<div id="start" class="overlay">
+  <div class="panel">
+    <h1>🎄 Santas Tannenfabrik 3D</h1>
+    <p class="muted">Prototyp — der Wald muss weg. Warum? Das klären wir noch.</p>
+    <ul>
+      <li><b>WASD</b> laufen, <b>Shift</b> rennen, <b>Maus</b> umsehen</li>
+      <li><b>Linke Maustaste halten</b>: Baum fällen (anfangs mit der Nagelfeile …)</li>
+      <li>Über Stämme laufen sammelt sie ein, im <b>gelben Ring</b> an der Zentrale werden sie verkauft</li>
+      <li><b>E</b> an der Zentrale: Werkzeuge, Schlitten, Elfen, Sägewerk, Holz-LKW</li>
+    </ul>
+    <button id="startBtn">Klicken zum Spielen</button>
+  </div>
+</div>
+
+<div id="win" class="overlay hidden">
+  <div class="panel">
+    <h1>🪓 Kahlschlag!</h1>
+    <p>Kein Baum steht mehr. Der Weihnachtsmann ist stolz. Vermutlich.</p>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
