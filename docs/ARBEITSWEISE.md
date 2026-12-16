@@ -102,15 +102,12 @@ Ein Pull Request mit roten Tests wird nicht gemergt.
 
 ## Dokumentation
 
-Schlank und aktuell statt viel und veraltet:
+Schlank und aktuell statt viel und veraltet. Welche Datei wofür da ist, steht an einer
+Stelle: in der Tabelle "Was wo liegt" in `AGENTS.md`.
 
-| Datei | Inhalt |
-|-------|--------|
-| `AGENTS.md` | Einstieg für KI-Modelle und neue Mitwirkende |
-| `docs/ARBEITSWEISE.md` | Diese Datei |
-| `docs/PLAN.md` | Aufgaben mit "Fertig, wenn" und Status |
-| `docs/specs/` | Specs für größere Mechaniken |
-| `docs/ENTSCHEIDUNGEN.md` | Getroffene und offene Entscheidungen |
-| `docs/KONZEPT.md`, `docs/TECHNIK.md` | Spielidee und technische Begründung |
+- Eine Sache steht an einem Ort. Andere Dateien verweisen dorthin, statt sie zu wiederholen.
+- In die Doku gehört, was man nicht aus dem Code lesen kann: Absichten, Entscheidungen,
+  Zahlen mit Begründung, Fallen. Dateilisten und Abläufe im Code gehören nicht hinein.
+- Eine veraltete Zeile ist schlimmer als eine fehlende. Wer eine findet, korrigiert sie sofort.
 
 Code-Kommentare erklären das Warum, nicht das Was.

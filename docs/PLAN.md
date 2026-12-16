@@ -16,8 +16,8 @@ Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 
 | Phase | Inhalt | Status |
 |-------|--------|--------|
-| 0 | Browser-Prototyp als Anschauung | Erledigt |
-| 1 | Fundament: Godot-Projekt, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
+| 0 | Browser-Prototyp, nur ein erster Blick fürs Auge | Erledigt |
+| 1 | **MVP:** Godot-Projekt mit roher Kernschleife, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
 | 2 | Kernschleife in Ego-Sicht | In Arbeit |
 | 3 | Transport und Verarbeitung | Offen |
 | 4 | Automation | Offen |
@@ -30,9 +30,10 @@ Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 Der Ordner `3d/` enthält einen spielbaren Three.js-Prototyp. Er zeigt den ganzen
 Bogen im Kleinen und dient nur als Anschauung. Er wird nicht weitergebaut.
 
-## Phase 1: Fundament
+## Phase 1: MVP und Fundament
 
-Ziel: Alle drei können das Projekt öffnen, starten und ändern, ohne sich
+Ziel: Der MVP steht in Godot. Die Kernschleife läuft roh (fällen, tragen, verkaufen,
+kaufen), und alle drei können das Projekt öffnen, starten und ändern, ohne sich
 gegenseitig zu stören.
 
 - [x] `P1-01` Godot-Projekt in `game/` anlegen (Godot 4.8, GDScript)
@@ -41,8 +42,8 @@ gegenseitig zu stören.
 - [x] `P1-04` Plan, Konzept und Entscheidungen im Repo ablegen
 - [x] `P1-05` Einstiegsdatei für KI-Modelle (`AGENTS.md`)
 - [ ] `P1-06` Marco und Emre installieren Godot 4.8 und starten das Projekt
-- [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E14 oder ändert sie
-- [ ] `P1-08` Regeln für das 3D-Spiel festlegen (offener Punkt O3)
+- [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E17 oder ändert sie
+- [x] `P1-08` Regeln für das 3D-Spiel festlegen (E16, von Alexandros festgelegt, Bestätigung über `P1-07`)
 - [x] `P1-09` CI erweitern: Unit-Tests und Rauchtest laufen bei jedem Push und Pull Request nach `dev`
 - [x] `P1-11` Arbeitsweise festgelegt (`docs/ARBEITSWEISE.md`), GUT eingerichtet, erste Unit-Tests für `GameState`
 - [ ] `P1-10` Jeder baut zum Lernen eine Kleinigkeit ein, zum Beispiel einen Schneemann
@@ -70,8 +71,13 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
     Neustart erhalten. Unit-Tests für die Einstellungen und der Rauchtest sind grün.
   - Selbst spielen: Knöpfe mit der Maus und mit Pfeiltasten plus Enter bedienen, Regler ausprobieren,
     Vollbild umschalten, Neues Spiel mit Rückfrage, Esc im Laden schließt nur den Laden.
-- [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
 - [ ] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern
+  - Steht vor `P2-07`, damit die Balance gleich in den Daten-Dateien passiert und nicht doppelt.
+  - Dabei bekommen Speichern und Tastenbelegung eigene Skripte. `game_state.gd` braucht fast jede
+    Aufgabe, je kleiner die Datei, desto seltener kommen sich zwei Leute in die Quere.
+- [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
+  - Mit Balance-Test: Ein Unit-Test rechnet die ersten zehn Minuten nur mit Zahlen durch und prüft
+    Ziele wie "die Axt ist nach vier bis sieben Minuten erreichbar". Die Zielwerte legt die Spec fest.
 - [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)
 - [ ] `P2-10` Wald aus vielen Bäumen performant darstellen (Ziel: 2.000 Bäume flüssig)
 
@@ -83,6 +89,9 @@ einen Neustart.
 
 Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 
+- [ ] `P3-08` Zielbild der Architektur in `docs/ARCHITEKTUR.md`, bevor das erste Gebäude entsteht:
+  wie Gebäude, Waren und Arbeiter als Daten beschrieben werden, wie die Fabrik pro Zeitschritt
+  rechnet, wie der Spielstand aufgebaut ist. Höchstens zwei Bildschirmseiten. Dazu O10 und O11 klären.
 - [ ] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung
 - [ ] `P3-02` Erstes fahrbares Fahrzeug (Rückewagen): einsteigen, fahren, laden, abladen
 - [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren
@@ -91,6 +100,9 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [ ] `P3-06` Fähigkeitenbaum als sichtbarer Baum statt Liste
 - [ ] `P3-07` Upgrades für Zentrale und Sägewerk
 
+`P3-02` und `P3-03` sind zu groß für eine Sitzung. Sie werden beim Start in je drei bis fünf
+Aufgaben mit eigener Spec geteilt.
+
 Fertig, wenn: Der Spieler baut ein Sägewerk, fährt Holz mit einem Fahrzeug an
 und verdient spürbar mehr als mit Langholz.
 
@@ -98,6 +110,8 @@ und verdient spürbar mehr als mit Langholz.
 
 Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
 
+- [ ] `P4-08` Abkürzungen zum Testen: Geld geben, Zeit vorspulen, fertige Spielstände für Stunde
+  eins und zwei. Sonst beginnt jeder Test bei der Nagelfeile. Nur in Entwickler-Builds.
 - [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
 - [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
 - [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk
@@ -124,6 +138,8 @@ bis vier Stunden.
 ## Phase 6: Feinschliff
 
 - [ ] `P6-01` Asset-Packs mit freier Lizenz statt Code-Formen, einheitlicher Stil
+  - Vorher entscheiden, ob das Repo Git LFS braucht. Es muss stehen, bevor die erste große Datei
+    committet wird.
 - [ ] `P6-02` Musik und Ton
 - [ ] `P6-03` Tutorial in den ersten Minuten
 - [ ] `P6-04` Balance über die ganze Spielzeit
@@ -136,8 +152,12 @@ Fertig, wenn: Fünf fremde Testspieler spielen ohne Hilfe bis zum Ende.
 
 - [ ] `P7-01` Steamworks-Konto und Gebühr (offener Punkt O8)
 - [ ] `P7-02` Steam-Seite mit Trailer online, Wunschlisten sammeln
+- [ ] `P7-06` Alte Spielstände beim Laden umrechnen statt verwerfen. Muss vor der ersten
+  öffentlichen Fassung fertig sein, sonst verlieren Spieler bei jedem Update ihren Fortschritt.
 - [ ] `P7-03` Demo
 - [ ] `P7-04` Steam-Funktionen: Erfolge, Cloud-Speicherstände
+- [ ] `P7-07` Automatischer Build für Steam. Dafür muss `export_presets.cfg` ins Repo und aus
+  `game/.gitignore` heraus. Zugangsdaten stehen seit Godot 4.1 nicht mehr in dieser Datei.
 - [ ] `P7-05` Release oder Early Access
 
 ## Was bewusst nicht geplant ist

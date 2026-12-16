@@ -1,6 +1,8 @@
 # Einstieg für KI-Modelle und neue Mitwirkende
 
 Diese Datei ist der Startpunkt. Lies sie ganz, bevor du etwas änderst.
+Sie bleibt unter 150 Zeilen: Wer eine Regel ergänzt, prüft, ob dafür eine andere weg kann.
+Hier steht nur, was man nicht aus dem Code lesen kann.
 
 ## Worum es geht
 
@@ -14,14 +16,14 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 |------|------------|-----------------------|
 | `game/` | **Das eigentliche Spiel** (Godot 4.8, GDScript) | Ja, hier wird gearbeitet |
 | `docs/ARBEITSWEISE.md` | **Wie gearbeitet wird:** klären, Beispiele zeigen, Spec, Tests, bauen | Nur ergänzen |
-| `docs/specs/` | Specs für größere Mechaniken | Ja |
-| `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben | Ja, Status pflegen |
-| `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen und offene Punkte | Nur ergänzen, nichts still umwerfen |
+| `docs/specs/` | Specs für größere Mechaniken, Vorlage in `VORLAGE.md` | Ja |
+| `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben und "Fertig, wenn" | Ja, Status pflegen |
+| `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen (E) und offene Punkte (O) | Nur ergänzen, nichts still umwerfen |
 | `docs/KONZEPT.md` | Spielkonzept und Story-Ideen | Ja |
 | `docs/TECHNIK.md` | Engine-Vergleich und Marktlage mit Quellen | Ja |
 | `3d/` | Alter Browser-Prototyp (Three.js), nur Anschauung | Nein, eingefroren |
-| `index.html`, `js/`, `css/` | 2D-Clicker, geht von `main` live auf GitHub Pages | Nur auf ausdrücklichen Wunsch |
-| `PROJECT_RULES.md` | Regeln des 2D-Clickers, gelten großteils auch hier | Nein |
+| `index.html`, `js/`, `css/`, `scripts/` | 2D-Clicker, geht von `main` live auf GitHub Pages | Nur auf ausdrücklichen Wunsch |
+| `PROJECT_RULES.md`, `TECH_STACK.md`, `README.md` | Gehören zum 2D-Clicker und gelten nur dort (E16) | Nein |
 
 ## So findest du die nächste Aufgabe
 
@@ -29,9 +31,10 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
    Entscheidungen nicht neu aufrollen.
 2. In `docs/PLAN.md` die oberste offene Aufgabe der aktuellen Phase nehmen,
    außer der Mensch nennt eine andere.
-3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O9), erst nachfragen.
+3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O11), erst nachfragen.
 4. Vor dem Bauen klären, was gewollt ist, und Beispiele zeigen, wie in
    `docs/ARBEITSWEISE.md` beschrieben. Dann Spec, dann Tests, dann Code.
+5. Eine Aufgabe aus dem Plan ist eine Sitzung. Für die nächste Aufgabe neu anfangen.
 
 ## Arbeitsweise mit Git
 
@@ -39,28 +42,62 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 - Gemeinsamer Arbeitsstand ist der Branch `dev`.
 - Pro Aufgabe ein kurzer Branch von `dev`, benannt nach der Aufgabe,
   zum Beispiel `p2-03-staemme-tragen`. Dann Pull Request nach `dev`.
-- Commit-Format wie bisher im Repo: `Typ: Beschreibung`, zum Beispiel
-  `Feature: Stämme tragen (P2-03)`.
+- Commit-Format: `Typ: Beschreibung (Aufgabe)`, zum Beispiel
+  `Feature: Stämme tragen (P2-03)`. Übliche Typen: Feature, Fix, Docs, Tooling.
 - Vor Commit, Push oder Pull Request den Menschen fragen, wenn er das nicht
   schon erlaubt hat.
+
+## Wenn mehrere gleichzeitig arbeiten
+
+Oft laufen mehrere KI-Sitzungen und Menschen zur selben Zeit im Repo.
+
+- Jede Aufgabe bekommt einen eigenen Git-Worktree unter `.worktrees/<aufgabe>`
+  (`git worktree add -b <branch> .worktrees/<aufgabe> origin/dev`). Im Hauptordner
+  keinen Branch wechseln, solange dort jemand anderes arbeitet.
+- Diese Dateien braucht fast jede Aufgabe: `game/scripts/game_state.gd`,
+  `game/scenes/main.tscn`, `game/project.godot`. Wer eine davon ändert, schreibt
+  das im Plan hinter seine Aufgabe und hält die Änderung klein.
+- Zwei Leute ändern nie gleichzeitig dieselbe Szene (`.tscn`). Das gibt
+  Konflikte, die sich kaum von Hand lösen lassen.
+- Vor dem Pushen den neuesten Stand von `dev` holen und die Tests noch einmal laufen lassen.
 
 ## Technische Regeln für `game/`
 
 - Godot **4.8**, Standard-Version. Nur GDScript, kein C#.
 - GDScript mit Typangaben (`var hp: float`, `func f() -> void`), Einrückung mit Tabs.
 - Bezeichner im Code auf Englisch, Kommentare und Texte im Spiel auf Deutsch.
+  Kommentare erklären das Warum, nicht das Was.
 - Ein Skript hat eine Aufgabe. Spielzahlen (Preise, Schaden, Tempo) gehören
   nach `scripts/game_state.gd` oder in Daten-Dateien, nicht verstreut in den Code.
+- Logik und Darstellung sind getrennt: Regeln liegen in `GameState` und sind ohne
+  Szene testbar, Szenen und Ansichts-Skripte zeigen nur an.
 - Skripte sprechen über Signale und den Autoload `GameState` miteinander,
   nicht über feste Pfade quer durch den Szenenbaum.
-- Szenen (`.tscn`) möglichst im Godot-Editor ändern. Zwei Leute sollten nicht
-  gleichzeitig dieselbe Szene ändern, das gibt Konflikte.
+- Fehler nie still schlucken: Was schiefgehen kann (Datei fehlt, Spielstand kaputt),
+  wird abgefangen, mit `push_warning` gemeldet und hat einen sinnvollen Ersatzwert.
+- Wie Szenen entstehen (im Editor, als Text oder aus Code), ist offen (O10). Bis dahin
+  vor einer neuen Szene oder einem neuen Menü nachfragen, welcher Weg gewollt ist.
 - Der Ordner `game/.godot/` ist ein Cache und gehört nicht ins Repo. Die
   `.uid`-Dateien neben den Skripten gehören ins Repo.
 - Nur Assets mit freier Lizenz (am besten CC0). Quelle und Lizenz in
-  `game/assets/LIZENZEN.md` eintragen.
+  `game/assets/LIZENZEN.md` eintragen, ebenso, ob etwas mit KI erzeugt wurde (E17).
 - Nur Mechaniken und Genre-Ideen übernehmen. Kein Nachbau eines bestimmten
   Spiels mit dessen Namen, Figuren, Grafik oder Levels.
+- Neue Addons oder fremde Werkzeuge nur nach Rückfrage und nur aus bekannten Quellen.
+
+## Fallen
+
+Hier landet alles, was man einer KI zweimal sagen musste. Kurz halten.
+
+- **Godot-API nicht aus dem Gedächtnis.** Viele Beispiele im Netz und im Modellwissen
+  sind für Godot 3 oder ältere 4er-Versionen. Im Zweifel in der Doku für 4.8 nachsehen:
+  https://docs.godotengine.org/en/4.8/
+- **`.tscn` und `project.godot` als Text ändern ist heikel.** Danach immer Import und
+  Rauchtest laufen lassen. Ein Tippfehler macht die Szene unlesbar.
+- **Tests fassen nie den echten Spielstand an.** Sie setzen `GameState.save_path` auf
+  eine eigene Datei und räumen sie danach weg.
+- **`--headless` zeichnet nichts.** Grüne Tests sagen nichts über das Aussehen.
+- **Neue Skripte brauchen ihre `.uid`-Datei.** Sie entsteht beim Import und wird mit committet.
 
 ## Prüfen, bevor etwas als fertig gilt
 
@@ -87,3 +124,4 @@ Unter Windows heißt das Programm nach der Installation über winget
 - Aufgabe in `docs/PLAN.md` abhaken.
 - Neue Entscheidungen in `docs/ENTSCHEIDUNGEN.md` eintragen, mit Datum und Namen.
 - `game/README.md` anpassen, wenn sich Steuerung oder Aufbau geändert haben.
+- Dem Menschen als Beleg die Testausgabe zeigen, nicht nur "läuft".

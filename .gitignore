@@ -1,0 +1,6 @@
+# Arbeitsordner für parallele Aufgaben (siehe AGENTS.md)
+.worktrees/
+
+# Persönliche Einstellungen von KI-Werkzeugen
+.claude/settings.local.json
+CLAUDE.local.md
