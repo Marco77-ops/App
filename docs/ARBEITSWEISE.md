@@ -17,10 +17,18 @@ Ergebnis verändern würde. Sie fragt nicht nach Dingen, die schon in `docs/` st
 - Am Ende wiederholt die KI in zwei bis drei Sätzen, was gebaut wird und was nicht.
 - Kleine, eindeutige Aufgaben (ein Tippfehler, eine Zahl ändern) brauchen das nicht.
 
-### 2. Beispiele zeigen, bevor gebaut wird
+### 2. Recherchieren und Beispiele zeigen, bevor gebaut wird
+
+Zuerst schaut die KI nach, was sich bewährt hat: Wie lösen gut bewertete Spiele des
+Genres das, und welche Richtlinien gibt es dazu (zum Beispiel die Game Accessibility
+Guidelines, die Xbox Accessibility Guidelines und Valves Vorgaben für das Steam Deck)?
+Übernommen werden Muster und Prinzipien, nie das Aussehen eines bestimmten Spiels.
+Die wichtigsten Punkte stehen mit Quelle beim Entwurf oder in der Spec.
 
 Wo es mehrere sinnvolle Wege gibt, zeigt die KI zwei bis drei konkrete Varianten
-und sagt, welche sie nehmen würde:
+und sagt, welche sie nehmen würde. **Alles, was man sieht (Menüs, Anzeigen, Gebäude,
+Fahrzeuge), wird als sichtbarer Entwurf nebeneinander gezeigt**, in dem man klicken
+und kommentieren kann, nicht als Textbeschreibung:
 
 - **Design und Aussehen:** Bilder oder kurze Beschreibungen der Varianten,
   zum Beispiel drei Formen für ein Fahrzeug oder zwei Aufteilungen für ein Menü.
