@@ -26,6 +26,10 @@ Settings="*res://scripts/settings.gd"
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[internationalization]
+
+locale/fallback="de"
+
 [display]
 
 window/size/viewport_width=1280

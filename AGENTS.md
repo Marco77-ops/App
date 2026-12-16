@@ -67,6 +67,8 @@ Oft laufen mehrere KI-Sitzungen und Menschen zur selben Zeit im Repo.
 - Godot **4.8**, Standard-Version. Nur GDScript, kein C#.
 - GDScript mit Typangaben (`var hp: float`, `func f() -> void`), Einrückung mit Tabs.
 - Bezeichner im Code auf Englisch, Kommentare und Texte im Spiel auf Deutsch.
+- Texte, die der Spieler sieht, stehen nie direkt im Code, sondern in `game/data/texte.csv`.
+  Im Code steht `tr("SCHLUESSEL")`. Ein Unit-Test prüft, dass kein Schlüssel fehlt.
   Kommentare erklären das Warum, nicht das Was.
 - Ein Skript hat eine Aufgabe. Spielzahlen (Preise, Schaden, Tempo) gehören
   nach `game/data/balance.gd`, nicht verstreut in den Code.

@@ -44,19 +44,19 @@ func test_nail_file_is_real_work() -> void:
 
 
 func test_first_reward_comes_before_players_give_up() -> void:
-	assert_between(_simulate()["Handsäge"], 1.5, 3.0, "Handsäge nach 1,5 bis 3 Minuten")
+	assert_between(_simulate()["TOOL_SAW"], 1.5, 3.0, "Handsäge nach 1,5 bis 3 Minuten")
 
 
 func test_sled_follows_soon() -> void:
-	assert_between(_simulate()["Rodelschlitten"], 3.0, 6.0, "Rodelschlitten nach 3 bis 6 Minuten")
+	assert_between(_simulate()["CARRY_SLED"], 3.0, 6.0, "Rodelschlitten nach 3 bis 6 Minuten")
 
 
 func test_axe_within_about_ten_minutes() -> void:
-	assert_between(_simulate()["Axt"], 7.0, 11.0, "Axt nach 7 bis 11 Minuten")
+	assert_between(_simulate()["TOOL_AXE"], 7.0, 11.0, "Axt nach 7 bis 11 Minuten")
 
 
 func test_everything_bought_within_first_session() -> void:
-	assert_between(_simulate()["Kettensäge"], 25.0, 45.0, "Kettensäge nach 25 bis 45 Minuten")
+	assert_between(_simulate()["TOOL_CHAINSAW"], 25.0, 45.0, "Kettensäge nach 25 bis 45 Minuten")
 
 
 func test_forest_outlasts_the_shop() -> void:

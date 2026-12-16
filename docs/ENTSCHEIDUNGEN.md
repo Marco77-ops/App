@@ -68,6 +68,8 @@ Steam erwartet in der Praxis Englisch. Vorschlag: Texte von Anfang an über
 Übersetzungsdateien führen, Deutsch und Englisch.
 
 - Anmerkungen:
+  - Alexandros, 16.12.2026: Deutsch zuerst. Englisch kommt später dazu, falls nötig, sinnvoll ist es
+    schon. Technisch ist das vorbereitet (`game/data/texte.csv`, eine Spalte pro Sprache).
 
 ### O5 Name des Spiels
 

@@ -37,6 +37,8 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 | `scripts/scenery.gd` | Kulisse: Berge am Horizont, Felsen |
 | `scripts/sfx.gd` | Autoload `Sfx`: Töne, im Code erzeugt |
 | `scripts/fx.gd` | Autoload `Fx`: Späne und Schneewolken |
+| `data/texte.csv` | **Alle Texte im Spiel**, eine Spalte pro Sprache. Im Code steht nur `tr("SCHLUESSEL")` |
+| `scripts/texts.gd` | Lädt die Texte beim Start |
 | `data/balance.gd` | **Alle Spielzahlen:** Preise, Schaden, Lebenspunkte, Kapazitäten |
 | `scripts/save_file.gd` | Liest und schreibt JSON-Dateien für Spielstand und Einstellungen |
 | `scripts/input_setup.gd` | Tastenbelegung |

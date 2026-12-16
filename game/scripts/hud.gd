@@ -70,10 +70,10 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	visible = not GameState.in_main_menu
-	_stats.text = "%d €\nStämme: %d / %d (%s)\nWerkzeug: %s\nBäume übrig: %d / %d" % [
+	_stats.text = tr("HUD_STATS") % [
 		GameState.money,
-		GameState.carrying, GameState.capacity(), Balance.CARRY[GameState.carry_level]["name"],
-		GameState.current_tool()["name"],
+		GameState.carrying, GameState.capacity(), tr(Balance.CARRY[GameState.carry_level]["name"]),
+		tr(GameState.current_tool()["name"]),
 		GameState.trees_left, GameState.trees_total,
 	]
 
@@ -87,9 +87,9 @@ func _hint_text(aiming_at_tree: bool) -> String:
 	if GameState.menu_open:
 		return ""
 	if GameState.near_hut:
-		return "[E] Laden öffnen"
+		return tr("HUD_HINT_SHOP")
 	if GameState.carrying >= GameState.capacity():
-		return "Voll beladen! Bring die Stämme zum gelben Ring oder leg sie mit G ab."
+		return tr("HUD_HINT_FULL")
 	if aiming_at_tree:
-		return "Linke Maustaste halten zum Fällen"
+		return tr("HUD_HINT_CHOP")
 	return ""

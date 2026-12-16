@@ -40,6 +40,7 @@ var save_path := "user://savegame.json"
 
 
 func _ready() -> void:
+	Texts.register()
 	InputSetup.register()
 	if not load_game():
 		new_game()
@@ -73,7 +74,7 @@ func tree_felled(index: int) -> void:
 	trees_left -= 1
 	changed.emit()
 	if trees_left == 0:
-		toast.emit("Kahlschlag! Kein Baum steht mehr.")
+		toast.emit(tr("TOAST_CLEAR_CUT"))
 
 
 ## Versucht, einen Stamm aufzunehmen. Gibt false zurück, wenn man voll beladen ist.
@@ -101,7 +102,7 @@ func sell_carried() -> void:
 	var earned := carrying * Balance.LOG_PRICE
 	money += earned
 	carrying = 0
-	toast.emit("+%d €" % earned)
+	toast.emit(tr("TOAST_EARNED") % earned)
 	sold.emit(earned)
 	changed.emit()
 
@@ -113,7 +114,7 @@ func buy_tool() -> void:
 	money -= item["cost"]
 	tool_level += 1
 	bought.emit(item["name"])
-	toast.emit("Neu: %s" % item["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(item["name"]))
 	changed.emit()
 
 
@@ -124,7 +125,7 @@ func buy_carry() -> void:
 	money -= item["cost"]
 	carry_level += 1
 	bought.emit(item["name"])
-	toast.emit("Neu: %s" % item["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(item["name"]))
 	changed.emit()
 
 

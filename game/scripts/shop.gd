@@ -29,7 +29,7 @@ func _ready() -> void:
 	margin.add_child(box)
 
 	var title := Label.new()
-	title.text = "Zentrale: Werkstatt-Laden"
+	title.text = tr("SHOP_TITLE")
 	title.add_theme_font_size_override("font_size", 26)
 	box.add_child(title)
 	_money = Label.new()
@@ -75,27 +75,27 @@ func _queue_refresh() -> void:
 
 
 func _refresh() -> void:
-	_money.text = "%d €" % GameState.money
+	_money.text = tr("SHOP_MONEY") % GameState.money
 	for child in _list.get_children():
 		child.queue_free()
 
-	_add_heading("Werkzeuge")
+	_add_heading(tr("SHOP_TOOLS"))
 	for i in Balance.TOOLS.size():
 		var tool: Dictionary = Balance.TOOLS[i]
-		var info := "%s: %d Schaden, %s Schläge pro Sekunde" % [tool["name"], tool["damage"], tool["rate"]]
+		var info := tr("SHOP_TOOL_INFO") % [tr(tool["name"]), tool["damage"], tool["rate"]]
 		_add_item(info, i, GameState.tool_level, tool["cost"], GameState.buy_tool)
 
-	_add_heading("Transport")
+	_add_heading(tr("SHOP_TRANSPORT"))
 	for i in Balance.CARRY.size():
 		var carry: Dictionary = Balance.CARRY[i]
-		var info := "%s: trägt %d Stämme" % [carry["name"], carry["capacity"]]
+		var info := tr("SHOP_CARRY_INFO") % [tr(carry["name"]), carry["capacity"]]
 		_add_item(info, i, GameState.carry_level, carry["cost"], GameState.buy_carry)
 
 	_list.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	var close_button := Button.new()
-	close_button.text = "Schließen (E)"
+	close_button.text = tr("SHOP_CLOSE")
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
 	_list.add_child(buttons)
@@ -118,17 +118,17 @@ func _add_item(info: String, level: int, owned_level: int, cost: int, buy: Calla
 	row.add_child(label)
 	if level <= owned_level:
 		var owned := Label.new()
-		owned.text = "Gekauft"
+		owned.text = tr("SHOP_OWNED")
 		row.add_child(owned)
 	elif level == owned_level + 1:
 		var button := Button.new()
-		button.text = "Kaufen (%d €)" % cost
+		button.text = tr("SHOP_BUY") % cost
 		button.disabled = GameState.money < cost
 		button.pressed.connect(buy)
 		row.add_child(button)
 	else:
 		var locked := Label.new()
-		locked.text = "%d € (gesperrt)" % cost
+		locked.text = tr("SHOP_LOCKED") % cost
 		locked.modulate = Color(1, 1, 1, 0.5)
 		row.add_child(locked)
 	_list.add_child(row)

@@ -1,0 +1,47 @@
+keys,de
+HUD_STATS,"%d €
+Stämme: %d / %d (%s)
+Werkzeug: %s
+Bäume übrig: %d / %d"
+HUD_HINT_SHOP,[E] Laden öffnen
+HUD_HINT_FULL,Voll beladen! Bring die Stämme zum gelben Ring oder leg sie mit G ab.
+HUD_HINT_CHOP,Linke Maustaste halten zum Fällen
+SHOP_TITLE,Zentrale: Werkstatt-Laden
+SHOP_MONEY,%d €
+SHOP_TOOLS,Werkzeuge
+SHOP_TOOL_INFO,"%s: %d Schaden, %s Schläge pro Sekunde"
+SHOP_TRANSPORT,Transport
+SHOP_CARRY_INFO,%s: trägt %d Stämme
+SHOP_CLOSE,Schließen (E)
+SHOP_OWNED,Gekauft
+SHOP_BUY,Kaufen (%d €)
+SHOP_LOCKED,%d € (gesperrt)
+MENU_TITLE,"Santas
+Tannenfabrik"
+MENU_SUBTITLE,Vom Malocher zum Millionär
+MENU_CONTINUE,Weiterspielen
+MENU_NEW_GAME,Neues Spiel
+MENU_NEW_GAME_CONFIRM,Wirklich neu anfangen? Der Spielstand wird gelöscht.
+MENU_START,Spiel starten
+MENU_SETTINGS,Einstellungen
+MENU_QUIT,Beenden
+MENU_SAVE_INFO,"Spielstand: %d €, %s, %d von %d Bäumen stehen noch"
+MENU_PAUSE,Pause
+MENU_RESUME,Weiter
+MENU_TO_MAIN,Zum Hauptmenü
+MENU_BACK,Zurück
+SETTINGS_VOLUME,Lautstärke
+SETTINGS_MOUSE,Mausempfindlichkeit
+SETTINGS_FULLSCREEN,Vollbild
+SETTINGS_SHADOWS,Schatten
+SETTINGS_PERCENT,%d %%
+TOAST_CLEAR_CUT,Kahlschlag! Kein Baum steht mehr.
+TOAST_EARNED,+%d €
+TOAST_NEW_ITEM,Neu: %s
+TOOL_FILE,Nagelfeile
+TOOL_SAW,Handsäge
+TOOL_AXE,Axt
+TOOL_CHAINSAW,Kettensäge
+CARRY_HANDS,Bloße Hände
+CARRY_SLED,Rodelschlitten
+CARRY_BIG_SLED,Großer Schlitten

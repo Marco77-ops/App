@@ -115,14 +115,14 @@ func _fill_main() -> void:
 	_clear(_main_buttons)
 	var first: Button
 	if GameState.has_save():
-		first = _add_button(_main_buttons, "Weiterspielen", resume, true)
-		var label := "Wirklich neu anfangen? Der Spielstand wird gelöscht." if _confirm_new_game else "Neues Spiel"
+		first = _add_button(_main_buttons, tr("MENU_CONTINUE"), resume, true)
+		var label := tr("MENU_NEW_GAME_CONFIRM") if _confirm_new_game else tr("MENU_NEW_GAME")
 		_add_button(_main_buttons, label, _on_new_game)
 	else:
-		first = _add_button(_main_buttons, "Spiel starten", _on_first_start, true)
+		first = _add_button(_main_buttons, tr("MENU_START"), _on_first_start, true)
 	_update_save_info()
-	_add_button(_main_buttons, "Einstellungen", _open_settings)
-	_add_button(_main_buttons, "Beenden", _quit)
+	_add_button(_main_buttons, tr("MENU_SETTINGS"), _open_settings)
+	_add_button(_main_buttons, tr("MENU_QUIT"), _quit)
 	_fade_in(_main_buttons)
 	first.grab_focus.call_deferred()
 
@@ -131,31 +131,31 @@ func _update_save_info() -> void:
 	if page != Page.MAIN or not GameState.has_save():
 		_save_info.text = ""
 		return
-	_save_info.text = "Spielstand: %d €, %s, %d von %d Bäumen stehen noch" % [
-		GameState.money, GameState.current_tool()["name"], GameState.trees_left, GameState.trees_total]
+	_save_info.text = tr("MENU_SAVE_INFO") % [
+		GameState.money, tr(GameState.current_tool()["name"]), GameState.trees_left, GameState.trees_total]
 
 
 func _fill_pause() -> void:
-	_panel_title.text = "Pause"
+	_panel_title.text = tr("MENU_PAUSE")
 	_clear(_panel_body)
-	var first := _add_button(_panel_body, "Weiter", resume, true)
-	_add_button(_panel_body, "Einstellungen", _open_settings)
-	_add_button(_panel_body, "Zum Hauptmenü", _to_main_menu)
-	_add_button(_panel_body, "Beenden", _quit)
+	var first := _add_button(_panel_body, tr("MENU_RESUME"), resume, true)
+	_add_button(_panel_body, tr("MENU_SETTINGS"), _open_settings)
+	_add_button(_panel_body, tr("MENU_TO_MAIN"), _to_main_menu)
+	_add_button(_panel_body, tr("MENU_QUIT"), _quit)
 	first.grab_focus.call_deferred()
 
 
 func _fill_settings() -> void:
-	_panel_title.text = "Einstellungen"
+	_panel_title.text = tr("MENU_SETTINGS")
 	_clear(_panel_body)
-	_add_slider("Lautstärke", Settings.volume * 100.0, 0.0, 100.0,
+	_add_slider(tr("SETTINGS_VOLUME"), Settings.volume * 100.0, 0.0, 100.0,
 			func(value: float) -> void: Settings.set_volume(value / 100.0))
-	_add_slider("Mausempfindlichkeit", Settings.mouse_sensitivity * 100.0,
+	_add_slider(tr("SETTINGS_MOUSE"), Settings.mouse_sensitivity * 100.0,
 			Settings.MIN_MOUSE_SENSITIVITY * 100.0, Settings.MAX_MOUSE_SENSITIVITY * 100.0,
 			func(value: float) -> void: Settings.set_mouse_sensitivity(value / 100.0))
-	_add_toggle("Vollbild", Settings.fullscreen, Settings.set_fullscreen)
-	_add_toggle("Schatten", Settings.shadows, Settings.set_shadows)
-	var back := _add_button(_panel_body, "Zurück", func() -> void: _show(_settings_origin), true)
+	_add_toggle(tr("SETTINGS_FULLSCREEN"), Settings.fullscreen, Settings.set_fullscreen)
+	_add_toggle(tr("SETTINGS_SHADOWS"), Settings.shadows, Settings.set_shadows)
+	var back := _add_button(_panel_body, tr("MENU_BACK"), func() -> void: _show(_settings_origin), true)
 	back.grab_focus.call_deferred()
 
 
@@ -229,7 +229,7 @@ func _build() -> void:
 	add_child(_main_box)
 
 	var title := Label.new()
-	title.text = "Santas\nTannenfabrik"
+	title.text = tr("MENU_TITLE")
 	title.add_theme_font_size_override("font_size", 64)
 	title.add_theme_constant_override("line_spacing", -14)
 	title.add_theme_color_override("font_outline_color", DARK)
@@ -247,7 +247,7 @@ func _build() -> void:
 	_main_box.add_child(_spacer(12))
 
 	var subtitle := Label.new()
-	subtitle.text = "Vom Malocher zum Millionär"
+	subtitle.text = tr("MENU_SUBTITLE")
 	subtitle.add_theme_font_size_override("font_size", 20)
 	subtitle.add_theme_color_override("font_color", Color(0.88, 0.92, 0.97))
 	_main_box.add_child(subtitle)
@@ -360,9 +360,9 @@ func _add_slider(text: String, value: float, from: float, to: float, on_change: 
 	var number := Label.new()
 	number.custom_minimum_size.x = 58
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	number.text = "%d %%" % roundi(value)
+	number.text = tr("SETTINGS_PERCENT") % roundi(value)
 	slider.value_changed.connect(func(new_value: float) -> void:
-		number.text = "%d %%" % roundi(new_value)
+		number.text = tr("SETTINGS_PERCENT") % roundi(new_value)
 		on_change.call(new_value))
 	row.add_child(slider)
 	row.add_child(number)

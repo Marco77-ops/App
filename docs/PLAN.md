@@ -78,7 +78,7 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 - [x] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte (Variante "Malocher", Spec: `docs/specs/balance-anfang.md`; Selberspielen steht noch aus)
   - Mit Balance-Test: Ein Unit-Test rechnet die ersten zehn Minuten nur mit Zahlen durch und prüft
     Ziele wie "die Axt ist nach vier bis sieben Minuten erreichbar". Die Zielwerte legt die Spec fest.
-- [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)
+- [x] `P2-09` Texte über Übersetzungsdateien führen (alle Texte in `game/data/texte.csv`, Deutsch als einzige Sprache; Englisch ist eine weitere Spalte, siehe O4)
 - [x] `P2-10` Wald aus vielen Bäumen performant darstellen (Ziel: 2.000 Bäume flüssig)
   - Gemessen am 16.12.2026 auf Intel Iris Plus, Fenster 1280x720, Blick von der Zentrale:
     380 Bäume 7 ms Grafikzeit pro Bild, 2.000 Bäume auf 340 m erst 13,4 ms, nach Begrenzen der

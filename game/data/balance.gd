@@ -20,19 +20,20 @@ const CLEARING_RADIUS := 13.0
 const MIN_TREE_DISTANCE := 2.3
 
 ## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
+## "name" ist ein Schlüssel aus data/texte.csv, angezeigt wird die Übersetzung.
 ## "style" bestimmt Aussehen, Animation und Ton (siehe tool_view.gd und sfx.gd).
 const TOOLS: Array[Dictionary] = [
-	{"name": "Nagelfeile", "damage": 1.0, "rate": 4.0, "cost": 0, "style": "file"},
-	{"name": "Handsäge", "damage": 3.0, "rate": 3.0, "cost": 60, "style": "saw"},
-	{"name": "Axt", "damage": 10.0, "rate": 1.5, "cost": 350, "style": "axe"},
-	{"name": "Kettensäge", "damage": 6.0, "rate": 10.0, "cost": 1500, "style": "chainsaw"},
+	{"name": "TOOL_FILE", "damage": 1.0, "rate": 4.0, "cost": 0, "style": "file"},
+	{"name": "TOOL_SAW", "damage": 3.0, "rate": 3.0, "cost": 60, "style": "saw"},
+	{"name": "TOOL_AXE", "damage": 10.0, "rate": 1.5, "cost": 350, "style": "axe"},
+	{"name": "TOOL_CHAINSAW", "damage": 6.0, "rate": 10.0, "cost": 1500, "style": "chainsaw"},
 ]
 
 ## Tragekapazität: wie viele Stämme man gleichzeitig schleppen kann.
 const CARRY: Array[Dictionary] = [
-	{"name": "Bloße Hände", "capacity": 3, "cost": 0},
-	{"name": "Rodelschlitten", "capacity": 10, "cost": 120},
-	{"name": "Großer Schlitten", "capacity": 30, "cost": 700},
+	{"name": "CARRY_HANDS", "capacity": 3, "cost": 0},
+	{"name": "CARRY_SLED", "capacity": 10, "cost": 120},
+	{"name": "CARRY_BIG_SLED", "capacity": 30, "cost": 700},
 ]
 
 
