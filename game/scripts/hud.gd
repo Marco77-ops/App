@@ -83,15 +83,10 @@ func _show_toast(text: String) -> void:
 
 
 func _hint_text(aiming_at_tree: bool) -> String:
+	if GameState.menu_open:
+		return ""
 	if GameState.near_hut:
-		var lines: PackedStringArray = []
-		var tool := GameState.next_tool()
-		if not tool.is_empty():
-			lines.append("[E] %s kaufen (%d €)" % [tool["name"], tool["cost"]])
-		var carry := GameState.next_carry()
-		if not carry.is_empty():
-			lines.append("[F] %s kaufen (%d €)" % [carry["name"], carry["cost"]])
-		return "\n".join(lines)
+		return "[E] Laden öffnen"
 	if GameState.carrying >= GameState.capacity():
 		return "Voll beladen! Bring die Stämme zum gelben Ring an der Zentrale."
 	if aiming_at_tree:

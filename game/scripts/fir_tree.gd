@@ -18,6 +18,8 @@ var hp := MAX_HP
 var size := 1.0
 ## Welche Form aus LowPoly.FIR_VARIANTS dieser Baum hat. Wird beim Pflanzen gesetzt.
 var variant := 0
+## Laufende Nummer im Wald, für den Spielstand.
+var index := -1
 var falling := false
 
 var _fall_time := 0.0
@@ -69,15 +71,11 @@ func _start_fall(from: Vector3) -> void:
 	_fall_direction = direction
 	set_physics_process(true)
 	Sfx.play(&"crack", -8.0)
-	GameState.tree_felled()
+	GameState.tree_felled(index)
 
 
 func _leave_stump() -> void:
-	var stump := MeshInstance3D.new()
-	stump.mesh = LowPoly.stump()
-	stump.position = position
-	stump.scale = Vector3.ONE * size
-	get_parent().add_child(stump)
+	get_parent().add_child(LowPoly.make_stump(position, size))
 
 
 func _physics_process(delta: float) -> void:

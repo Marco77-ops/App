@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/scenery.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/shop.gd" id="5"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.52, 0.78, 1)
@@ -126,3 +127,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 11)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("3")
+
+[node name="Laden" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("5")

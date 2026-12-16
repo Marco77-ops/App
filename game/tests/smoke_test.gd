@@ -4,11 +4,15 @@ extends Node
 ## Endet mit Exit-Code 0 bei Erfolg und 1 bei einem Fehler.
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+## Eigene Datei, damit der Test den echten Spielstand nicht anfasst.
+const TEST_SAVE := "user://smoke_test_save.json"
 
 var _failed := false
 
 
 func _ready() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.new_game()
 	var main := MAIN_SCENE.instantiate()
 	add_child(main)
 	await _frames(3)
@@ -51,6 +55,29 @@ func _ready() -> void:
 	GameState.money = 100
 	GameState.buy_tool()
 	_check(GameState.tool_level == 1 and GameState.money == 60, "Handsäge gekauft")
+
+	var shop: CanvasLayer = main.get_node("Laden")
+	shop.open()
+	await _frames(2)
+	_check(shop.visible and GameState.menu_open, "Laden öffnet sich")
+	shop.close()
+	_check(not GameState.menu_open, "Laden schließt sich")
+
+	main.save()
+	var seed_before := GameState.world_seed
+	GameState.new_game()
+	_check(GameState.money == 0 and GameState.felled.is_empty(), "Neues Spiel setzt alles zurück")
+	_check(GameState.load_game(), "Spielstand lässt sich laden")
+	_check(GameState.money == 60 and GameState.tool_level == 1, "Geld und Werkzeug sind wieder da")
+	_check(GameState.felled.size() == 1 and GameState.world_seed == seed_before, "Wald und gefällter Baum sind wieder da")
+
+	main.queue_free()
+	await _frames(2)
+	var reloaded := MAIN_SCENE.instantiate()
+	add_child(reloaded)
+	await _frames(3)
+	_check(GameState.trees_left == total - 1 and GameState.trees_total == total, "Geladener Wald hat einen Baum weniger")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")
 	get_tree().quit(1 if _failed else 0)

@@ -40,6 +40,15 @@ static func stump() -> ArrayMesh:
 	return _cache["stump"]
 
 
+## Ein fertiger Baumstumpf zum Einhängen in die Szene.
+static func make_stump(at: Vector3, size: float) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.mesh = stump()
+	instance.position = at
+	instance.scale = Vector3.ONE * size
+	return instance
+
+
 static func rock() -> ArrayMesh:
 	if not _cache.has("rock"):
 		var tool := _begin()

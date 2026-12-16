@@ -58,8 +58,8 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 - [x] `P2-02` Baum fällt mit echter Physik und zerlegt sich in Stämme
 - [x] `P2-11` Welt echter: dichterer Wald (380 Tannen in vier Formen mit Schnee), Baumstümpfe, Felsen, Berge, Himmel
 - [ ] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
-- [ ] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
-- [ ] `P2-05` Speichern und Laden des Spielstands
+- [x] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
+- [x] `P2-05` Speichern und Laden des Spielstands (automatisch; am Boden liegende Stämme werden noch nicht gespeichert)
 - [ ] `P2-06` Hauptmenü, Pause, Einstellungen für Maus-Empfindlichkeit und Lautstärke
 - [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
 - [ ] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern

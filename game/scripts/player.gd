@@ -27,6 +27,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.menu_open:
+		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
 		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
@@ -35,14 +37,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("interact") and GameState.near_hut:
-		GameState.buy_tool()
-	elif event.is_action_pressed("upgrade_carry") and GameState.near_hut:
-		GameState.buy_carry()
 
 
 func _physics_process(delta: float) -> void:
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if GameState.menu_open:
+		input = Vector2.ZERO
 	var direction := (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	var speed := SPRINT_SPEED if Input.is_action_pressed("sprint") else WALK_SPEED
 	velocity.x = direction.x * speed
@@ -70,7 +70,7 @@ func _update_target() -> void:
 func _chop(delta: float) -> void:
 	_hit_cooldown -= delta
 	var working := target != null and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
-			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not GameState.menu_open
 	tool_view.set_running(working)
 	if working and _hit_cooldown <= 0.0:
 		hit_target()

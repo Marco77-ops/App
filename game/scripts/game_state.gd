@@ -12,6 +12,8 @@ signal bought(item_name: String)
 signal impact(position: Vector3, strength: float)
 
 const LOG_PRICE := 5
+const SAVE_VERSION := 1
+const START_POSITION := Vector3(0.0, 0.1, 11.0)
 
 ## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
 ## "style" bestimmt Aussehen, Animation und Ton (siehe tool_view.gd und sfx.gd).
@@ -36,6 +38,16 @@ var carrying := 0
 var trees_total := 0
 var trees_left := 0
 var near_hut := false
+## true, solange ein Menü offen ist. Der Spieler steht dann still.
+var menu_open := false
+
+## Der Wald entsteht aus diesem Startwert, damit er nach dem Laden gleich aussieht.
+var world_seed := 0
+## Nummern der schon gefällten Bäume (Reihenfolge beim Pflanzen).
+var felled: Array[int] = []
+var player_position := START_POSITION
+## Wohin gespeichert wird. Tests setzen hier eine eigene Datei.
+var save_path := "user://savegame.json"
 
 
 func _ready() -> void:
@@ -46,7 +58,8 @@ func _ready() -> void:
 	_add_key(&"move_right", KEY_D)
 	_add_key(&"sprint", KEY_SHIFT)
 	_add_key(&"interact", KEY_E)
-	_add_key(&"upgrade_carry", KEY_F)
+	if not load_game():
+		new_game()
 
 
 func _add_key(action: StringName, key: Key) -> void:
@@ -74,13 +87,15 @@ func next_carry() -> Dictionary:
 	return CARRY[carry_level + 1] if carry_level + 1 < CARRY.size() else {}
 
 
-func register_trees(count: int) -> void:
-	trees_total = count
-	trees_left = count
+func register_trees(total: int, left: int) -> void:
+	trees_total = total
+	trees_left = left
 	changed.emit()
 
 
-func tree_felled() -> void:
+func tree_felled(index: int) -> void:
+	if index >= 0 and not felled.has(index):
+		felled.append(index)
 	trees_left -= 1
 	changed.emit()
 	if trees_left == 0:
@@ -128,3 +143,56 @@ func buy_carry() -> void:
 	bought.emit(item["name"])
 	toast.emit("Neu: %s" % item["name"])
 	changed.emit()
+
+
+## Setzt alles auf Anfang und würfelt einen neuen Wald.
+func new_game() -> void:
+	money = 0
+	tool_level = 0
+	carry_level = 0
+	carrying = 0
+	felled.clear()
+	player_position = START_POSITION
+	world_seed = randi()
+	changed.emit()
+
+
+func save_game() -> void:
+	var data := {
+		"version": SAVE_VERSION,
+		"money": money,
+		"tool_level": tool_level,
+		"carry_level": carry_level,
+		"carrying": carrying,
+		"world_seed": world_seed,
+		"felled": felled,
+		"player": [player_position.x, player_position.y, player_position.z],
+	}
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_warning("Spielstand konnte nicht gespeichert werden: %s" % save_path)
+		return
+	file.store_string(JSON.stringify(data))
+
+
+## Lädt den Spielstand. Gibt false zurück, wenn es keinen brauchbaren gibt.
+func load_game() -> bool:
+	if not FileAccess.file_exists(save_path):
+		return false
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if not parsed is Dictionary or int(parsed.get("version", 0)) != SAVE_VERSION:
+		push_warning("Spielstand ist unlesbar oder veraltet und wird ignoriert.")
+		return false
+	var data: Dictionary = parsed
+	money = int(data.get("money", 0))
+	tool_level = clampi(int(data.get("tool_level", 0)), 0, TOOLS.size() - 1)
+	carry_level = clampi(int(data.get("carry_level", 0)), 0, CARRY.size() - 1)
+	carrying = clampi(int(data.get("carrying", 0)), 0, capacity())
+	world_seed = int(data.get("world_seed", 0))
+	felled.clear()
+	for index: Variant in data.get("felled", []):
+		felled.append(int(index))
+	var spot: Array = data.get("player", [])
+	player_position = Vector3(spot[0], spot[1], spot[2]) if spot.size() == 3 else START_POSITION
+	changed.emit()
+	return true

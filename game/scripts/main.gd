@@ -1,11 +1,13 @@
 extends Node3D
-## Hauptszene: pflanzt den Wald, verdrahtet die Verkaufszone und lässt es schneien.
+## Hauptszene: pflanzt den Wald, verdrahtet die Verkaufszone, lässt es schneien
+## und speichert regelmäßig den Spielstand.
 
 const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
 const TREE_COUNT := 380
 const WORLD_SIZE := 150.0
 const CLEARING_RADIUS := 13.0
 const MIN_TREE_DISTANCE := 2.3
+const AUTOSAVE_SECONDS := 20.0
 
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
@@ -18,15 +20,41 @@ func _ready() -> void:
 	sell_zone.body_entered.connect(_on_sell_zone_entered)
 	sell_zone.body_exited.connect(_on_sell_zone_exited)
 
+	player.global_position = GameState.player_position
+	var autosave := Timer.new()
+	autosave.wait_time = AUTOSAVE_SECONDS
+	autosave.autostart = true
+	autosave.timeout.connect(save)
+	add_child(autosave)
+	GameState.sold.connect(func(_amount: int) -> void: save())
+	GameState.bought.connect(func(_item: String) -> void: save())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save()
+
+
+## Speichert den Spielstand samt aktueller Position des Spielers.
+## Stämme, die noch am Boden liegen, werden nicht gespeichert.
+func save() -> void:
+	GameState.player_position = player.global_position
+	GameState.save_game()
+
 
 ## Zufälliger Wald mit Mindestabstand und einer freien Lichtung um die Zentrale.
+## Der Zufall hängt nur an GameState.world_seed, damit derselbe Spielstand denselben
+## Wald ergibt. Schon gefällte Bäume werden nur als Stumpf gepflanzt.
 func _plant_forest() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = GameState.world_seed
+	var left := 0
 	var spots: Array[Vector2] = []
 	var half := WORLD_SIZE / 2.0
 	var tries := 0
 	while spots.size() < TREE_COUNT and tries < 20000:
 		tries += 1
-		var spot := Vector2(randf_range(-half, half), randf_range(-half, half))
+		var spot := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
 		if spot.length() < CLEARING_RADIUS:
 			continue
 		var free := true
@@ -37,12 +65,21 @@ func _plant_forest() -> void:
 		if not free:
 			continue
 		spots.append(spot)
+		var index := spots.size() - 1
+		var size := rng.randf_range(0.8, 1.5)
+		var variant := rng.randi() % LowPoly.FIR_VARIANTS.size()
+		var at := Vector3(spot.x, 0.0, spot.y)
+		if GameState.felled.has(index):
+			forest.add_child(LowPoly.make_stump(at, size))
+			continue
+		left += 1
 		var tree: Node3D = TREE_SCENE.instantiate()
-		tree.size = randf_range(0.8, 1.5)
-		tree.variant = randi() % LowPoly.FIR_VARIANTS.size()
-		tree.position = Vector3(spot.x, 0.0, spot.y)
+		tree.index = index
+		tree.size = size
+		tree.variant = variant
+		tree.position = at
 		forest.add_child(tree)
-	GameState.register_trees(spots.size())
+	GameState.register_trees(spots.size(), left)
 
 
 func _add_snow() -> void:
