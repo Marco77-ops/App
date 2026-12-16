@@ -121,7 +121,8 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   fahren, Stämme von Hand aufladen, im Ring verkaufen. Spec in `docs/specs/fahrzeug.md`.
   Geändert: `game_state.gd` (Fahrzeug-Zustand, Spielstand bleibt Version 1). Noch offen und als
   `P3-11` notiert: Motor-Ton, Schnee hinter den Rädern, Kran bewegen. Selberspielen steht aus.
-- [ ] `P3-11` Rückewagen-Feinschliff: Motor-Ton, Schnee hinter den Rädern, Kran lädt selbst auf
+- [ ] `P3-11` Rückewagen-Feinschliff: Motor-Ton und Schnee hinter den Rädern sind drin (im Code erzeugter
+  Ton, wie die übrigen Töne ein Platzhalter). Offen: Kran lädt selbst auf
 - [x] `P3-03` Bausystem: Gebäude auf dem Kahlschlag frei platzieren, mit grünem oder rotem Umriss (E21).
   Spec für P3-03 bis P3-05 in `docs/specs/saegewerk.md`. Geändert: `game_state.gd`. Noch nicht drin:
   abreißen, versetzen, mehrere Gebäude derselben Art.

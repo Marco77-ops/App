@@ -56,6 +56,19 @@ func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08) -> voi
 	player.play()
 
 
+## Motorbrummen als Schleife. Das Fahrzeug spielt es selbst ab und dreht die Tonhöhe mit dem Tempo.
+## Alle Frequenzen passen ganzzahlig in die Dauer, damit die Schleife nicht knackt.
+func engine_loop() -> AudioStreamWAV:
+	if not _streams.has(&"engine"):
+		var stream := _make(0.4, func(t: float) -> float:
+			var rumble := signf(sin(TAU * 55.0 * t)) * 0.25 + sin(TAU * 27.5 * t) * 0.45
+			return rumble + sin(TAU * 110.0 * t) * 0.15 + sin(TAU * 82.5 * t) * 0.1)
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = int(0.4 * RATE)
+		_streams[&"engine"] = stream
+	return _streams[&"engine"]
+
+
 func _noise() -> float:
 	return randf() * 2.0 - 1.0
 

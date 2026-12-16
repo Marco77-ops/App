@@ -23,6 +23,8 @@ var speed := 0.0
 var _player: CharacterBody3D
 var _camera: Camera3D
 var _load_logs: Array[MeshInstance3D] = []
+var _engine: AudioStreamPlayer
+var _snow: CPUParticles3D
 
 
 func _ready() -> void:
@@ -42,6 +44,12 @@ func _ready() -> void:
 	_camera.position = SEAT
 	_camera.fov = 75.0
 	add_child(_camera)
+
+	_engine = AudioStreamPlayer.new()
+	_engine.stream = Sfx.engine_loop()
+	_engine.volume_db = -18.0
+	add_child(_engine)
+	_build_snow_trail()
 
 	GameState.changed.connect(_show_load)
 	_show_load()
@@ -82,11 +90,13 @@ func enter() -> void:
 	_player.set_driving(true)
 	_camera.rotation = Vector3.ZERO
 	_camera.make_current()
+	_engine.play()
 	GameState.changed.emit()
 
 
 func leave() -> void:
 	GameState.driving = false
+	_engine.stop()
 	speed = 0.0
 	velocity = Vector3.ZERO
 	_player.global_position = global_transform * EXIT_OFFSET
@@ -102,6 +112,9 @@ func _physics_process(delta: float) -> void:
 		gas = Input.get_axis("move_back", "move_forward")
 		steer = Input.get_axis("move_right", "move_left")
 	_drive(gas, steer, delta)
+	var pace := absf(speed) / float(Balance.VEHICLE["speed"])
+	_engine.pitch_scale = 0.7 + pace * 0.9
+	_snow.emitting = absf(speed) > 2.0 and is_on_floor()
 
 	if GameState.driving:
 		# Der Spieler fährt unsichtbar mit, damit Schnee und Spielstand seinen Ort kennen.
@@ -133,6 +146,30 @@ func _drive(gas: float, steer: float, delta: float) -> void:
 		var real := forward.dot(get_real_velocity())
 		if absf(real) < absf(speed):
 			speed = real
+
+
+## Schnee, der hinter den Rädern aufstiebt und in der Welt liegen bleibt, während man weiterfährt.
+func _build_snow_trail() -> void:
+	var piece := BoxMesh.new()
+	piece.size = Vector3.ONE * 0.09
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Fx.SNOW_COLOR
+	piece.material = material
+	_snow = CPUParticles3D.new()
+	_snow.mesh = piece
+	_snow.amount = 60
+	_snow.lifetime = 0.8
+	_snow.local_coords = false
+	_snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_snow.emission_box_extents = Vector3(1.0, 0.1, 0.4)
+	_snow.direction = Vector3(0.0, 1.0, 0.6)
+	_snow.spread = 35.0
+	_snow.initial_velocity_min = 1.5
+	_snow.initial_velocity_max = 4.0
+	_snow.gravity = Vector3(0.0, -9.8, 0.0)
+	_snow.position = Vector3(0.0, 0.25, 2.3)
+	_snow.emitting = false
+	add_child(_snow)
 
 
 func _player_in_reach() -> bool:

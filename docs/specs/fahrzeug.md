@@ -37,7 +37,7 @@ in dem sich das Spiel nach Maschine statt nach Muskelkraft anfühlt.
 
 Aus drei gezeigten Entwürfen gewählt: grüner Rückewagen mit sechs Rädern, Kabine, gelben
 Rungen und Kran, aus Klötzen im Stil des MVP. Jeder geladene Stamm liegt sichtbar auf der
-Ladefläche. Motor-Ton und Schnee hinter den Rädern fehlen noch (`P3-11`).
+Ladefläche. Der Motor brummt und wird mit dem Tempo höher, hinter den Rädern stiebt Schnee auf.
 
 ## Regeln und Sonderfälle
 
