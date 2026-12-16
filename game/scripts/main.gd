@@ -9,9 +9,11 @@ const AUTOSAVE_SECONDS := 20.0
 @onready var sell_zone: Area3D = $Verkaufszone
 @onready var player: CharacterBody3D = $Player
 @onready var sun: DirectionalLight3D = $Sonne
+@onready var world_environment: WorldEnvironment = $WorldEnvironment
 
 
 func _ready() -> void:
+	Atmosphere.apply(world_environment.environment, sun)
 	_plant_forest()
 	_add_snow()
 	sell_zone.body_entered.connect(_on_sell_zone_entered)

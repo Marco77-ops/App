@@ -3,6 +3,10 @@
 Stand: 16.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
 Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 
+**Alles hier ist MVP, bis echte Grafik drin ist** (Alexandros, 16.12.2026). Die Phasen 1 bis 5
+bauen Konzept, Logik und Spielmechanik mit Platzhalter-Optik. Erst mit richtigen Modellen,
+Licht und Ton (O17, Phase 6) heißt es nicht mehr MVP.
+
 ## So liest man diesen Plan
 
 - Jede Aufgabe hat eine Nummer wie `P2-03`. Branches und Commits nennen diese Nummer.
@@ -17,11 +21,11 @@ Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 | Phase | Inhalt | Status |
 |-------|--------|--------|
 | 0 | Browser-Prototyp, nur ein erster Blick fürs Auge | Erledigt |
-| 1 | **MVP:** Godot-Projekt mit roher Kernschleife, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
-| 2 | Kernschleife in Ego-Sicht | In Arbeit |
-| 3 | Transport und Verarbeitung | Offen |
-| 4 | Automation | Offen |
-| 5 | Fabrik, Story und Welt | Offen |
+| 1 | MVP: Godot-Projekt mit roher Kernschleife, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
+| 2 | MVP: Kernschleife in Ego-Sicht | Erledigt, von Alexandros gespielt am 16.12.2026 |
+| 3 | MVP: Transport und Verarbeitung | In Arbeit |
+| 4 | MVP: Automation | Offen |
+| 5 | MVP: Fabrik, Story und Welt | Offen |
 | 6 | Feinschliff | Offen |
 | 7 | Steam | Offen |
 
@@ -97,12 +101,16 @@ einen Neustart.
 
 Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 
-- [ ] `P3-08` Zielbild der Architektur in `docs/ARCHITEKTUR.md`, bevor das erste Gebäude entsteht:
+- [x] `P3-08` Zielbild der Architektur in `docs/ARCHITEKTUR.md`, bevor das erste Gebäude entsteht
+  (Entwurf liegt vor, geht bei O10 und O11 von den Empfehlungen aus, bis das Team entschieden hat):
   wie Gebäude, Waren und Arbeiter als Daten beschrieben werden, wie die Fabrik pro Zeitschritt
   rechnet, wie der Spielstand aufgebaut ist. Höchstens zwei Bildschirmseiten. Dazu O10 und O11 klären.
 - [ ] `P3-09` Stimmungs-Durchgang: zwei bis drei Licht-Stimmungen (Himmel, Nebel, Farben, Schatten)
   als Bildschirmfotos nebeneinander, dann eine wählen. Erste Stufe aus O17, kostet kein Geld.
-- [ ] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung
+- [x] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung (mit `P2-03` gebaut)
+- [ ] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
+  (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Ideen sammeln, als Entwürfe zeigen,
+  dann bauen. Hängt mit O12 (wofür das Holz) und O14 (Führung des Spielers) zusammen.
 - [ ] `P3-02` Erstes fahrbares Fahrzeug (Rückewagen): einsteigen, fahren, laden, abladen
 - [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren
 - [ ] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit

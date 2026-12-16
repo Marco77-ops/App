@@ -22,6 +22,11 @@ Sfx="*res://scripts/sfx.gd"
 Fx="*res://scripts/fx.gd"
 Settings="*res://scripts/settings.gd"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
@@ -29,11 +34,6 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 [internationalization]
 
 locale/fallback="de"
-
-[display]
-
-window/size/viewport_width=1280
-window/size/viewport_height=720
 
 [rendering]
 

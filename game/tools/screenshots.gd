@@ -5,6 +5,7 @@ extends Node
 ## Start:   bash game/tools/screenshots.sh        (Windows: game\tools\screenshots.ps1)
 ## Ergebnis: game/screenshots/*.png, der Ordner gehört nicht ins Repo.
 ## Nur einzelne Bilder: bash game/tools/screenshots.sh laden pause
+## Andere Licht-Stimmung (siehe data/moods.gd): bash game/tools/screenshots.sh stimmung=abend wald
 ##
 ## Wer etwas Sichtbares baut, ergänzt unten in SHOTS eine Zeile und eine Funktion.
 ## Das Werkzeug fasst weder den echten Spielstand noch die echten Einstellungen an.
@@ -54,7 +55,15 @@ func _ready() -> void:
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = IMAGE_SIZE
 
-	var wanted := OS.get_cmdline_user_args()
+	# "stimmung=abend" stellt die Licht-Stimmung um und hängt ihren Namen an die Dateinamen.
+	var wanted: Array[String] = []
+	var suffix := ""
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("stimmung="):
+			Atmosphere.current = StringName(argument.trim_prefix("stimmung="))
+			suffix = "_" + argument.trim_prefix("stimmung=")
+		else:
+			wanted.append(argument)
 	var out_dir := ProjectSettings.globalize_path(OUTPUT_DIR)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 
@@ -70,7 +79,7 @@ func _ready() -> void:
 			_skipped += 1
 			continue
 		await _settle()
-		var path := out_dir.path_join("%02d_%s.png" % [number, shot_name])
+		var path := out_dir.path_join("%02d_%s%s.png" % [number, shot_name, suffix])
 		var image := get_viewport().get_texture().get_image()
 		if image.save_png(path) == OK:
 			print("  gespeichert ", path)

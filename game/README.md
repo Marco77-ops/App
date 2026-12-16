@@ -109,6 +109,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 | `scripts/fx.gd` | Autoload `Fx`: Späne und Schneewolken |
 | `data/texte.csv` | **Alle Texte im Spiel**, eine Spalte pro Sprache. Im Code steht nur `tr("SCHLUESSEL")` |
 | `scripts/texts.gd` | Lädt die Texte beim Start |
+| `data/moods.gd` | Licht-Stimmungen (Sonne, Himmel, Nebel), angewendet von `scripts/atmosphere.gd` |
 | `data/balance.gd` | **Alle Spielzahlen:** Preise, Schaden, Lebenspunkte, Kapazitäten |
 | `scripts/save_file.gd` | Liest und schreibt JSON-Dateien für Spielstand und Einstellungen |
 | `scripts/input_setup.gd` | Tastenbelegung |
