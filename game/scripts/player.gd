@@ -6,24 +6,24 @@ const SPRINT_SPEED := 9.5
 const GRAVITY := 20.0
 const MOUSE_SENSITIVITY := 0.0022
 const PICKUP_RADIUS := 1.8
+## Ab dieser Entfernung spürt man einen Aufschlag nicht mehr.
+const IMPACT_RANGE := 25.0
 
 ## Der Baum, auf den man gerade schaut (oder null). Das HUD liest das aus.
 var target: Node3D = null
 
 var _hit_cooldown := 0.0
-var _swing := 0.0
+var _shake := 0.0
 
 @onready var camera: Camera3D = $Camera
 @onready var ray: RayCast3D = $Camera/Ray
-@onready var tool_mesh: MeshInstance3D = $Camera/Tool
-@onready var _tool_rest: Vector3 = tool_mesh.position
+@onready var tool_view: Node3D = $Camera/Tool
 
 
 func _ready() -> void:
 	ray.add_exception(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	GameState.changed.connect(_update_tool_look)
-	_update_tool_look()
+	GameState.impact.connect(_on_impact)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 	_update_target()
 	_chop(delta)
 	_pickup_logs()
-	_animate_tool(delta)
+	_apply_shake(delta)
 
 
 func _update_target() -> void:
@@ -69,13 +69,23 @@ func _update_target() -> void:
 
 func _chop(delta: float) -> void:
 	_hit_cooldown -= delta
-	var holding := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+	var working := target != null and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
 			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	if not holding or target == null or _hit_cooldown > 0.0:
+	tool_view.set_running(working)
+	if working and _hit_cooldown <= 0.0:
+		hit_target()
+
+
+## Ein Schlag auf den anvisierten Baum, mit allem Drumherum: Schaden, Späne, Ton, Wackeln.
+func hit_target() -> void:
+	if target == null:
 		return
 	var tool := GameState.current_tool()
 	_hit_cooldown = 1.0 / tool["rate"]
-	_swing = 1.0
+	Fx.burst(ray.get_collision_point(), Fx.CHIP_COLOR, 4 + int(tool["damage"]), 2.5)
+	Sfx.play(StringName("hit_" + tool["style"]))
+	tool_view.swing()
+	_shake = maxf(_shake, clampf(tool["damage"] * 0.04, 0.05, 0.4))
 	target.take_damage(tool["damage"], global_position)
 
 
@@ -86,19 +96,18 @@ func _pickup_logs() -> void:
 		if global_position.distance_to(log_body.global_position) > PICKUP_RADIUS:
 			continue
 		if not GameState.add_log():
-			return
+			break
 		log_body.queue_free()
 	if GameState.near_hut:
 		GameState.sell_carried()
 
 
-func _animate_tool(delta: float) -> void:
-	_swing = maxf(0.0, _swing - delta * 6.0)
-	tool_mesh.rotation.x = -_swing * 0.9
-	tool_mesh.position = _tool_rest + Vector3(0.0, 0.0, -_swing * 0.12)
+func _on_impact(at: Vector3, strength: float) -> void:
+	var closeness := 1.0 - clampf(global_position.distance_to(at) / IMPACT_RANGE, 0.0, 1.0)
+	_shake = maxf(_shake, strength * closeness)
 
 
-func _update_tool_look() -> void:
-	var material := tool_mesh.get_surface_override_material(0) as StandardMaterial3D
-	if material:
-		material.albedo_color = GameState.current_tool()["color"]
+func _apply_shake(delta: float) -> void:
+	_shake = maxf(0.0, _shake - delta * 3.0)
+	camera.h_offset = randf_range(-1.0, 1.0) * _shake * 0.06
+	camera.v_offset = randf_range(-1.0, 1.0) * _shake * 0.06

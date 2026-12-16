@@ -17,8 +17,8 @@ Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 | Phase | Inhalt | Status |
 |-------|--------|--------|
 | 0 | Browser-Prototyp als Anschauung | Erledigt |
-| 1 | Fundament: Godot-Projekt, Regeln, Arbeitsweise | In Arbeit |
-| 2 | Kernschleife in Ego-Sicht | Offen |
+| 1 | Fundament: Godot-Projekt, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
+| 2 | Kernschleife in Ego-Sicht | In Arbeit |
 | 3 | Transport und Verarbeitung | Offen |
 | 4 | Automation | Offen |
 | 5 | Fabrik, Story und Welt | Offen |
@@ -54,8 +54,8 @@ von jedem ist in `dev` gelandet.
 Ziel: Die ersten zehn Minuten machen Spaß. Das ist die wichtigste Phase. Wenn
 das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 
-- [ ] `P2-01` Fällen fühlt sich gut an: Schlag-Animation je Werkzeug, Späne, Ton, Kamerawackeln
-- [ ] `P2-02` Baum fällt mit echter Physik und zerlegt sich in Stämme
+- [x] `P2-01` Fällen fühlt sich gut an: Schlag-Animation je Werkzeug, Späne, Ton, Kamerawackeln (erste Fassung, Töne und Modelle sind Platzhalter aus dem Code)
+- [x] `P2-02` Baum fällt mit echter Physik und zerlegt sich in Stämme
 - [ ] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
 - [ ] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
 - [ ] `P2-05` Speichern und Laden des Spielstands

@@ -1,24 +1,33 @@
-extends StaticBody3D
-## Eine Tanne. Nimmt Schaden, wackelt, fällt vom Angreifer weg und wird zu Stämmen.
+extends RigidBody3D
+## Eine Tanne. Steht eingefroren im Wald, nimmt Schaden und wackelt. Ist sie durch,
+## kippt sie mit echter Physik vom Angreifer weg und zerlegt sich nach dem Aufschlag in Stämme.
 
 const LOG_SCENE := preload("res://scenes/log.tscn")
 const MAX_HP := 30.0
 const LOG_COUNT := 3
+## Fallende Bäume liegen auf einer eigenen Ebene: Sie stoßen an Boden, Häuser und
+## stehende Bäume, aber nicht an den Spieler, und man kann sie nicht mehr anvisieren.
+const FALLING_LAYER := 4
+const WORLD_MASK := 1
+## Spätestens dann wird zerlegt, auch wenn der Baum an einem anderen hängen bleibt.
+const MAX_FALL_TIME := 4.0
+const PUSH_TIME := 0.5
+const PUSH_STRENGTH := 4.5
 
 var hp := MAX_HP
 var size := 1.0
 var falling := false
 
-var _fall_dir := Vector3.FORWARD
-var _fall_axis := Vector3.RIGHT
+var _fall_time := 0.0
+var _fall_direction := Vector3.FORWARD
 
 @onready var model: Node3D = $Model
-@onready var collision: CollisionShape3D = $Collision
 
 
 func _ready() -> void:
 	model.scale = Vector3.ONE * size
 	model.rotation.y = randf() * TAU
+	set_physics_process(false)
 
 
 ## from: Position des Angreifers. Der Baum fällt von ihm weg.
@@ -26,42 +35,63 @@ func take_damage(amount: float, from: Vector3) -> void:
 	if falling:
 		return
 	hp -= amount
-	_shake()
+	_shake(amount)
 	if hp <= 0.0:
-		_fall(from)
+		_start_fall(from)
 
 
-func _shake() -> void:
+func _shake(amount: float) -> void:
+	var strength := clampf(0.02 + amount * 0.006, 0.02, 0.09)
 	var tween := create_tween()
-	tween.tween_property(model, "rotation:z", 0.04, 0.04)
-	tween.tween_property(model, "rotation:z", -0.03, 0.05)
+	tween.tween_property(model, "rotation:z", strength, 0.04)
+	tween.tween_property(model, "rotation:z", -strength * 0.7, 0.05)
 	tween.tween_property(model, "rotation:z", 0.0, 0.05)
 
 
-func _fall(from: Vector3) -> void:
+func _start_fall(from: Vector3) -> void:
 	falling = true
 	remove_from_group("tree")
-	collision.set_deferred("disabled", true)
-	var dir := global_position - from
-	dir.y = 0.0
-	_fall_dir = dir.normalized() if dir.length() > 0.01 else Vector3.FORWARD
-	_fall_axis = Vector3(_fall_dir.z, 0.0, -_fall_dir.x)
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_method(_set_fall, 0.0, 1.0, 1.2)
-	tween.tween_callback(_drop_logs)
+	var direction := global_position - from
+	direction.y = 0.0
+	direction = direction.normalized() if direction.length() > 0.01 else Vector3.FORWARD
+	collision_layer = FALLING_LAYER
+	collision_mask = WORLD_MASK
+	freeze = false
+	# Dämpfung, damit der Stamm nach dem Aufschlag liegen bleibt und nicht wegrollt.
+	linear_damp = 1.0
+	angular_damp = 2.0
+	_fall_direction = direction
+	set_physics_process(true)
+	Sfx.play(&"crack", -8.0)
+	GameState.tree_felled()
 
 
-func _set_fall(progress: float) -> void:
-	basis = Basis(_fall_axis, progress * PI / 2.0)
+func _physics_process(delta: float) -> void:
+	# Schub oben am Stamm, damit der Baum sicher über seine Kante kippt.
+	# Er wirkt nur am Anfang, danach übernimmt die Schwerkraft.
+	if _fall_time < PUSH_TIME:
+		apply_force(_fall_direction * mass * PUSH_STRENGTH, Vector3.UP * 4.0)
+	_fall_time += delta
+	var lying := global_basis.y.y < 0.3 \
+			and linear_velocity.length() < 0.8 and angular_velocity.length() < 0.8
+	if lying or _fall_time > MAX_FALL_TIME:
+		_break_apart()
 
 
-func _drop_logs() -> void:
+func _break_apart() -> void:
+	set_physics_process(false)
+	var trunk := global_basis.y.normalized()
 	for i in LOG_COUNT:
 		var log_body: RigidBody3D = LOG_SCENE.instantiate()
+		# Der Stamm liegt in seiner Szene entlang der X-Achse.
+		# Erst platzieren, dann in die Szene hängen: sonst steckt er einen Moment
+		# lang am Nullpunkt in der Zentrale und wird von der Physik weggeschleudert.
+		var spot := global_position + trunk * (0.8 + i * 1.6) + Vector3.UP * 0.25
+		log_body.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT, trunk)), spot)
+		# Kleiner Hüpfer, damit die Stämme lebendig auseinanderfallen.
+		log_body.linear_velocity = Vector3(randf_range(-0.6, 0.6), 1.0, randf_range(-0.6, 0.6))
 		get_parent().add_child(log_body)
-		var distance := (1.2 + i * 1.5) * size
-		log_body.global_position = global_position + _fall_dir * distance + Vector3.UP * 0.4
-		log_body.rotation.y = atan2(-_fall_dir.z, _fall_dir.x)
-	GameState.tree_felled()
+	var middle := global_position + trunk * 2.5 * size
+	Fx.burst(middle, Fx.SNOW_COLOR, 28, 3.5, 0.09)
+	GameState.impact.emit(middle, 1.0)
 	queue_free()

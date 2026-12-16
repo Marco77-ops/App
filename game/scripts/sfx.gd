@@ -1,0 +1,75 @@
+extends Node
+## Töne (Autoload "Sfx"). Alle Klänge werden beim Start im Code erzeugt,
+## damit das Projekt ohne Audio-Dateien auskommt. Später durch echte Aufnahmen ersetzen.
+
+const RATE := 22050
+const PLAYER_COUNT := 8
+
+var _streams: Dictionary = {}
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+
+
+func _ready() -> void:
+	for i in PLAYER_COUNT:
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_players.append(player)
+
+	# Schläge je Werkzeug-Stil (siehe GameState.TOOLS)
+	_streams[&"hit_file"] = _make(0.06, func(t: float) -> float:
+		return _noise() * exp(-t * 50.0) * 0.5)
+	_streams[&"hit_saw"] = _make(0.16, func(t: float) -> float:
+		return _noise() * (0.5 + 0.5 * sin(t * 180.0)) * exp(-t * 14.0) * 0.6)
+	_streams[&"hit_axe"] = _make(0.2, func(t: float) -> float:
+		return (sin(t * TAU * 110.0) * 0.8 + _noise() * 0.5) * exp(-t * 22.0))
+	_streams[&"hit_chainsaw"] = _make(0.1, func(t: float) -> float:
+		return ((fposmod(t * 95.0, 1.0) * 2.0 - 1.0) * 0.5 + _noise() * 0.25) * minf(1.0, (0.1 - t) * 40.0))
+
+	_streams[&"thud"] = _make(0.6, func(t: float) -> float:
+		return (sin(t * TAU * 55.0) + _noise() * 0.4) * exp(-t * 8.0))
+	_streams[&"crack"] = _make(0.35, func(t: float) -> float:
+		return _noise() * (1.0 if fposmod(t * 38.0, 1.0) < 0.25 else 0.15) * exp(-t * 7.0) * 0.7)
+	_streams[&"pickup"] = _make(0.07, func(t: float) -> float:
+		return sin(t * TAU * 520.0) * exp(-t * 40.0) * 0.5)
+	_streams[&"sell"] = _make(0.3, func(t: float) -> float:
+		return sin(t * TAU * (880.0 if t < 0.1 else 1320.0)) * exp(-t * 8.0) * 0.5)
+	_streams[&"buy"] = _make(0.35, func(t: float) -> float:
+		return sin(t * TAU * (660.0 if t < 0.12 else 990.0)) * exp(-t * 6.0) * 0.5)
+
+	GameState.log_picked.connect(func() -> void: play(&"pickup"))
+	GameState.sold.connect(func(_amount: int) -> void: play(&"sell"))
+	GameState.bought.connect(func(_item: String) -> void: play(&"buy"))
+	GameState.impact.connect(func(_position: Vector3, strength: float) -> void:
+		play(&"thud", lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
+
+
+func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08) -> void:
+	if not _streams.has(sound):
+		push_warning("Unbekannter Ton: %s" % sound)
+		return
+	var player := _players[_next]
+	_next = (_next + 1) % _players.size()
+	player.stream = _streams[sound]
+	player.volume_db = volume_db
+	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	player.play()
+
+
+func _noise() -> float:
+	return randf() * 2.0 - 1.0
+
+
+## Baut einen Klang aus einer Formel: wave(t) liefert die Auslenkung von -1 bis 1 zur Zeit t.
+func _make(duration: float, wave: Callable) -> AudioStreamWAV:
+	var count := int(duration * RATE)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	for i in count:
+		var value: float = clampf(wave.call(float(i) / RATE), -1.0, 1.0)
+		data.encode_s16(i * 2, int(value * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = RATE
+	stream.data = data
+	return stream

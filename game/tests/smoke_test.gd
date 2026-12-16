@@ -17,19 +17,31 @@ func _ready() -> void:
 	_check(total > 100, "Wald gepflanzt (%d Bäume)" % total)
 
 	var tree: Node3D = get_tree().get_first_node_in_group("tree")
+	var tree_pos: Vector3 = tree.global_position
 	tree.take_damage(tree.MAX_HP, tree.global_position + Vector3(0, 0, 2))
-	await get_tree().create_timer(2.0).timeout
-	var logs := get_tree().get_nodes_in_group("log")
 	_check(GameState.trees_left == total - 1, "Baum gefällt")
+	_check(not tree.freeze, "Baum kippt mit Physik")
+	# Der Baum kippt, schlägt auf und zerlegt sich. Das dauert höchstens ein paar Sekunden.
+	for i in 70:
+		if not get_tree().get_nodes_in_group("log").is_empty():
+			break
+		await get_tree().create_timer(0.1).timeout
+	await _frames(30)
+	var logs := get_tree().get_nodes_in_group("log")
+	for log_body: Node3D in logs:
+		_check(log_body.global_position.y < 1.5 and log_body.global_position.distance_to(tree_pos) < 9.0,
+				"Stamm liegt beim Baum am Boden")
 	_check(logs.size() == 3, "Drei Stämme liegen am Boden")
 
-	var spots: Array[Vector3] = []
-	for log_body: Node3D in logs:
-		spots.append(log_body.global_position)
-	for spot in spots:
+	# Stämme können noch rollen, deshalb jedes Mal die aktuelle Position nehmen.
+	for attempt in 20:
+		var remaining := get_tree().get_nodes_in_group("log")
+		if remaining.is_empty():
+			break
+		var spot: Vector3 = remaining[0].global_position
 		player.global_position = Vector3(spot.x, 0.1, spot.z)
 		await _frames(4)
-	_check(GameState.carrying == 3, "Drei Stämme eingesammelt")
+	_check(GameState.carrying == 3, "Drei Stämme eingesammelt (getragen: %d)" % GameState.carrying)
 
 	player.global_position = Vector3(0, 0.1, 5.5)
 	await _frames(6)

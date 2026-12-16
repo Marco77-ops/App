@@ -5,15 +5,21 @@ extends Node
 
 signal changed
 signal toast(text: String)
+signal log_picked
+signal sold(amount: int)
+signal bought(item_name: String)
+## Etwas Schweres ist aufgeschlagen (z. B. ein Baum). Der Spieler wackelt je nach Entfernung.
+signal impact(position: Vector3, strength: float)
 
 const LOG_PRICE := 5
 
 ## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
+## "style" bestimmt Aussehen, Animation und Ton (siehe tool_view.gd und sfx.gd).
 const TOOLS: Array[Dictionary] = [
-	{"name": "Nagelfeile", "damage": 1.0, "rate": 4.0, "cost": 0, "color": Color(1.0, 0.48, 0.72)},
-	{"name": "Handsäge", "damage": 3.0, "rate": 3.0, "cost": 40, "color": Color(0.79, 0.81, 0.84)},
-	{"name": "Axt", "damage": 10.0, "rate": 1.5, "cost": 220, "color": Color(0.54, 0.35, 0.17)},
-	{"name": "Kettensäge", "damage": 6.0, "rate": 10.0, "cost": 1000, "color": Color(1.0, 0.55, 0.1)},
+	{"name": "Nagelfeile", "damage": 1.0, "rate": 4.0, "cost": 0, "style": "file"},
+	{"name": "Handsäge", "damage": 3.0, "rate": 3.0, "cost": 40, "style": "saw"},
+	{"name": "Axt", "damage": 10.0, "rate": 1.5, "cost": 220, "style": "axe"},
+	{"name": "Kettensäge", "damage": 6.0, "rate": 10.0, "cost": 1000, "style": "chainsaw"},
 ]
 
 ## Tragekapazität: wie viele Stämme man gleichzeitig schleppen kann.
@@ -86,6 +92,7 @@ func add_log() -> bool:
 	if carrying >= capacity():
 		return false
 	carrying += 1
+	log_picked.emit()
 	changed.emit()
 	return true
 
@@ -97,6 +104,7 @@ func sell_carried() -> void:
 	money += earned
 	carrying = 0
 	toast.emit("+%d €" % earned)
+	sold.emit(earned)
 	changed.emit()
 
 
@@ -106,6 +114,7 @@ func buy_tool() -> void:
 		return
 	money -= item["cost"]
 	tool_level += 1
+	bought.emit(item["name"])
 	toast.emit("Neu: %s" % item["name"])
 	changed.emit()
 
@@ -116,5 +125,6 @@ func buy_carry() -> void:
 		return
 	money -= item["cost"]
 	carry_level += 1
+	bought.emit(item["name"])
 	toast.emit("Neu: %s" % item["name"])
 	changed.emit()
