@@ -21,6 +21,7 @@ let chips = [];
 let shake = 0;
 
 const floatTexts = [];
+let goldenPulse = 0;
 
 function resize() {
   W = c.width = c.clientWidth;
@@ -129,6 +130,25 @@ function hit(d) {
 }
 
 c.onpointerdown = (e) => {
+  // Goldene Tanne geklickt?
+  const GS = window.GameState;
+  if (GS.S.golden) {
+    const rect = c.getBoundingClientRect();
+    const cx = e.clientX - rect.left;
+    const cy = e.clientY - rect.top;
+    if (GS.clickGolden(cx, cy)) {
+      window.GameAudio.playClick();
+      down = true;
+      c.setPointerCapture(e.pointerId);
+      mx = e.offsetX;
+      my = e.offsetY;
+      last = e.timeStamp;
+      dir = 0;
+      stroke = 0;
+      wind = 0;
+      return;
+    }
+  }
   down = true;
   c.setPointerCapture(e.pointerId);
   mx = e.offsetX;
@@ -138,6 +158,7 @@ c.onpointerdown = (e) => {
   stroke = 0;
   wind = 0;
   window.GameAudio.playClick();
+  GS.registerClick();
 };
 c.onpointerup = c.onpointercancel = () => { down = false; };
 
@@ -208,7 +229,42 @@ function draw() {
       window.GameAchievements.checkAndRender();
     }
   }
-  tree(0, 0, H * 0.75, "#1c5c3b");
+  // Baum-Evolution: visueller Fortschritt je nach verkauftem Gesamtvolumen
+  const stage = GS.treeStage();
+  const treeCols = ["#1c5c3b", "#2e7d46", "#4a9e5e", "#c9a227", "#8e44ad"];
+  const treeGlow = stage >= 3 ? "#f2c14e" : stage === 2 ? "#ffd700" : "none";
+  g.fillStyle = treeCols[stage];
+  if (treeGlow !== "none") {
+    g.shadowColor = treeGlow;
+    g.shadowBlur = stage === 4 ? 20 : 10;
+  }
+  tree(0, 0, H * 0.75, treeCols[stage]);
+  g.shadowBlur = 0;
+
+  // Goldene Tanne (Zufallsereignis — Cookie-Clicker-Prinzip)
+  if (GS.S.golden) {
+    const gco = GS.S.golden;
+    const BAL = window.GameState.BALANCING;
+    goldenPulse = (goldenPulse + 0.1) % (Math.PI * 2);
+    const pulse = 1 + Math.sin(goldenPulse) * 0.15;
+    const size = 40 * pulse;
+    g.fillStyle = gco.type === "money" ? "#f2c14e" : "#00ffff";
+    g.beginPath();
+    g.arc(gco.x, gco.y, size, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = "#fff";
+    g.lineWidth = 3;
+    g.stroke();
+    g.fillStyle = "#000";
+    g.font = "bold 14px Trebuchet MS";
+    g.textAlign = "center";
+    g.fillText(gco.type === "money" ? "🎁" : "⚡", gco.x, gco.y + 5);
+    g.textAlign = "start";
+    g.globalAlpha = gco.life / BALANCING.goldenDuration;
+    g.fillStyle = "#fff";
+    g.fillText(gco.type === "money" ? "Geld-Bonus!" : "2× Produktion", gco.x, gco.y - size - 10);
+    g.globalAlpha = 1;
+  }
   box("#f2c9a0", -H * 0.052, -H * 0.09, H * 0.105 * (1 - Math.max(0, hp) / 100), 9);
   g.restore();
   for (let i = 0; i < Math.min(GS.S.elves, 12); i++) {

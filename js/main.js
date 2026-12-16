@@ -74,6 +74,9 @@ function loop(t) {
     window.__offlineShown = true;
   }
 
+  // Zufallsereignis: Goldene Tanne pro Frame prüfen (Cookie-Clicker-Prinzip)
+  GS.trySpawnGolden();
+
   // Idle-Produktion (Elfen, Rentier, Schlitten)
   const rate = GS.elfRate();
   elfAcc += rate * dt;
@@ -98,6 +101,15 @@ function loop(t) {
       UI.updateMoneyDisplay();
       UI.renderShop(); // Button-Enable/Disable neu berechnen
       UI.renderPrestige();
+      // Combo-Anzeige
+      const comboEl = document.getElementById("combo");
+      const combo = GS.getClickCombo();
+      if (combo > 1) {
+        comboEl.textContent = "COMBO ×" + combo.toFixed(1);
+        comboEl.classList.add("show");
+      } else {
+        comboEl.classList.remove("show");
+      }
     } catch (e) {
       console.error("Fehler im UI-Update:", e);
     }

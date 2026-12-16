@@ -137,7 +137,45 @@ function renderShop() {
   };
   $("automation").appendChild(sledBtn);
 
-  // --- Upgrades (Sterne-Info) ---
+  // --- Upgrades (permanente Verbesserungen) ---
+  const UPGRADES = [
+    { kind: "upClick", name: "Scharfes Werkzeug", desc: "+50 % Klick-Wert pro Stufe", base: GS.costs.upClick(), level: GS.S.upClick },
+    { kind: "upProd",  name: "Industrielle Produktion", desc: "+40 % globale Produktion pro Stufe", base: GS.costs.upProd(), level: GS.S.upProd },
+    { kind: "upElf",   name: "Elfen-Effizienz", desc: "+30 % Elfen-Produktion pro Stufe", base: GS.costs.upElf(), level: GS.S.upElf },
+    { kind: "upAuto",  name: "Auto-Verkauf", desc: "Bäume werden schneller verkauft", base: GS.costs.upAuto(), level: GS.S.upAuto },
+  ];
+
+  const upgradeBox = document.createElement("div");
+  upgradeBox.className = "upgrade-list";
+  const upgradesHeader = document.createElement("div");
+  upgradesHeader.style.fontSize = "12px";
+  upgradesHeader.style.color = "var(--muted)";
+  upgradesHeader.style.marginBottom = "4px";
+  upgradesHeader.textContent = "Permanente Upgrades (Cookie-Clicker-Prinzip: einmal kaufen, dauerhafter Bonus)";
+  upgradeBox.appendChild(upgradesHeader);
+
+  UPGRADES.forEach((u) => {
+    const affordable = GS.S.money >= u.base;
+    const btn = document.createElement("button");
+    btn.textContent = `${u.name} (Stufe ${u.level})`;
+    btn.innerHTML += ` <span class="price">${u.base.toLocaleString("de-DE")} €</span>`;
+    btn.title = u.desc;
+    btn.disabled = !affordable;
+    btn.onclick = () => {
+      if (!affordable) { GA.playError(); return false; }
+      if (GS.buyUpgrade(u.kind)) {
+        GA.playBuy();
+        GS.save();
+        renderShop();
+        window.GameAchievements.checkAndRender();
+      }
+      return true;
+    };
+    upgradeBox.appendChild(btn);
+  });
+  $("upgrades").textContent = "";
+  $("upgrades").appendChild(upgradeBox);
+
   const starUpgrade = document.createElement("div");
   starUpgrade.className = "chip ok";
   starUpgrade.textContent = `Weihnachtsstern Multiplikator: ${(1 + GS.S.stars * 0.25).toFixed(2)}x`;
@@ -154,7 +192,7 @@ function renderShop() {
   });
 }
 
-/** Aktualisiert Geld- und CPS-Anzeige. */
+/** Aktualisiert Geld- und CPS-Anzeige sowie Welt-Fortschritt. */
 function updateMoneyDisplay() {
   const GS = window.GameState;
   const fmt = (n) => Math.floor(n).toLocaleString("de-DE");
@@ -162,6 +200,37 @@ function updateMoneyDisplay() {
   $("cps").textContent = GS.elfRate().toLocaleString("de-DE", {
     maximumFractionDigits: 2,
   }) + " Bäume / Sek.";
+
+  // Welt-Fortschritt (ursprüngliches Ziel: alle Bäume der Welt abholzen)
+  const worldEl = $("world");
+  const fillEl = document.querySelector(".world-fill");
+  if (worldEl) {
+    const cleared = GS.worldCleared();
+    if (cleared) {
+      worldEl.textContent = `Welt ${GS.worldIndex} abgeschlossen! Alle Bäume abgeholzt.`;
+      worldEl.style.color = "var(--accent)";
+      worldEl.style.fontWeight = "bold";
+      if (fillEl) fillEl.style.width = "100%";
+    } else {
+      const remaining = GS.remainingTrees;
+      const total = GS.worldTrees;
+      const pct = total > 0 ? ((total - remaining) / total * 100) : 100;
+      worldEl.textContent = `Welt ${GS.worldIndex}: ${remaining.toLocaleString("de-DE")} / ${total.toLocaleString("de-DE")} Bäume`;
+      worldEl.style.color = "var(--muted)";
+      worldEl.style.fontWeight = "normal";
+      if (fillEl) fillEl.style.width = pct.toFixed(1) + "%";
+    }
+  }
+
+  // Next-World Button ein-/ausblenden
+  const nextWorldBox = $("nextWorld");
+  if (nextWorldBox) {
+    if (GS.worldCleared()) {
+      nextWorldBox.classList.remove("hidden");
+    } else {
+      nextWorldBox.classList.add("hidden");
+    }
+  }
 }
 
 /** Zeigt Offline-Progress an, falls vorhanden. */
@@ -172,12 +241,11 @@ function renderOffline() {
   const offlineText = $("offlineText");
 
   if (prog.seconds > 5 && prog.trees > 0) {
+    const reallySold = GS.sell(prog.trees); // begrenzt auf remainingTrees
     offlineBox.style.display = "block";
     offlineText.textContent =
       `Du warst ${Math.floor(prog.seconds / 60)} Min. weg. ` +
-      `Automatisch verkauft: ${prog.trees} Bäume (+${fmt(prog.money)} €).`;
-    GS.S.money += prog.money;
-    GS.S.sold += prog.trees;
+      `Automatisch verkauft: ${reallySold} Bäume (+${fmt(reallySold * PRICE)} €).`;
     GS.save();
   } else {
     offlineBox.style.display = "none";
@@ -267,6 +335,21 @@ function initUI() {
     toggle.classList.toggle("on");
     if (toggle.classList.contains("on")) GA.playClick();
   };
+
+  // Nächste Welt
+  const btnNext = $("btnNextWorld");
+  if (btnNext) {
+    btnNext.onclick = () => {
+      if (GS.nextWorld()) {
+        GA.playPrestige();
+        renderShop();
+        renderPrestige();
+        updateMoneyDisplay();
+        window.GameAchievements.checkAndRender();
+        window.GameCanvas.floatText("⭐ Neue Welt " + GS.worldIndex + "!", window.innerWidth / 2, 140, "#f2c14e");
+      }
+    };
+  }
 }
 
 /** fmt-Hilfsfunktion für UI-Modul. */
