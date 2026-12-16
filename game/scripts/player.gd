@@ -6,6 +6,9 @@ const SPRINT_SPEED := 9.5
 const GRAVITY := 20.0
 const MOUSE_SENSITIVITY := 0.0022
 const PICKUP_RADIUS := 1.8
+## So weit muss man sich entfernen, bis abgelegte Stämme wieder aufgehoben werden.
+const PICKUP_UNLOCK_DISTANCE := 3.5
+const LOG_SCENE := preload("res://scenes/log.tscn")
 ## Ab dieser Entfernung spürt man einen Aufschlag nicht mehr.
 const IMPACT_RANGE := 25.0
 
@@ -37,6 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event.is_action_pressed("drop"):
+		drop_logs()
 
 
 func _physics_process(delta: float) -> void:
@@ -93,13 +98,35 @@ func _pickup_logs() -> void:
 	for log_body: Node3D in get_tree().get_nodes_in_group("log"):
 		if log_body.is_queued_for_deletion():
 			continue
-		if global_position.distance_to(log_body.global_position) > PICKUP_RADIUS:
+		var distance := global_position.distance_to(log_body.global_position)
+		if log_body.pickup_locked:
+			if distance > PICKUP_UNLOCK_DISTANCE:
+				log_body.pickup_locked = false
+			continue
+		if distance > PICKUP_RADIUS:
 			continue
 		if not GameState.add_log():
 			break
 		log_body.queue_free()
 	if GameState.near_hut:
 		GameState.sell_carried()
+
+
+## Legt alle getragenen Stämme als Stapel vor dem Spieler ab.
+func drop_logs() -> void:
+	var count := GameState.drop_all()
+	var forward := -global_basis.z
+	var right := global_basis.x
+	for i in count:
+		var log_body: RigidBody3D = LOG_SCENE.instantiate()
+		log_body.pickup_locked = true
+		var spot := global_position + forward * 1.8 + right * ((i % 3) - 1) * 0.5 \
+				+ Vector3.UP * (0.4 + (i / 3) * 0.5)
+		# Stämme liegen in ihrer Szene entlang der X-Achse und sollen in Blickrichtung zeigen.
+		log_body.transform = Transform3D(Basis(Quaternion(Vector3.RIGHT, forward)), spot)
+		get_parent().add_child(log_body)
+	if count > 0:
+		Sfx.play(&"thud", -14.0, 0.2)
 
 
 func _on_impact(at: Vector3, strength: float) -> void:

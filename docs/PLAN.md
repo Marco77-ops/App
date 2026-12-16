@@ -57,7 +57,7 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 - [x] `P2-01` Fällen fühlt sich gut an: Schlag-Animation je Werkzeug, Späne, Ton, Kamerawackeln (erste Fassung, Töne und Modelle sind Platzhalter aus dem Code)
 - [x] `P2-02` Baum fällt mit echter Physik und zerlegt sich in Stämme
 - [x] `P2-11` Welt echter: dichterer Wald (380 Tannen in vier Formen mit Schnee), Baumstümpfe, Felsen, Berge, Himmel
-- [ ] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
+- [x] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
 - [x] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
 - [x] `P2-05` Speichern und Laden des Spielstands (automatisch; am Boden liegende Stämme werden noch nicht gespeichert)
 - [ ] `P2-06` Hauptmenü, Pause, Einstellungen für Maus-Empfindlichkeit und Lautstärke

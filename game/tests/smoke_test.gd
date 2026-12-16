@@ -47,6 +47,22 @@ func _ready() -> void:
 		await _frames(4)
 	_check(GameState.carrying == 3, "Drei Stämme eingesammelt (getragen: %d)" % GameState.carrying)
 
+	player.drop_logs()
+	await _frames(20)
+	_check(GameState.carrying == 0 and get_tree().get_nodes_in_group("log").size() == 3,
+			"Stämme abgelegt und nicht sofort wieder aufgehoben")
+	var pile: Vector3 = get_tree().get_nodes_in_group("log")[0].global_position
+	player.global_position = Vector3(pile.x + 6.0, 0.1, pile.z)
+	await _frames(4)
+	for attempt in 20:
+		var lying := get_tree().get_nodes_in_group("log")
+		if lying.is_empty():
+			break
+		var spot: Vector3 = lying[0].global_position
+		player.global_position = Vector3(spot.x, 0.1, spot.z)
+		await _frames(4)
+	_check(GameState.carrying == 3, "Abgelegte Stämme nach dem Weggehen wieder aufgehoben")
+
 	player.global_position = Vector3(0, 0.1, 5.5)
 	await _frames(6)
 	_check(GameState.money == 3 * GameState.LOG_PRICE, "Stämme an der Zentrale verkauft")

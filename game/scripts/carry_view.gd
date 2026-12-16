@@ -1,0 +1,125 @@
+extends Node3D
+## Zeigt, was der Spieler trägt: mit bloßen Händen ein Stapel im Arm,
+## mit Schlitten ein Schlitten, den er wie an einem Seil hinter sich herzieht.
+
+const LOG_COLOR := Color(0.6, 0.42, 0.23)
+const SLED_RED := Color(0.7, 0.13, 0.16)
+const SLED_WOOD := Color(0.48, 0.32, 0.19)
+## Mehr Stämme als das werden nicht einzeln gezeichnet.
+const MAX_VISIBLE_ON_SLED := 15
+const LOGS_PER_ROW := 3
+## Abstand, in dem der Schlitten hinter dem Spieler herläuft.
+const ROPE_LENGTH := 2.2
+const MIN_DISTANCE := 1.3
+## Ist der Schlitten weiter weg als das, springt er hinter den Spieler (zum Beispiel nach dem Laden).
+const SNAP_DISTANCE := 7.0
+
+var _hands: Node3D
+var _sled: Node3D
+var _sled_logs: Node3D
+var _log_mesh: CylinderMesh
+var _shown_level := -1
+var _shown_count := -1
+
+
+func _ready() -> void:
+	_log_mesh = CylinderMesh.new()
+	_log_mesh.top_radius = 0.2
+	_log_mesh.bottom_radius = 0.22
+	_log_mesh.height = 1.5
+	_log_mesh.radial_segments = 6
+	_log_mesh.rings = 1
+	_log_mesh.material = _material(LOG_COLOR)
+
+	# Der Stapel im Arm hängt an der Kamera, damit er im Bild bleibt.
+	_hands = Node3D.new()
+	_hands.position = Vector3(-0.38, -0.42, -0.75)
+	_hands.rotation.y = 0.5
+	_hands.scale = Vector3.ONE * 0.4
+	get_parent().get_node("Camera").add_child.call_deferred(_hands)
+
+	# Der Schlitten bewegt sich unabhängig vom Spieler und folgt ihm in _physics_process.
+	_sled = Node3D.new()
+	_sled.top_level = true
+	add_child(_sled)
+	_sled.add_child(_box(Vector3(0.06, 0.1, 1.9), Vector3(-0.4, 0.05, 0.0), SLED_RED))
+	_sled.add_child(_box(Vector3(0.06, 0.1, 1.9), Vector3(0.4, 0.05, 0.0), SLED_RED))
+	_sled.add_child(_box(Vector3(0.95, 0.05, 1.6), Vector3(0.0, 0.2, 0.0), SLED_WOOD))
+	_sled_logs = Node3D.new()
+	_sled_logs.position.y = 0.44
+	_sled.add_child(_sled_logs)
+
+	GameState.changed.connect(_refresh)
+	_refresh()
+
+
+func _refresh() -> void:
+	var level := GameState.carry_level
+	var count := GameState.carrying
+	if level == _shown_level and count == _shown_count:
+		return
+	_shown_level = level
+	_shown_count = count
+
+	var has_sled := level > 0
+	if has_sled and not _sled.visible:
+		_place_sled(global_basis.z * ROPE_LENGTH)
+	_sled.visible = has_sled
+	_sled.scale = Vector3.ONE * (1.0 if level <= 1 else 1.4)
+	_fill(_hands, 0 if has_sled else count, true)
+	_fill(_sled_logs, mini(count, MAX_VISIBLE_ON_SLED) if has_sled else 0, false)
+
+
+func _physics_process(_delta: float) -> void:
+	if not _sled.visible:
+		return
+	var offset := _sled.global_position - global_position
+	offset.y = 0.0
+	var distance := offset.length()
+	if distance > SNAP_DISTANCE or distance < 0.01:
+		_place_sled(global_basis.z * ROPE_LENGTH)
+	elif distance > ROPE_LENGTH:
+		_place_sled(offset / distance * ROPE_LENGTH)
+	elif distance < MIN_DISTANCE:
+		_place_sled(offset / distance * MIN_DISTANCE)
+
+
+## Stellt den Schlitten im Abstand offset zum Spieler auf den Boden, die Kufen zum Spieler gerichtet.
+func _place_sled(offset: Vector3) -> void:
+	_sled.global_position = Vector3(global_position.x + offset.x, 0.0, global_position.z + offset.z)
+	_sled.rotation.y = atan2(offset.x, offset.z)
+
+
+## Legt count Stämme als Stapel in den Halter. across: quer zur Blickrichtung (im Arm)
+## oder längs (auf dem Schlitten).
+func _fill(holder: Node3D, count: int, across: bool) -> void:
+	for child in holder.get_children():
+		child.queue_free()
+	for i in count:
+		var log_mesh := MeshInstance3D.new()
+		log_mesh.mesh = _log_mesh
+		if across:
+			log_mesh.rotation.z = PI / 2.0
+			log_mesh.position = Vector3(0.0, i * 0.42, 0.0)
+		else:
+			log_mesh.rotation.x = PI / 2.0
+			var row := i / LOGS_PER_ROW
+			var column := i % LOGS_PER_ROW
+			log_mesh.position = Vector3((column - 1) * 0.3, row * 0.4, 0.0)
+		holder.add_child(log_mesh)
+
+
+func _box(size: Vector3, at: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = _material(color)
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = at
+	return instance
+
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	return material

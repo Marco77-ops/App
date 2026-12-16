@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/tool_view.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/carry_view.gd" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -24,3 +25,6 @@ target_position = Vector3(0, 0, -3.5)
 [node name="Tool" type="Node3D" parent="Camera"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.26, -0.55)
 script = ExtResource("2")
+
+[node name="Ladung" type="Node3D" parent="."]
+script = ExtResource("3")

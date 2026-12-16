@@ -88,7 +88,7 @@ func _hint_text(aiming_at_tree: bool) -> String:
 	if GameState.near_hut:
 		return "[E] Laden öffnen"
 	if GameState.carrying >= GameState.capacity():
-		return "Voll beladen! Bring die Stämme zum gelben Ring an der Zentrale."
+		return "Voll beladen! Bring die Stämme zum gelben Ring oder leg sie mit G ab."
 	if aiming_at_tree:
 		return "Linke Maustaste halten zum Fällen"
 	return ""

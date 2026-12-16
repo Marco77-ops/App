@@ -58,6 +58,7 @@ func _ready() -> void:
 	_add_key(&"move_right", KEY_D)
 	_add_key(&"sprint", KEY_SHIFT)
 	_add_key(&"interact", KEY_E)
+	_add_key(&"drop", KEY_G)
 	if not load_game():
 		new_game()
 
@@ -110,6 +111,15 @@ func add_log() -> bool:
 	log_picked.emit()
 	changed.emit()
 	return true
+
+
+## Legt alles ab, was man trägt. Gibt zurück, wie viele Stämme es waren.
+func drop_all() -> int:
+	var count := carrying
+	carrying = 0
+	if count > 0:
+		changed.emit()
+	return count
 
 
 func sell_carried() -> void:

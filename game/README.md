@@ -15,6 +15,7 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 - **Linke Maustaste halten**: Baum fällen
 - Über Stämme laufen sammelt sie ein, im gelben Ring werden sie verkauft
 - **E** im Ring: Laden öffnen und schließen
+- **G**: getragene Stämme ablegen
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
 
 ## Aufbau
@@ -36,6 +37,7 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 | `scripts/sfx.gd` | Autoload `Sfx`: Töne, im Code erzeugt |
 | `scripts/fx.gd` | Autoload `Fx`: Späne und Schneewolken |
 | `scripts/hud.gd` | Anzeige |
+| `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird |
 | `scripts/shop.gd` | Laden-Menü an der Zentrale, Knopf für ein neues Spiel |
 | `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
 
