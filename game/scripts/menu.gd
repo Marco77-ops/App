@@ -10,8 +10,9 @@ const GOLD := Color(0.93, 0.74, 0.31)
 const DARK := Color(0.07, 0.1, 0.14)
 const BUTTON := Color(0.17, 0.22, 0.29, 0.92)
 const ORBIT_CENTER := Vector3(0.0, 2.2, 0.0)
-const ORBIT_RADIUS := 17.0
-const ORBIT_HEIGHT := 4.0
+## Kleiner als die Lichtung (Balance.CLEARING_RADIUS), sonst steht die Kamera in einer Tanne.
+const ORBIT_RADIUS := 11.5
+const ORBIT_HEIGHT := 3.6
 ## Umdrehungen der Menü-Kamera in Radiant pro Sekunde.
 const ORBIT_SPEED := 0.08
 

@@ -34,3 +34,7 @@ locale/fallback="de"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"

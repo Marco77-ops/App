@@ -6,6 +6,7 @@ extends Node
 const MAIN_SCENE := preload("res://scenes/main.tscn")
 ## Eigene Datei, damit der Test den echten Spielstand nicht anfasst.
 const TEST_SAVE := "user://smoke_test_save.json"
+const TEST_SEED := 20261216
 
 var _failed := false
 
@@ -13,6 +14,8 @@ var _failed := false
 func _ready() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.new_game()
+	# Fester Startwert, damit der Test immer denselben Wald und denselben Baum bekommt.
+	GameState.world_seed = TEST_SEED
 
 	var menu_scene := MAIN_SCENE.instantiate()
 	add_child(menu_scene)
