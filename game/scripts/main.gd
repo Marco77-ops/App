@@ -12,6 +12,7 @@ const AUTOSAVE_SECONDS := 20.0
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
 @onready var player: CharacterBody3D = $Player
+@onready var sun: DirectionalLight3D = $Sonne
 
 
 func _ready() -> void:
@@ -26,8 +27,15 @@ func _ready() -> void:
 	autosave.autostart = true
 	autosave.timeout.connect(save)
 	add_child(autosave)
-	GameState.sold.connect(func(_amount: int) -> void: save())
-	GameState.bought.connect(func(_item: String) -> void: save())
+	GameState.sold.connect(save.unbind(1))
+	GameState.bought.connect(save.unbind(1))
+	GameState.save_requested.connect(save)
+	Settings.changed.connect(_apply_settings)
+	_apply_settings()
+
+
+func _apply_settings() -> void:
+	sun.shadow_enabled = Settings.shadows
 
 
 func _notification(what: int) -> void:

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/scenery.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/shop.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/menu.gd" id="6"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.33, 0.52, 0.78, 1)
@@ -131,3 +132,7 @@ script = ExtResource("3")
 [node name="Laden" type="CanvasLayer" parent="."]
 layer = 2
 script = ExtResource("5")
+
+[node name="Menue" type="CanvasLayer" parent="."]
+layer = 3
+script = ExtResource("6")

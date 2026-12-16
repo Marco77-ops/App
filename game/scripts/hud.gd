@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 
 
 func _refresh() -> void:
+	visible = not GameState.in_main_menu
 	_stats.text = "%d €\nStämme: %d / %d (%s)\nWerkzeug: %s\nBäume übrig: %d / %d" % [
 		GameState.money,
 		GameState.carrying, GameState.capacity(), GameState.CARRY[GameState.carry_level]["name"],

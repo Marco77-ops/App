@@ -6,7 +6,6 @@ const GOLD := Color(0.95, 0.76, 0.31)
 
 var _list: VBoxContainer
 var _money: Label
-var _confirm_new_game := false
 
 
 func _ready() -> void:
@@ -58,7 +57,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open() -> void:
 	visible = true
-	_confirm_new_game = false
 	GameState.menu_open = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh()
@@ -100,10 +98,6 @@ func _refresh() -> void:
 	close_button.text = "Schließen (E)"
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
-	var new_game := Button.new()
-	new_game.text = "Wirklich alles löschen?" if _confirm_new_game else "Neues Spiel"
-	new_game.pressed.connect(_on_new_game_pressed)
-	buttons.add_child(new_game)
 	_list.add_child(buttons)
 
 
@@ -139,14 +133,3 @@ func _add_item(info: String, level: int, owned_level: int, cost: int, buy: Calla
 		row.add_child(locked)
 	_list.add_child(row)
 
-
-func _on_new_game_pressed() -> void:
-	if not _confirm_new_game:
-		_confirm_new_game = true
-		_refresh.call_deferred()
-		return
-	close()
-	GameState.new_game()
-	GameState.near_hut = false
-	GameState.save_game()
-	get_tree().reload_current_scene()

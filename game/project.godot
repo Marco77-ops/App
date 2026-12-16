@@ -20,6 +20,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 GameState="*res://scripts/game_state.gd"
 Sfx="*res://scripts/sfx.gd"
 Fx="*res://scripts/fx.gd"
+Settings="*res://scripts/settings.gd"
 
 [editor_plugins]
 

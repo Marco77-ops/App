@@ -16,6 +16,7 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 - Über Stämme laufen sammelt sie ein, im gelben Ring werden sie verkauft
 - **E** im Ring: Laden öffnen und schließen
 - **G**: getragene Stämme ablegen
+- **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
 
 ## Aufbau
@@ -37,6 +38,8 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 | `scripts/sfx.gd` | Autoload `Sfx`: Töne, im Code erzeugt |
 | `scripts/fx.gd` | Autoload `Fx`: Späne und Schneewolken |
 | `scripts/hud.gd` | Anzeige |
+| `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
+| `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird |
 | `scripts/shop.gd` | Laden-Menü an der Zentrale, Knopf für ein neues Spiel |
 | `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
@@ -46,7 +49,7 @@ Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 Das Spiel speichert automatisch alle 20 Sekunden, nach jedem Verkauf und Kauf und
 beim Schließen. Die Datei liegt unter
 `%APPDATA%\Godot\app_userdata\Santas Tannenfabrik\savegame.json`. Ein neues Spiel
-startet man im Laden über "Neues Spiel".
+startet man im Hauptmenü. Die Einstellungen liegen daneben in `settings.json`.
 
 ## Tests
 

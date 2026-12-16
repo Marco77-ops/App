@@ -61,7 +61,15 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 - [x] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
 - [x] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
 - [x] `P2-05` Speichern und Laden des Spielstands (automatisch; am Boden liegende Stämme werden noch nicht gespeichert)
-- [ ] `P2-06` Hauptmenü, Pause, Einstellungen für Maus-Empfindlichkeit und Lautstärke
+- [x] `P2-06` Hauptmenü, Pause, Einstellungen
+  - Entwurf: Variante A "Menü über der lebenden Welt", gewählt von Alexandros am 16.12.2026
+  - Fertig, wenn: Das Spiel startet im Hauptmenü, die Kamera kreist um die Zentrale. Mit Spielstand
+    gibt es Weiterspielen und Neues Spiel (mit Rückfrage), ohne Spielstand Spiel starten.
+    Esc hält das Spiel an und zeigt Weiter, Einstellungen, Zum Hauptmenü, Beenden.
+    Lautstärke, Mausempfindlichkeit, Vollbild und Schatten wirken sofort und bleiben nach einem
+    Neustart erhalten. Unit-Tests für die Einstellungen und der Rauchtest sind grün.
+  - Selbst spielen: Knöpfe mit der Maus und mit Pfeiltasten plus Enter bedienen, Regler ausprobieren,
+    Vollbild umschalten, Neues Spiel mit Rückfrage, Esc im Laden schließt nur den Laden.
 - [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
 - [ ] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern
 - [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)

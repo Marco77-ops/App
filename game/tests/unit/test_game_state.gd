@@ -201,3 +201,9 @@ func test_load_clamps_impossible_values() -> void:
 	assert_eq(GameState.carry_level, 0)
 	assert_eq(GameState.carrying, GameState.capacity())
 	assert_eq(GameState.player_position, GameState.START_POSITION)
+
+
+func test_has_save_only_after_saving() -> void:
+	assert_false(GameState.has_save())
+	GameState.save_game()
+	assert_true(GameState.has_save())

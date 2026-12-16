@@ -10,6 +10,9 @@ signal sold(amount: int)
 signal bought(item_name: String)
 ## Etwas Schweres ist aufgeschlagen (z. B. ein Baum). Der Spieler wackelt je nach Entfernung.
 signal impact(position: Vector3, strength: float)
+## Jemand möchte, dass jetzt gespeichert wird (zum Beispiel das Menü vor dem Beenden).
+## Die Hauptszene hört darauf, weil nur sie die Position des Spielers kennt.
+signal save_requested
 
 const LOG_PRICE := 5
 const SAVE_VERSION := 1
@@ -40,6 +43,8 @@ var trees_left := 0
 var near_hut := false
 ## true, solange ein Menü offen ist. Der Spieler steht dann still.
 var menu_open := false
+## true, solange das Hauptmenü zu sehen ist. Die Anzeige im Spiel blendet sich dann aus.
+var in_main_menu := false
 
 ## Der Wald entsteht aus diesem Startwert, damit er nach dem Laden gleich aussieht.
 var world_seed := 0
@@ -165,6 +170,10 @@ func new_game() -> void:
 	player_position = START_POSITION
 	world_seed = randi()
 	changed.emit()
+
+
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path)
 
 
 func save_game() -> void:

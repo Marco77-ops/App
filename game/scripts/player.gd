@@ -4,6 +4,7 @@ extends CharacterBody3D
 const WALK_SPEED := 6.0
 const SPRINT_SPEED := 9.5
 const GRAVITY := 20.0
+## Grundempfindlichkeit der Maus. Der Spieler stellt in den Einstellungen einen Faktor darauf ein.
 const MOUSE_SENSITIVITY := 0.0022
 const PICKUP_RADIUS := 1.8
 ## So weit muss man sich entfernen, bis abgelegte Stämme wieder aufgehoben werden.
@@ -34,10 +35,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		rotate_y(-event.relative.x * MOUSE_SENSITIVITY)
-		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * MOUSE_SENSITIVITY, -1.4, 1.4)
-	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		var sensitivity := MOUSE_SENSITIVITY * Settings.mouse_sensitivity
+		rotate_y(-event.relative.x * sensitivity)
+		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * sensitivity, -1.4, 1.4)
 	elif event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("drop"):

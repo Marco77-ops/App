@@ -13,6 +13,17 @@ var _failed := false
 func _ready() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.new_game()
+
+	var menu_scene := MAIN_SCENE.instantiate()
+	add_child(menu_scene)
+	await _frames(3)
+	var start_menu: GameMenu = menu_scene.get_node("Menue")
+	_check(start_menu.page == GameMenu.Page.MAIN and GameState.in_main_menu and not get_tree().paused,
+			"Spiel startet im Hauptmenü, die Welt läuft weiter")
+	menu_scene.queue_free()
+	await _frames(2)
+
+	GameMenu.skip_main_menu = true
 	var main := MAIN_SCENE.instantiate()
 	add_child(main)
 	await _frames(3)
@@ -72,6 +83,13 @@ func _ready() -> void:
 	GameState.buy_tool()
 	_check(GameState.tool_level == 1 and GameState.money == 60, "Handsäge gekauft")
 
+	var menu: GameMenu = main.get_node("Menue")
+	_check(menu.page == GameMenu.Page.NONE and not GameState.menu_open, "Im Spiel ist kein Menü offen")
+	menu.open_pause()
+	_check(get_tree().paused and GameState.menu_open, "Pause hält das Spiel an")
+	menu.resume()
+	_check(not get_tree().paused and not GameState.menu_open, "Weiter beendet die Pause")
+
 	var shop: CanvasLayer = main.get_node("Laden")
 	shop.open()
 	await _frames(2)
@@ -89,6 +107,7 @@ func _ready() -> void:
 
 	main.queue_free()
 	await _frames(2)
+	GameMenu.skip_main_menu = true
 	var reloaded := MAIN_SCENE.instantiate()
 	add_child(reloaded)
 	await _frames(3)
