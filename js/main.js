@@ -16,6 +16,31 @@ function init() {
   const CV = window.GameCanvas;
   const ACH = window.GameAchievements;
 
+  // Globaler Fehler-Handler: Zeigt JS-Fehler in der UI statt stumm schwarz zu bleiben
+  window.addEventListener("error", (e) => {
+    const msg = e.message || e.error?.message || "Unbekannter Fehler";
+    const lineno = e.lineno || "?";
+    const filename = e.filename || "?";
+    console.error(`JS-Fehler in ${filename}:${lineno}: ${msg}`);
+    // Fehler sichtbar im Canvas-Bereich
+    const errBox = document.getElementById("js-error");
+    if (!errBox) {
+      const div = document.createElement("div");
+      div.id = "js-error";
+      div.style.cssText =
+        "position:fixed;top:10px;left:10px;z-index:1000;background:#b3262d;color:#fff;padding:12px;border-radius:6px;max-width:400px;font-family:sans-serif;font-size:13px;line-height:1.4;";
+      div.innerHTML = `<strong>JavaScript-Fehler:</strong><br>${filename}:${lineno}<br>${msg}`;
+      document.body.appendChild(div);
+    } else {
+      errBox.innerHTML += `<br><br>${filename}:${lineno}<br>${msg}`;
+    }
+  });
+
+  // Unhandled Promise Rejections
+  window.addEventListener("unhandledrejection", (e) => {
+    console.error("Unhandled Promise Rejection:", e.reason);
+  });
+
   // Module initialisieren
   UI.initUI();
   UI.renderShop();
@@ -59,15 +84,23 @@ function loop(t) {
     ACH.checkAndRender();
   }
 
-  // Canvas rendern
-  CV.draw();
+  // Canvas rendern (mit Fehler-Fallback)
+  try {
+    CV.draw();
+  } catch (e) {
+    console.error("Fehler im Canvas-Render:", e);
+  }
 
   // UI alle ~150ms aktualisieren (Performance)
   if (t - uiTimer > 150) {
     uiTimer = t;
-    UI.updateMoneyDisplay();
-    UI.renderShop(); // Button-Enable/Disable neu berechnen
-    UI.renderPrestige();
+    try {
+      UI.updateMoneyDisplay();
+      UI.renderShop(); // Button-Enable/Disable neu berechnen
+      UI.renderPrestige();
+    } catch (e) {
+      console.error("Fehler im UI-Update:", e);
+    }
   }
 
   requestAnimationFrame(loop);
