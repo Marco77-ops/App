@@ -16,6 +16,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 | `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben | Ja, Status pflegen |
 | `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen und offene Punkte | Nur ergänzen, nichts still umwerfen |
 | `docs/KONZEPT.md` | Spielkonzept und Story-Ideen | Ja |
+| `docs/TECHNIK.md` | Engine-Vergleich und Marktlage mit Quellen | Ja |
 | `3d/` | Alter Browser-Prototyp (Three.js), nur Anschauung | Nein, eingefroren |
 | `index.html`, `js/`, `css/` | 2D-Clicker, geht von `main` live auf GitHub Pages | Nur auf ausdrücklichen Wunsch |
 | `PROJECT_RULES.md` | Regeln des 2D-Clickers, gelten großteils auch hier | Nein |
