@@ -56,26 +56,25 @@ beim Schließen. Die Datei liegt unter
 `%APPDATA%\Godot\app_userdata\Santas Tannenfabrik\savegame.json`. Ein neues Spiel
 startet man im Hauptmenü. Die Einstellungen liegen daneben in `settings.json`.
 
-## Tests
+## Tests und Werkzeuge
 
-Unit-Tests für die Spiellogik (GUT, liegen unter `tests/unit/`):
-
-```
-godot --headless --path game -s addons/gut/gut_cmdln.gd
-```
-
-Am Ende steht `All tests passed!`. Der Rauchtest prüft ohne Fenster, ob Fällen,
-Einsammeln, Verkaufen, Kaufen und Speichern im echten Spiel funktionieren:
+Ein Befehl prüft Import, Unit-Tests (GUT, unter `tests/unit/`) und den Rauchtest:
 
 ```
-godot --headless --path game res://tests/smoke_test.tscn
+bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1
 ```
+
+Am Ende steht `PRUEFUNG: BESTANDEN`. Vor jedem Pull Request ausführen.
+
+Bilder fester Situationen (Hauptmenü, Wald, Laden, Pause und so weiter) nimmt dieser
+Befehl auf. Er öffnet kurz ein Spielfenster und legt die Bilder nach `game/screenshots/`:
+
+```
+bash game/tools/screenshots.sh    # Windows in PowerShell: game\tools\screenshots.ps1
+```
+
+`bash game/tools/godot.sh --path game` startet das Spiel, ohne dass man den langen
+Programmnamen von Godot kennen muss.
 
 Wie Tests und Specs zusammengehören, steht in `docs/ARBEITSWEISE.md`.
-
-Am Ende steht `RAUCHTEST: BESTANDEN`. Vor jedem Pull Request ausführen.
-
-## Stand
-
-Phase 2 läuft. Fällen hat Animation, Späne, Ton und Physik. Elfen, Fahrzeuge,
-Sägewerk und Speichern fehlen noch. Was als Nächstes kommt, steht in [docs/PLAN.md](../docs/PLAN.md).
+Was schon fertig ist und was als Nächstes kommt, steht in [docs/PLAN.md](../docs/PLAN.md).

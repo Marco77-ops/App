@@ -1,0 +1,227 @@
+extends Node
+## Bildschirmfoto-Werkzeug: stellt feste Situationen im Spiel her und speichert je ein Bild.
+## Damit kann man Aussehen prüfen, ohne selbst zu spielen. Tests ohne Fenster zeichnen nichts.
+##
+## Start:   bash game/tools/screenshots.sh        (Windows: game\tools\screenshots.ps1)
+## Ergebnis: game/screenshots/*.png, der Ordner gehört nicht ins Repo.
+## Nur einzelne Bilder: bash game/tools/screenshots.sh laden pause
+##
+## Wer etwas Sichtbares baut, ergänzt unten in SHOTS eine Zeile und eine Funktion.
+## Das Werkzeug fasst weder den echten Spielstand noch die echten Einstellungen an.
+
+const MAIN_SCENE := preload("res://scenes/main.tscn")
+const TOOL_SAVE := "user://screenshot_tool_save.json"
+const TOOL_SETTINGS := "user://screenshot_tool_settings.json"
+const OUTPUT_DIR := "res://screenshots"
+const IMAGE_SIZE := Vector2i(1280, 720)
+## Fester Startwert, damit der Wald auf jedem Bild und jedem Rechner gleich aussieht.
+const WORLD_SEED := 20261216
+## So lange darf sich die Szene vor der Aufnahme beruhigen (Einblenden, Schnee, Physik).
+const SETTLE_SECONDS := 0.9
+
+## Name des Bildes und die Funktion, die die Situation herstellt.
+## "menu": true braucht das Hauptmenü, alle anderen laufen direkt im Spiel.
+## Die Welt wird nur zweimal aufgebaut (einmal mit Hauptmenü, einmal im Spiel), weil
+## häufiges Neuaufbauen manche Grafiktreiber zum Absturz bringt. Bilder, die die Welt
+## verändern (gefällter Baum), stehen deshalb am Ende.
+const SHOTS: Array[Dictionary] = [
+	{"name": "hauptmenue", "setup": &"_shot_main_menu", "menu": true},
+	{"name": "einstellungen", "setup": &"_shot_settings", "menu": true},
+	{"name": "start_zentrale", "setup": &"_shot_start"},
+	{"name": "wald", "setup": &"_shot_forest"},
+	{"name": "tragen", "setup": &"_shot_carrying"},
+	{"name": "laden", "setup": &"_shot_shop"},
+	{"name": "pause", "setup": &"_shot_pause"},
+	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
+]
+
+var _main: Node3D
+## Ob die gerade aufgebaute Welt mit Hauptmenü gestartet wurde.
+var _main_has_menu := false
+var _saved := 0
+var _skipped := 0
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("Bildschirmfotos brauchen ein Fenster. Ohne --headless starten.")
+		get_tree().quit(1)
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameState.save_path = TOOL_SAVE
+	Settings.save_path = TOOL_SETTINGS
+	AudioServer.set_bus_mute(0, true)
+	get_window().mode = Window.MODE_WINDOWED
+	get_window().size = IMAGE_SIZE
+
+	var wanted := OS.get_cmdline_user_args()
+	var out_dir := ProjectSettings.globalize_path(OUTPUT_DIR)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+
+	var number := 0
+	for shot in SHOTS:
+		number += 1
+		var shot_name: String = shot["name"]
+		if not wanted.is_empty() and not wanted.has(shot_name):
+			continue
+		await _prepare(shot.get("menu", false))
+		if not await call(shot["setup"]):
+			print("  übersprungen ", shot_name)
+			_skipped += 1
+			continue
+		await _settle()
+		var path := out_dir.path_join("%02d_%s.png" % [number, shot_name])
+		var image := get_viewport().get_texture().get_image()
+		if image.save_png(path) == OK:
+			print("  gespeichert ", path)
+			_saved += 1
+		else:
+			push_error("Bild konnte nicht gespeichert werden: " + path)
+
+	_cleanup()
+	print("BILDSCHIRMFOTOS: %d gespeichert, %d übersprungen, Ordner: %s" % [_saved, _skipped, out_dir])
+	get_tree().quit(0 if _saved > 0 and _skipped == 0 else 1)
+
+
+## Sorgt für eine passende Welt und räumt auf, was das vorige Bild hinterlassen hat.
+func _prepare(with_main_menu: bool) -> void:
+	if _main == null or _main_has_menu != with_main_menu:
+		await _build_world(with_main_menu)
+	elif not with_main_menu:
+		_reset_game()
+	# Sichtbare Maus: So dreht eine Mausbewegung während der Aufnahme nicht die Kamera.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Baut die Hauptszene mit einem frischen, immer gleichen Spiel neu auf.
+func _build_world(with_main_menu: bool) -> void:
+	if _main != null:
+		_main.queue_free()
+		await _wait(0.5)
+	get_tree().paused = false
+	GameState.new_game()
+	GameState.world_seed = WORLD_SEED
+	GameMenu.skip_main_menu = not with_main_menu
+	_main_has_menu = with_main_menu
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	await _wait(0.5)
+
+
+## Schließt offene Menüs und setzt Geld und Ladung zurück, ohne die Welt neu zu bauen.
+func _reset_game() -> void:
+	var menu: GameMenu = _main.get_node_or_null("Menue")
+	if menu != null and menu.page != GameMenu.Page.NONE:
+		menu.resume()
+	var shop: CanvasLayer = _main.get_node_or_null("Laden")
+	if shop != null and shop.visible:
+		shop.call(&"close")
+	GameState.money = 0
+	GameState.carry_level = 0
+	GameState.carrying = 0
+	GameState.changed.emit()
+
+
+func _settle() -> void:
+	await _wait(SETTLE_SECONDS)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await RenderingServer.frame_post_draw
+
+
+## Wartet auch dann, wenn das Spiel pausiert ist.
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true).timeout
+
+
+func _player() -> CharacterBody3D:
+	return get_tree().get_first_node_in_group("player")
+
+
+## Stellt den Spieler an einen Ort und lässt ihn auf einen Punkt in Augenhöhe schauen.
+func _place_player(at: Vector3, look_target: Vector3) -> void:
+	var player := _player()
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player.look_at(Vector3(look_target.x, at.y, look_target.z))
+	player.camera.rotation.x = 0.0
+
+
+func _cleanup() -> void:
+	for file: String in [TOOL_SAVE, TOOL_SETTINGS]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+
+
+# --- Die einzelnen Situationen. Jede gibt true zurück, wenn sie hergestellt werden konnte. ---
+
+func _shot_main_menu() -> bool:
+	return true
+
+
+func _shot_settings() -> bool:
+	var menu: GameMenu = _main.get_node_or_null("Menue")
+	if menu == null or not menu.has_method(&"_open_settings"):
+		return false
+	menu.call(&"_open_settings")
+	return menu.page == GameMenu.Page.SETTINGS
+
+
+func _shot_start() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	return true
+
+
+func _shot_forest() -> bool:
+	var tree: Node3D = get_tree().get_first_node_in_group("tree")
+	if tree == null:
+		return false
+	# Vom Baum aus ein Stück Richtung Lichtung zurücktreten und ihn ansehen.
+	var back := (Vector3.ZERO - tree.global_position).normalized() * 4.0
+	_place_player(tree.global_position + back + Vector3.UP * 0.1, tree.global_position)
+	return true
+
+
+func _shot_felled() -> bool:
+	var tree: Node3D = get_tree().get_first_node_in_group("tree")
+	if tree == null or not tree.has_method(&"take_damage"):
+		return false
+	var back := (Vector3.ZERO - tree.global_position).normalized() * 7.0
+	var stand := tree.global_position + back + Vector3.UP * 0.1
+	_place_player(stand, tree.global_position)
+	tree.take_damage(tree.MAX_HP, stand)
+	# Der Baum kippt, schlägt auf und zerlegt sich in Stämme.
+	for i in 70:
+		if not get_tree().get_nodes_in_group("log").is_empty():
+			break
+		await _wait(0.1)
+	await _wait(1.0)
+	return not get_tree().get_nodes_in_group("log").is_empty()
+
+
+func _shot_carrying() -> bool:
+	_place_player(GameState.START_POSITION + Vector3(0.0, 0.0, 6.0), Vector3.ZERO)
+	GameState.carry_level = 1
+	GameState.carrying = 6
+	GameState.changed.emit()
+	return true
+
+
+func _shot_shop() -> bool:
+	var shop: CanvasLayer = _main.get_node_or_null("Laden")
+	if shop == null or not shop.has_method(&"open"):
+		return false
+	_place_player(Vector3(0.0, 0.1, 5.5), Vector3.ZERO)
+	GameState.money = 300
+	GameState.changed.emit()
+	await _wait(0.2)
+	shop.call(&"open")
+	return shop.visible
+
+
+func _shot_pause() -> bool:
+	var menu: GameMenu = _main.get_node_or_null("Menue")
+	if menu == null:
+		return false
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	menu.open_pause()
+	return menu.page == GameMenu.Page.PAUSE

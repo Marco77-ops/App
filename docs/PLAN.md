@@ -46,6 +46,8 @@ gegenseitig zu stören.
 - [x] `P1-08` Regeln für das 3D-Spiel festlegen (E16, von Alexandros festgelegt, Bestätigung über `P1-07`)
 - [x] `P1-09` CI erweitern: Unit-Tests und Rauchtest laufen bei jedem Push und Pull Request nach `dev`
 - [x] `P1-11` Arbeitsweise festgelegt (`docs/ARBEITSWEISE.md`), GUT eingerichtet, erste Unit-Tests für `GameState`
+- [x] `P1-12` Ein Prüfbefehl für Import, Unit-Tests und Rauchtest (`game/tools/check.sh`) und ein
+  Bildschirmfoto-Werkzeug (`game/tools/screenshots.sh`), damit auch eine KI das Ergebnis ansehen kann
 - [ ] `P1-10` Jeder baut zum Lernen eine Kleinigkeit ein, zum Beispiel einen Schneemann
 
 Fertig, wenn: Alle drei haben das Spiel lokal gestartet, und ein Pull Request

@@ -2,3 +2,8 @@
 .godot/
 *.translation
 export_presets.cfg
+
+# Bilder aus tools/screenshots.sh. Nur die leere .gdignore bleibt im Repo,
+# damit Godot den Ordner nicht importiert.
+screenshots/*
+!screenshots/.gdignore

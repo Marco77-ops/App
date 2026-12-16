@@ -15,6 +15,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 | Pfad | Was es ist | Darf geändert werden? |
 |------|------------|-----------------------|
 | `game/` | **Das eigentliche Spiel** (Godot 4.8, GDScript) | Ja, hier wird gearbeitet |
+| `game/tools/` | Prüfbefehl und Bildschirmfoto-Werkzeug, siehe "Prüfen" unten | Ja |
 | `docs/ARBEITSWEISE.md` | **Wie gearbeitet wird:** klären, Beispiele zeigen, Spec, Tests, bauen | Nur ergänzen |
 | `docs/specs/` | Specs für größere Mechaniken, Vorlage in `VORLAGE.md` | Ja |
 | `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben und "Fertig, wenn" | Ja, Status pflegen |
@@ -95,36 +96,47 @@ Hier landet alles, was man einer KI zweimal sagen musste. Kurz halten.
 - **Godot-API nicht aus dem Gedächtnis.** Viele Beispiele im Netz und im Modellwissen
   sind für Godot 3 oder ältere 4er-Versionen. Im Zweifel in der Doku für 4.8 nachsehen:
   https://docs.godotengine.org/en/4.8/
-- **`.tscn` und `project.godot` als Text ändern ist heikel.** Danach immer Import und
-  Rauchtest laufen lassen. Ein Tippfehler macht die Szene unlesbar.
+- **`.tscn` und `project.godot` als Text ändern ist heikel.** Danach immer den
+  Prüfbefehl laufen lassen. Ein Tippfehler macht die Szene unlesbar.
 - **Tests fassen nie den echten Spielstand an.** Sie setzen `GameState.save_path` auf
   eine eigene Datei und räumen sie danach weg.
-- **`--headless` zeichnet nichts.** Grüne Tests sagen nichts über das Aussehen.
+- **`--headless` zeichnet nichts.** Grüne Tests sagen nichts über das Aussehen. Dafür gibt es
+  das Bildschirmfoto-Werkzeug.
 - **Neue Skripte brauchen ihre `.uid`-Datei.** Sie entsteht beim Import und wird mit committet.
 
 ## Prüfen, bevor etwas als fertig gilt
 
+Ein Befehl prüft alles, was sich automatisch prüfen lässt (Import, Unit-Tests, Rauchtest):
+
 ```
-godot --headless --path game --import
-godot --headless --path game -s addons/gut/gut_cmdln.gd
-godot --headless --path game res://tests/smoke_test.tscn
+bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1
 ```
 
-Die Unit-Tests müssen mit `All tests passed!` enden. Logik bekommt zuerst einen
-Unit-Test unter `game/tests/unit/`, dann den Code.
+Die letzte Zeile muss `PRUEFUNG: BESTANDEN` lauten. Bei Rot zeigt das Skript die
+Fehlerzeilen, die ganze Ausgabe liegt in `game/.godot/check/`. GitHub ruft bei jedem
+Push dasselbe Skript auf. Das Skript findet Godot selbst (PATH, winget unter Windows
+oder die Variable `GODOT`).
 
-Der Rauchtest muss `RAUCHTEST: BESTANDEN` ausgeben, und die Ausgabe darf keine
-Zeile mit `SCRIPT ERROR` oder `ERROR:` enthalten. Wer eine neue Mechanik baut,
-erweitert den Rauchtest. Danach das Spiel einmal wirklich starten und die
-Änderung ausprobieren. Ein grüner Test ersetzt das nicht.
+Logik bekommt zuerst einen Unit-Test unter `game/tests/unit/`, dann den Code.
+Wer eine neue Mechanik baut, erweitert den Rauchtest (`game/tests/smoke_test.gd`).
 
-Unter Windows heißt das Programm nach der Installation über winget
-`Godot_v4.8-stable_win64_console.exe` und liegt unter
-`%LOCALAPPDATA%\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_*`.
+Wer etwas Sichtbares ändert (Menü, Anzeige, Welt, Modell), nimmt Bilder auf und sieht sie an:
+
+```
+bash game/tools/screenshots.sh    # Windows in PowerShell: game\tools\screenshots.ps1
+```
+
+Das öffnet für etwa 20 Sekunden ein Spielfenster und legt Bilder fester Situationen
+nach `game/screenshots/`. Neue sichtbare Dinge bekommen dort eine eigene Aufnahme
+(Liste `SHOTS` in `game/tools/screenshots.gd`). Die Bilder gehören nicht ins Repo.
+
+Danach das Spiel einmal wirklich starten und die Änderung ausprobieren. Grüne Tests
+und Bilder ersetzen das nicht, weil sie kein Spielgefühl prüfen.
 
 ## Nach getaner Arbeit
 
 - Aufgabe in `docs/PLAN.md` abhaken.
 - Neue Entscheidungen in `docs/ENTSCHEIDUNGEN.md` eintragen, mit Datum und Namen.
 - `game/README.md` anpassen, wenn sich Steuerung oder Aufbau geändert haben.
-- Dem Menschen als Beleg die Testausgabe zeigen, nicht nur "läuft".
+- Dem Menschen als Beleg die Ausgabe des Prüfbefehls und bei Sichtbarem die Bilder zeigen,
+  nicht nur "läuft".
