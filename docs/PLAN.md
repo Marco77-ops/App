@@ -116,9 +116,11 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   Geändert: `game_state.gd` (Fahrzeug-Zustand, Spielstand bleibt Version 1). Noch offen und als
   `P3-11` notiert: Motor-Ton, Schnee hinter den Rädern, Kran bewegen. Selberspielen steht aus.
 - [ ] `P3-11` Rückewagen-Feinschliff: Motor-Ton, Schnee hinter den Rädern, Kran lädt selbst auf
-- [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren
-- [ ] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit
-- [ ] `P3-05` Zweites Produkt Bretter mit eigenem Preis
+- [x] `P3-03` Bausystem: Gebäude auf dem Kahlschlag frei platzieren, mit grünem oder rotem Umriss (E21).
+  Spec für P3-03 bis P3-05 in `docs/specs/saegewerk.md`. Geändert: `game_state.gd`. Noch nicht drin:
+  abreißen, versetzen, mehrere Gebäude derselben Art.
+- [x] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit (rote Sägehütte, E21)
+- [x] `P3-05` Zweites Produkt Bretter mit eigenem Preis (3 € je Brett, 4 Bretter je Stamm)
 - [ ] `P3-06` Fähigkeitenbaum als sichtbarer Baum statt Liste
 - [ ] `P3-07` Upgrades für Zentrale und Sägewerk
 

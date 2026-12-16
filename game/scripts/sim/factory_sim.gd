@@ -1,0 +1,48 @@
+class_name FactorySim
+## Rechnet Gebäude weiter und prüft Bauplätze. Reine Rechnung ohne Szenen, deshalb in
+## Unit-Tests prüfbar (siehe docs/ARCHITEKTUR.md). Die Rezepte stehen in Balance.BUILDINGS.
+
+
+## Rechnet alle Gebäude um "seconds" weiter. Gibt zurück, wie viele Durchgänge fertig wurden.
+static func step(buildings: Array[Dictionary], seconds: float) -> int:
+	var finished := 0
+	for building in buildings:
+		var recipe: Dictionary = Balance.BUILDINGS.get(building["type"], {})
+		if recipe.is_empty():
+			continue
+		var left := seconds
+		while left > 0.0 and _can_work(building, recipe):
+			var needed: float = (1.0 - building["progress"]) * recipe["seconds"]
+			if left < needed:
+				building["progress"] += left / recipe["seconds"]
+				break
+			left -= needed
+			building["progress"] = 0.0
+			building["input"] -= recipe["logs_in"]
+			building["output"] += recipe["boards_out"]
+			finished += 1
+		if not _can_work(building, recipe):
+			building["progress"] = 0.0
+	return finished
+
+
+static func _can_work(building: Dictionary, recipe: Dictionary) -> bool:
+	return building["input"] >= recipe["logs_in"] \
+			and building["output"] + recipe["boards_out"] <= recipe["output_storage"]
+
+
+## Ob an dieser Stelle gebaut werden darf: Abstand zu stehenden Bäumen, anderen Gebäuden
+## und der Zentrale, und innerhalb der Welt.
+static func spot_is_free(spot: Vector2, trees: Array[Vector2], others: Array[Vector2]) -> bool:
+	if spot.length() < Balance.BUILD_DISTANCE_HUT:
+		return false
+	var half := Balance.WORLD_SIZE / 2.0 - Balance.BUILD_DISTANCE_TREE
+	if absf(spot.x) > half or absf(spot.y) > half:
+		return false
+	for tree in trees:
+		if spot.distance_to(tree) < Balance.BUILD_DISTANCE_TREE:
+			return false
+	for other in others:
+		if spot.distance_to(other) < Balance.BUILD_DISTANCE_BUILDING:
+			return false
+	return true

@@ -4,6 +4,8 @@ extends Node3D
 
 const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
 const AUTOSAVE_SECONDS := 20.0
+## Takt, in dem Gebäude weiterrechnen. Viermal pro Sekunde reicht und bleibt billig.
+const FACTORY_STEP := 0.25
 
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
@@ -32,6 +34,17 @@ func _ready() -> void:
 	GameState.save_requested.connect(save)
 	GameState.bought.connect(_place_vehicle.unbind(1))
 	_place_vehicle()
+	GameState.build_mode = false
+	GameState.building_hint = ""
+	GameState.building_placed.connect(_place_building)
+	GameState.build_requested.connect(_start_build)
+	for i in GameState.buildings.size():
+		_place_building(i)
+	var factory := Timer.new()
+	factory.wait_time = FACTORY_STEP
+	factory.autostart = true
+	factory.timeout.connect(GameState.tick_buildings.bind(FACTORY_STEP))
+	add_child(factory)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 
@@ -69,6 +82,25 @@ func _place_vehicle() -> void:
 	vehicle.position = GameState.vehicle_position
 	vehicle.rotation.y = GameState.vehicle_rotation
 	add_child(vehicle)
+
+
+func _place_building(index: int) -> void:
+	var building := GameState.buildings[index]
+	var node := Sawmill.new()
+	node.index = index
+	node.position = GameState.building_position(index)
+	node.rotation.y = building["rotation"]
+	add_child(node)
+
+
+## Zeigt den Bau-Umriss. Läuft schon einer, bleibt es bei dem.
+func _start_build(type: String) -> void:
+	if get_node_or_null("Bauplatz") != null:
+		return
+	var build := BuildMode.new()
+	build.name = "Bauplatz"
+	build.type = type
+	add_child(build)
 
 
 ## Zufälliger Wald mit Mindestabstand und einer freien Lichtung um die Zentrale.

@@ -72,12 +72,14 @@ func _refresh() -> void:
 	visible = not GameState.in_main_menu
 	_stats.text = tr("HUD_STATS") % [
 		GameState.money,
-		GameState.carrying, GameState.capacity(), tr(Balance.CARRY[GameState.carry_level]["name"]),
+		GameState.carry_used(), GameState.capacity(), tr(Balance.CARRY[GameState.carry_level]["name"]),
 		tr(GameState.current_tool()["name"]),
 		GameState.trees_left, GameState.trees_total,
 	]
 	if GameState.has_vehicle:
-		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_load, Balance.VEHICLE["capacity"]]
+		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_used(), Balance.VEHICLE["capacity"]]
+	if GameState.carrying_boards > 0 or GameState.vehicle_boards > 0:
+		_stats.text += "\n" + tr("HUD_BOARDS") % (GameState.carrying_boards + GameState.vehicle_boards)
 
 
 func _show_toast(text: String) -> void:
@@ -88,15 +90,19 @@ func _show_toast(text: String) -> void:
 func _hint_text(aiming_at_tree: bool) -> String:
 	if GameState.menu_open:
 		return ""
+	if GameState.build_mode:
+		return tr("HUD_HINT_BUILD")
 	if GameState.driving:
 		return tr("HUD_HINT_DRIVE")
+	if GameState.building_hint != "":
+		return tr(GameState.building_hint)
 	if GameState.near_vehicle:
-		if GameState.carrying > 0 and GameState.vehicle_load < Balance.VEHICLE["capacity"]:
+		if GameState.carry_used() > 0 and GameState.vehicle_used() < Balance.VEHICLE["capacity"]:
 			return tr("HUD_HINT_LOAD")
 		return tr("HUD_HINT_ENTER")
 	if GameState.near_hut:
 		return tr("HUD_HINT_SHOP")
-	if GameState.carrying >= GameState.capacity():
+	if GameState.carry_used() >= GameState.capacity():
 		return tr("HUD_HINT_FULL")
 	if aiming_at_tree:
 		return tr("HUD_HINT_CHOP")

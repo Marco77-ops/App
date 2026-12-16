@@ -69,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func interact() -> void:
 	if GameState.driving:
 		leave()
-	elif GameState.carrying > 0 and GameState.vehicle_load < Balance.VEHICLE["capacity"]:
+	elif GameState.carry_used() > 0 and GameState.vehicle_used() < Balance.VEHICLE["capacity"]:
 		if GameState.load_vehicle() > 0:
 			Sfx.play(&"thud", -12.0, 0.2)
 	else:

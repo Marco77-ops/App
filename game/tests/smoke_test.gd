@@ -147,6 +147,41 @@ func _ready() -> void:
 	_check(driver.global_position.distance_to(vehicle.global_position) > 1.5, "Spieler steht neben dem Rückewagen")
 	reloaded.save()
 	_check(GameState.vehicle_position.distance_to(vehicle.global_position) < 0.1, "Spielstand kennt den Ort des Rückewagens")
+
+	# Sägewerk: Bauplatz aussuchen, bauen, Stämme abgeben, sägen lassen, Bretter verkaufen.
+	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
+	GameState.money = mill["cost"]
+	GameState.build_requested.emit("sawmill")
+	await _frames(3)
+	var build: BuildMode = reloaded.get_node_or_null("Bauplatz")
+	_check(build != null and GameState.build_mode, "Bau-Umriss erscheint")
+	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree_node.global_position.distance_to(Vector3(-35.0, 0.0, 40.0)) < 14.0:
+			tree_node.remove_from_group("tree")
+			tree_node.queue_free()
+	driver.global_position = Vector3(-35.0, 0.1, 50.0)
+	driver.rotation.y = 0.0
+	await _frames(3)
+	_check(build.spot_free, "Auf dem Kahlschlag ist der Bauplatz frei")
+	build.confirm()
+	await _frames(3)
+	var sawmill: Sawmill = get_tree().get_first_node_in_group("building")
+	_check(sawmill != null and GameState.money == 0 and not GameState.build_mode, "Sägewerk steht und ist bezahlt")
+	GameState.carrying = 2
+	driver.global_position = sawmill.global_position + Vector3(0.0, 0.1, 5.0)
+	driver.rotation.y = 0.0
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_DELIVER", "Am Sägewerk steht der Hinweis zum Abgeben")
+	sawmill.interact()
+	_check(GameState.carrying == 0 and GameState.buildings[0]["input"] == 2, "Zwei Stämme abgegeben")
+	await get_tree().create_timer(mill["seconds"] * 2.0 + 1.0).timeout
+	_check(GameState.buildings[0]["output"] == 2 * mill["boards_out"], "Sägewerk hat beide Stämme zu Brettern gesägt")
+	sawmill.interact()
+	_check(GameState.carrying_boards == 2 * mill["boards_out"], "Bretter mitgenommen")
+	driver.global_position = Vector3(0.0, 0.1, 5.0)
+	await _frames(5)
+	_check(GameState.money == 2 * mill["boards_out"] * Balance.BOARD_PRICE and GameState.carrying_boards == 0,
+			"Bretter im Ring verkauft")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")

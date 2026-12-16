@@ -14,6 +14,12 @@ signal impact(position: Vector3, strength: float)
 ## Jemand möchte, dass jetzt gespeichert wird (zum Beispiel das Menü vor dem Beenden).
 ## Die Hauptszene hört darauf, weil nur sie die Position des Spielers kennt.
 signal save_requested
+## Der Spieler will ein Gebäude setzen (aus dem Laden). Die Hauptszene startet den Bau-Umriss.
+signal build_requested(type: String)
+## Ein Gebäude steht neu in der Welt.
+signal building_placed(index: int)
+## Ein Gebäude hat einen Durchgang fertig (zum Beispiel einen Stamm zersägt).
+signal building_worked
 
 const SAVE_VERSION := 1
 const START_POSITION := Vector3(0.0, 0.1, 11.0)
@@ -34,6 +40,16 @@ var vehicle_rotation := 0.0
 var driving := false
 ## true, solange der Spieler nah genug am Fahrzeug steht, um einzusteigen oder aufzuladen.
 var near_vehicle := false
+## Bretter, die der Spieler trägt oder der Rückewagen geladen hat. Sie teilen sich den Platz
+## mit den Stämmen: Balance.BOARDS_PER_SLOT Bretter brauchen so viel wie ein Stamm.
+var carrying_boards := 0
+var vehicle_boards := 0
+## Gebaute Gebäude. Jedes ist ein Dictionary mit type, position, rotation, input, output, progress.
+var buildings: Array[Dictionary] = []
+## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
+var building_hint := ""
+## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
+var build_mode := false
 ## true, solange ein Menü offen ist. Der Spieler steht dann still.
 var menu_open := false
 ## true, solange das Hauptmenü zu sehen ist. Die Anzeige im Spiel blendet sich dann aus.
@@ -88,7 +104,7 @@ func tree_felled(index: int) -> void:
 
 ## Versucht, einen Stamm aufzunehmen. Gibt false zurück, wenn man voll beladen ist.
 func add_log() -> bool:
-	if carrying >= capacity():
+	if carry_used() >= capacity():
 		return false
 	carrying += 1
 	log_picked.emit()
@@ -105,12 +121,22 @@ func drop_all() -> int:
 	return count
 
 
+## Belegter Platz beim Spieler und auf dem Rückewagen, gezählt in Stämmen.
+func carry_used() -> int:
+	return carrying + ceili(float(carrying_boards) / Balance.BOARDS_PER_SLOT)
+
+
+func vehicle_used() -> int:
+	return vehicle_load + ceili(float(vehicle_boards) / Balance.BOARDS_PER_SLOT)
+
+
 func sell_carried() -> void:
-	if carrying == 0:
+	if carrying == 0 and carrying_boards == 0:
 		return
-	var earned := carrying * Balance.LOG_PRICE
+	var earned := carrying * Balance.LOG_PRICE + carrying_boards * Balance.BOARD_PRICE
 	money += earned
 	carrying = 0
+	carrying_boards = 0
 	toast.emit(tr("TOAST_EARNED") % earned)
 	sold.emit(earned)
 	changed.emit()
@@ -156,24 +182,105 @@ func buy_vehicle() -> void:
 func load_vehicle() -> int:
 	if not has_vehicle:
 		return 0
-	var count := mini(carrying, Balance.VEHICLE["capacity"] - vehicle_load)
-	if count <= 0:
-		return 0
+	var count := mini(carrying, Balance.VEHICLE["capacity"] - vehicle_used())
 	carrying -= count
 	vehicle_load += count
+	var free_boards := Balance.VEHICLE["capacity"] * Balance.BOARDS_PER_SLOT \
+			- vehicle_load * Balance.BOARDS_PER_SLOT - vehicle_boards
+	var boards := mini(carrying_boards, free_boards)
+	carrying_boards -= boards
+	vehicle_boards += boards
+	if count + boards > 0:
+		changed.emit()
+	return count + boards
+
+
+func sell_vehicle_load() -> void:
+	if vehicle_load == 0 and vehicle_boards == 0:
+		return
+	var earned := vehicle_load * Balance.LOG_PRICE + vehicle_boards * Balance.BOARD_PRICE
+	money += earned
+	vehicle_load = 0
+	vehicle_boards = 0
+	toast.emit(tr("TOAST_EARNED") % earned)
+	sold.emit(earned)
+	changed.emit()
+
+
+func has_building(type: String) -> bool:
+	for building in buildings:
+		if building["type"] == type:
+			return true
+	return false
+
+
+func building_position(index: int) -> Vector3:
+	var spot: Array = buildings[index]["position"]
+	return Vector3(spot[0], spot[1], spot[2])
+
+
+## Baut ein Gebäude und zieht den Preis ab. Ob der Platz frei ist, prüft vorher der Bau-Umriss.
+func place_building(type: String, at: Vector3, turn: float) -> bool:
+	var recipe: Dictionary = Balance.BUILDINGS.get(type, {})
+	if recipe.is_empty() or money < recipe["cost"]:
+		return false
+	money -= recipe["cost"]
+	buildings.append({
+		"type": type, "position": [at.x, at.y, at.z], "rotation": turn,
+		"input": 0, "output": 0, "progress": 0.0,
+	})
+	bought.emit(recipe["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(recipe["name"]))
+	building_placed.emit(buildings.size() - 1)
+	changed.emit()
+	return true
+
+
+## Gibt Stämme im Gebäude ab, vom Spieler oder vom Rückewagen. Gibt zurück, wie viele es waren.
+func deliver_logs(index: int, from_vehicle := false) -> int:
+	if index < 0 or index >= buildings.size():
+		return 0
+	var building := buildings[index]
+	var free: int = Balance.BUILDINGS[building["type"]]["input_storage"] - building["input"]
+	var count := mini(vehicle_load if from_vehicle else carrying, free)
+	if count <= 0:
+		return 0
+	if from_vehicle:
+		vehicle_load -= count
+	else:
+		carrying -= count
+	building["input"] += count
 	changed.emit()
 	return count
 
 
-func sell_vehicle_load() -> void:
-	if vehicle_load == 0:
-		return
-	var earned := vehicle_load * Balance.LOG_PRICE
-	money += earned
-	vehicle_load = 0
-	toast.emit(tr("TOAST_EARNED") % earned)
-	sold.emit(earned)
+## Nimmt fertige Bretter mit, so viele wie Platz ist. Gibt zurück, wie viele es waren.
+func take_boards(index: int, onto_vehicle := false) -> int:
+	if index < 0 or index >= buildings.size():
+		return 0
+	var building := buildings[index]
+	var free := 0
+	if onto_vehicle:
+		free = (Balance.VEHICLE["capacity"] - vehicle_load) * Balance.BOARDS_PER_SLOT - vehicle_boards
+	else:
+		free = (capacity() - carrying) * Balance.BOARDS_PER_SLOT - carrying_boards
+	var count := mini(building["output"], free)
+	if count <= 0:
+		return 0
+	building["output"] -= count
+	if onto_vehicle:
+		vehicle_boards += count
+	else:
+		carrying_boards += count
 	changed.emit()
+	return count
+
+
+## Lässt alle Gebäude weiterarbeiten. Die Hauptszene ruft das in festem Takt auf.
+func tick_buildings(seconds: float) -> void:
+	if FactorySim.step(buildings, seconds) > 0:
+		building_worked.emit()
+		changed.emit()
 
 
 ## Setzt alles auf Anfang und würfelt einen neuen Wald.
@@ -188,6 +295,11 @@ func new_game() -> void:
 	vehicle_rotation = 0.0
 	driving = false
 	near_vehicle = false
+	carrying_boards = 0
+	vehicle_boards = 0
+	buildings.clear()
+	building_hint = ""
+	build_mode = false
 	felled.clear()
 	player_position = START_POSITION
 	world_seed = randi()
@@ -208,6 +320,9 @@ func save_game() -> void:
 		"world_seed": world_seed,
 		"felled": felled,
 		"player": [player_position.x, player_position.y, player_position.z],
+		"carrying_boards": carrying_boards,
+		"vehicle_boards": vehicle_boards,
+		"buildings": buildings,
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
@@ -239,5 +354,34 @@ func load_game() -> bool:
 	vehicle_rotation = float(parked[3]) if parked.size() == 4 else 0.0
 	driving = false
 	near_vehicle = false
+	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
+	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
+	_load_buildings(data.get("buildings", []))
+	building_hint = ""
+	build_mode = false
 	changed.emit()
 	return true
+
+
+## Übernimmt Gebäude aus dem Spielstand. Kaputte Einträge werden gemeldet und übersprungen.
+func _load_buildings(saved: Variant) -> void:
+	buildings.clear()
+	if not saved is Array:
+		return
+	for entry: Variant in saved:
+		if not entry is Dictionary or not Balance.BUILDINGS.has(entry.get("type", "")):
+			push_warning("Unbekanntes Gebäude im Spielstand wird übersprungen.")
+			continue
+		var recipe: Dictionary = Balance.BUILDINGS[entry["type"]]
+		var spot: Variant = entry.get("position", [])
+		if not spot is Array or spot.size() != 3:
+			push_warning("Gebäude ohne Ort im Spielstand wird übersprungen.")
+			continue
+		buildings.append({
+			"type": String(entry["type"]),
+			"position": [float(spot[0]), float(spot[1]), float(spot[2])],
+			"rotation": float(entry.get("rotation", 0.0)),
+			"input": clampi(int(entry.get("input", 0)), 0, recipe["input_storage"]),
+			"output": clampi(int(entry.get("output", 0)), 0, recipe["output_storage"]),
+			"progress": clampf(float(entry.get("progress", 0.0)), 0.0, 1.0),
+		})

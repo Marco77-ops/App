@@ -78,7 +78,8 @@ func _update_target() -> void:
 func _chop(delta: float) -> void:
 	_hit_cooldown -= delta
 	var working := target != null and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
-			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not GameState.menu_open
+			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not GameState.menu_open \
+			and not GameState.build_mode
 	tool_view.set_running(working)
 	if working and _hit_cooldown <= 0.0:
 		hit_target()

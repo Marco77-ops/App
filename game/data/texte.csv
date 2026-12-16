@@ -49,3 +49,13 @@ HUD_HINT_LOAD,[E] Stämme aufladen
 HUD_HINT_DRIVE,"W und S: Gas und Bremse, A und D: lenken, [E] Aussteigen"
 SHOP_VEHICLES,Fahrzeuge
 VEHICLE_FORWARDER,Rückewagen
+HUD_BOARDS,Bretter: %d
+HUD_HINT_BUILD,"Linksklick: bauen, Mausrad: drehen, Rechtsklick: abbrechen"
+HUD_HINT_DELIVER,[E] Stämme abgeben
+HUD_HINT_TAKE,[E] Bretter mitnehmen
+HUD_HINT_SAWMILL_WORKING,Das Sägewerk sägt
+HUD_HINT_SAWMILL_EMPTY,Das Sägewerk braucht Stämme
+SHOP_BUILDINGS,Gebäude
+BUILDING_SAWMILL,Sägewerk
+TOAST_NO_SPACE,Hier ist kein Platz
+TOAST_NO_MONEY,Dafür reicht das Geld nicht

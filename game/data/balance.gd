@@ -45,6 +45,25 @@ const VEHICLE := {
 ## Hier steht der Rückewagen nach dem Kauf, links neben der Zentrale.
 const VEHICLE_START := Vector3(-10.0, 0.0, 2.0)
 
+## Verkaufspreis eines Bretts in Euro und wie viele Bretter so viel Platz brauchen wie ein Stamm.
+const BOARD_PRICE := 3
+const BOARDS_PER_SLOT := 4
+
+## Gebäude als Rezepte: Stämme rein, Bretter raus, Dauer pro Durchgang in Sekunden.
+## Ein Stamm (5 €) wird im Sägewerk zu 4 Brettern (12 €).
+const BUILDINGS := {
+	"sawmill": {
+		"name": "BUILDING_SAWMILL", "cost": 800,
+		"logs_in": 1, "boards_out": 4, "seconds": 4.0,
+		"input_storage": 60, "output_storage": 240,
+	},
+}
+## Mindestabstände eines Bauplatzes in Metern: zu stehenden Bäumen, zu anderen Gebäuden
+## und zur Zentrale.
+const BUILD_DISTANCE_TREE := 5.0
+const BUILD_DISTANCE_BUILDING := 12.0
+const BUILD_DISTANCE_HUT := 14.0
+
 
 ## Sekunden, die ein Werkzeug für einen Baum braucht.
 static func seconds_per_tree(tool_level: int) -> float:

@@ -55,6 +55,9 @@ Fahrzeuge und Arbeiter folgen demselben Muster: Eintrag mit Tempo, Ladung und Pr
 Die Szene eines Gebäudes bekommt ihre `id` und zeigt an, was dort steht. Sie ändert den
 Zustand nur über Funktionen von `Factory` (zum Beispiel `deliver(id, good, amount)`).
 
+Stand 16.12.2026: Mit dem ersten Gebäude liegt diese Liste noch in `GameState.buildings`.
+Der eigene Autoload `Factory` kommt mit dem zweiten Gebäude.
+
 ## Simulation: ein fester Takt
 
 `FactorySim.step(buildings, seconds)` rechnet alle Gebäude einen Schritt weiter:

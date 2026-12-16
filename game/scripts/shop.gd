@@ -68,6 +68,12 @@ func close() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Gebäude werden nicht hier gekauft, sondern draußen gesetzt. Bezahlt wird beim Bauen.
+func _start_build(type: String) -> void:
+	close()
+	GameState.build_requested.emit(type)
+
+
 ## Nicht sofort neu bauen: Der Auslöser kann ein Knopf sein, der dabei gelöscht würde.
 func _queue_refresh() -> void:
 	if visible:
@@ -92,6 +98,10 @@ func _refresh() -> void:
 	_add_heading(tr("SHOP_VEHICLES"))
 	var vehicle: Dictionary = Balance.VEHICLE
 	_add_item(tr(vehicle["name"]), 0, 0 if GameState.has_vehicle else -1, vehicle["cost"], GameState.buy_vehicle)
+
+	_add_heading(tr("SHOP_BUILDINGS"))
+	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
+	_add_item(tr(mill["name"]), 0, 0 if GameState.has_building("sawmill") else -1, mill["cost"], _start_build.bind("sawmill"))
 
 	_list.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()

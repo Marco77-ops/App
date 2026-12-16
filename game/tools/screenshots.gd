@@ -35,6 +35,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "pause", "setup": &"_shot_pause"},
 	{"name": "fahrzeug", "setup": &"_shot_vehicle"},
 	{"name": "fahren", "setup": &"_shot_driving"},
+	{"name": "bauplatz", "setup": &"_shot_build"},
+	{"name": "saegewerk", "setup": &"_shot_sawmill"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 ]
 
@@ -244,6 +246,41 @@ func _owned_vehicle(logs: int) -> Vehicle:
 		vehicle.global_position = Balance.VEHICLE_START
 		vehicle.rotation.y = 0.0
 	return vehicle
+
+
+## Macht einen Kahlschlag, damit dort gebaut werden kann.
+func _clear_trees(center: Vector3, radius: float) -> void:
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.global_position.distance_to(center) < radius:
+			tree.remove_from_group("tree")
+			tree.queue_free()
+
+
+func _shot_build() -> bool:
+	_clear_trees(Vector3(-35.0, 0.0, 38.0), 15.0)
+	_place_player(Vector3(-35.0, 0.1, 52.0), Vector3(-35.0, 0.0, 38.0))
+	_player().camera.rotation.x = -0.12
+	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
+	GameState.build_requested.emit("sawmill")
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	return build != null and build.spot_free
+
+
+func _shot_sawmill() -> bool:
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
+	build.confirm()
+	await _wait(0.3)
+	if GameState.buildings.is_empty():
+		return false
+	GameState.buildings[0]["input"] = 30
+	GameState.buildings[0]["output"] = 120
+	GameState.changed.emit()
+	_player().camera.rotation.x = -0.05
+	return true
 
 
 func _shot_carrying() -> bool:
