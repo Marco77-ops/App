@@ -42,7 +42,7 @@ gegenseitig zu stören.
 - [x] `P1-04` Plan, Konzept und Entscheidungen im Repo ablegen
 - [x] `P1-05` Einstiegsdatei für KI-Modelle (`AGENTS.md`)
 - [ ] `P1-06` Marco und Emre installieren Godot 4.8 und starten das Projekt
-- [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E17 oder ändert sie
+- [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E18 oder ändert sie (Entscheidungsliste in `docs/ENTSCHEIDUNGEN.md`)
 - [x] `P1-08` Regeln für das 3D-Spiel festlegen (E16, von Alexandros festgelegt, Bestätigung über `P1-07`)
 - [x] `P1-09` CI erweitern: Unit-Tests und Rauchtest laufen bei jedem Push und Pull Request nach `dev`
 - [x] `P1-11` Arbeitsweise festgelegt (`docs/ARBEITSWEISE.md`), GUT eingerichtet, erste Unit-Tests für `GameState`
@@ -100,6 +100,8 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [ ] `P3-08` Zielbild der Architektur in `docs/ARCHITEKTUR.md`, bevor das erste Gebäude entsteht:
   wie Gebäude, Waren und Arbeiter als Daten beschrieben werden, wie die Fabrik pro Zeitschritt
   rechnet, wie der Spielstand aufgebaut ist. Höchstens zwei Bildschirmseiten. Dazu O10 und O11 klären.
+- [ ] `P3-09` Stimmungs-Durchgang: zwei bis drei Licht-Stimmungen (Himmel, Nebel, Farben, Schatten)
+  als Bildschirmfotos nebeneinander, dann eine wählen. Erste Stufe aus O17, kostet kein Geld.
 - [ ] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung
 - [ ] `P3-02` Erstes fahrbares Fahrzeug (Rückewagen): einsteigen, fahren, laden, abladen
 - [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren

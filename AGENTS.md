@@ -33,7 +33,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
    Entscheidungen nicht neu aufrollen.
 2. In `docs/PLAN.md` die oberste offene Aufgabe der aktuellen Phase nehmen,
    außer der Mensch nennt eine andere.
-3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O16), erst nachfragen.
+3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O17), erst nachfragen.
 4. Vor dem Bauen klären, was gewollt ist, und Beispiele zeigen, wie in
    `docs/ARBEITSWEISE.md` beschrieben. Dann Spec, dann Tests, dann Code.
 5. Eine Aufgabe aus dem Plan ist eine Sitzung. Für die nächste Aufgabe neu anfangen.

@@ -28,7 +28,41 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E15 | Arbeitsweise | Erst klären und Beispiele zeigen, dann Spec, dann Tests, dann Code. Unit-Tests mit GUT, Rauchtest, Selberspielen. Details in [ARBEITSWEISE.md](ARBEITSWEISE.md). Das Klären und Beispiele-Zeigen ist Alexandros' Workflow, Marco und Emre handhaben das, wie sie wollen. (Alexandros, 16.12.2026) | Gute Erfahrung mit spec- und testgetriebener Arbeit bei einer früheren App |
 | E16 | Projektregeln für das Spiel | `PROJECT_RULES.md` und `TECH_STACK.md` gelten nur für den 2D-Clicker. Für `game/` gilt, was in `AGENTS.md` steht. Von dort übernommen sind: ein Skript hat eine Aufgabe, Fehler werden behandelt statt verschluckt, das Commit-Format und feste Fertig-Kriterien. Löst O3 und ersetzt den offenen Teil von E13. (Alexandros, 16.12.2026) | "Gelten großteils" ist für Menschen und KI keine brauchbare Regel |
 | E17 | KI-erzeugte Inhalte | Alles, was Spieler sehen, hören oder lesen und was mit KI erzeugt wurde (Bilder, Modelle, Ton, Musik, Story-Text, Übersetzung), wird in `game/assets/LIZENZEN.md` vermerkt. Code zählt nicht dazu. (Alexandros, 16.12.2026) | Steam fragt vor dem Release danach ([Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)) |
+| E18 | Richtung | Es gibt mehrere Holzarten, nicht nur Tannen. Weihnachten ist ein Touch, der sehr gefällt, aber kein Korsett: Das Spiel soll das ganze Jahr über passen und spielbar sein. "Santas Tannenfabrik" ist nur ein Arbeitstitel (siehe O5). (Alexandros, 16.12.2026) | Ein reines Weihnachtsspiel verkauft sich nur im Dezember, und der Name legt das Spiel auf Tannen fest |
 | E18 | Grafik-Treiber unter Windows | Direct3D 12 statt Vulkan (`rendering_device/driver.windows` in `project.godot`). (16.12.2026) | Godot empfiehlt das seit 4.6 und stellt neue Projekte so ein. Auf Alexandros' Intel-Grafik stürzte Vulkan mit "device was lost" ab, sobald zwei Godot-Fenster offen waren, mit Direct3D 12 nicht. |
+
+## Entscheidungsliste für uns drei
+
+Alle offenen Punkte auf einen Blick, mit Empfehlung. Abhaken, sobald ihr drei euch einig seid.
+Die Einzelheiten und die Zeilen für eure Namen stehen weiter unten beim jeweiligen Punkt.
+Nichts davon bremst die laufende Arbeit am MVP.
+
+**Vor Phase 3 klären** (bestimmt, was als Nächstes gebaut wird):
+
+- [ ] **O9 Bestätigung:** Marco und Emre sind mit E1 bis E18 einverstanden, darunter Godot, Ego-Sicht und die Regeln fürs 3D-Spiel (E16). Empfehlung: bestätigen oder einzelne Punkte nennen.
+- [ ] **O12 Wofür das Holz gebraucht wird.** Empfehlung: B, das Dorf wächst mit.
+- [ ] **O14 Wie der Spieler geführt wird.** Empfehlung: A, Meilensteine als Türchen plus Baum. Dabei E18 beachten: Das muss auch im Juli passen.
+- [ ] **O15 Wie tief die Produktkette geht.** Empfehlung: B, in Stufen gebaut.
+- [ ] **O10 Wie Szenen entstehen.** Empfehlung: Variante 2, Mischform.
+- [ ] **O17 Optik und Assets.** Empfehlung: erst Licht und Stimmung, dann freie Packs zur Probe.
+
+**Kann warten, sollte aber nicht liegen bleiben:**
+
+- [ ] **O13 Humor-Ton.** Empfehlung: A trocken-amtlich, B sparsam.
+- [ ] **O16 Weitere Ideen einsortieren.** Empfehlung: die Einteilung aus dem Vorschlag übernehmen.
+- [ ] **O5 Name.** "Santas Tannenfabrik" ist nur Arbeitstitel. Empfehlung: drei bis fünf Vorschläge sammeln, die auf Deutsch und Englisch funktionieren und zu E18 passen.
+- [ ] **O4 Englisch.** Empfehlung: Deutsch zuerst, Englisch vor der Steam-Seite. Technisch ist es vorbereitet.
+- [ ] **O2 Wer übernimmt was.** Empfehlung: je eine Person für Spiellogik, Welt und Modelle, Menüs und Ton.
+- [ ] **O11 Ordner aufräumen.** Empfehlung: beides machen, den Clicker-Umzug zusammen mit O7.
+
+**Erst später nötig:**
+
+- [ ] **O1 Story.** Bleibt bei den zehn Ideen, Entscheidung zu dritt vor Phase 5.
+- [ ] **O6 Umfang und Preis.** Empfehlung: klein und günstig, zwei bis vier Stunden Spielzeit.
+- [ ] **O7 Wann `dev` nach `main` kommt.** Empfehlung: nach Phase 2, sobald der Testlauf so angepasst ist, dass `game/` die Live-Seite nicht stört.
+- [ ] **O8 Steam-Konto.** Erst ab Phase 4 nötig.
+
+O3 ist mit E16 entschieden und steht nur noch zum Nachlesen unten.
 
 ## Offene Punkte
 
@@ -77,6 +111,8 @@ Steam erwartet in der Praxis Englisch. Vorschlag: Texte von Anfang an über
 Arbeitstitel ist "Santas Tannenfabrik". Für Steam sollte der Name auch auf
 Englisch funktionieren.
 
+- Alexandros (16.12.2026): Der Name gefällt mir nicht, er bleibt nur Arbeitstitel.
+- Hinweis: Der neue Name sollte zu E18 passen, also weder nur Tannen noch nur Weihnachten meinen.
 - Anmerkungen:
 
 ### O6 Umfang und Preis des ersten Releases
@@ -102,7 +138,7 @@ Wer legt das Steamworks-Konto an und zahlt die einmalige Gebühr von
 
 ### O9 Bestätigung durch das Team
 
-Marco und Emre: Seid ihr mit E1 bis E17 einverstanden?
+Marco und Emre: Seid ihr mit E1 bis E18 einverstanden?
 
 - Marco:
 - Emre:
@@ -211,6 +247,28 @@ Vorschlag: B, in Stufen gebaut. Erst A, dann das Heizwerk, dann der Rest.
 15 Ideen mit Vorschlag "Erster Release", "Später" oder "Raus" stehen im Vorschlag unter
 "Was noch geht", zum Beispiel Fundsachen in Bäumen, Deko mit Zweck und die Baumschule nach
 dem Ende. Bitte eintragen, was ihr anders einsortieren würdet.
+
+- Marco:
+- Emre:
+- Alexandros:
+
+### O17 Optik und Assets: Wie wird das Spiel schöner?
+
+Der Stil ist Low-Poly (E6). Offen ist, wie es sauberer und schöner wird und woher die Modelle
+kommen. Der Vorschlag mit Kosten, Lizenzen und Beispielbildern steht in
+[entwuerfe/optik-und-assets.md](entwuerfe/optik-und-assets.md).
+
+| Weg | Kurz | Kosten |
+|-----|------|--------|
+| A Weiter aus Code | Wie heute, bleibt klobig | 0 € |
+| B Freie Packs (CC0) | Fertige Modelle von Kenney, Quaternius oder KayKit, dürfen ins öffentliche Repo | 0 €, Zusatzpakete rund 10 bis 15 $ |
+| C Kaufpacks | Großer Katalog aus einem Guss, darf aber nicht in ein öffentliches Repo | Rund 50 $ pro Pack |
+| D KI-erzeugte Modelle | Genau das fehlende Modell, muss bei Steam angegeben werden | Ab 19 € im Monat |
+| E Selbst modellieren oder beauftragen | Eigener Stil, dauert oder kostet am meisten | Offen |
+
+Vorschlag: in Stufen. Erst Licht und Stimmung verbessern (kostet nichts, wirkt sofort), dann
+die freien Packs als Bilder nebeneinander ausprobieren und eine Familie als Stil-Vorgabe
+wählen. Was es dort nicht gibt, bleibt Code. C und D nur, wenn B nicht reicht.
 
 - Marco:
 - Emre:

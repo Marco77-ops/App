@@ -2,12 +2,82 @@
 
 Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
 
-## Einrichten
+## Loslegen, Schritt für Schritt
 
-1. Godot 4.8 (Standard-Version, nicht .NET) installieren:
-   `winget install GodotEngine.GodotEngine` oder von https://godotengine.org/download
-2. Godot starten, "Importieren" wählen und `game/project.godot` öffnen.
-3. Mit F5 starten.
+Für alle, die Godot noch nie benutzt haben. Dauert beim ersten Mal etwa zehn Minuten.
+Die Befehle sind für Windows in PowerShell gedacht.
+
+**1. Git und Godot installieren** (einmalig)
+
+```
+winget install Git.Git
+winget install GodotEngine.GodotEngine
+```
+
+Wichtig ist die Standard-Version von Godot **4.8**, nicht die .NET-Version. Ohne winget gibt es
+beides unter https://git-scm.com und https://godotengine.org/download.
+
+**2. Das Repo holen und auf den Arbeitsstand wechseln**
+
+```
+git clone https://github.com/Marco77-ops/App.git
+cd App
+git switch dev
+```
+
+Wer das Repo schon hat, macht stattdessen `git fetch` und `git switch dev`. Das Spiel liegt
+auf `dev` im Ordner `game/`. Auf `main` liegt nur der alte 2D-Clicker.
+
+**3. Das Projekt in Godot öffnen**
+
+1. Godot starten (im Startmenü nach "Godot" suchen). Es erscheint die Projektverwaltung.
+2. Auf "Importieren" klicken (englisch "Import") und die Datei `App\game\project.godot` wählen.
+3. Bestätigen. Beim ersten Öffnen liest Godot alle Dateien ein, das dauert bis zu einer Minute.
+
+**4. Spielen**
+
+Im Editor **F5** drücken oder oben rechts auf den Abspielknopf klicken. Das Spiel startet im
+Hauptmenü. **F8** oder das Schließen des Fensters beendet es. Die Steuerung steht unten.
+
+**5. Prüfen, ob alles heil ist**
+
+Im Ordner `App`:
+
+```
+game\tools\check.ps1
+```
+
+Am Ende muss `PRUEFUNG: BESTANDEN` stehen. Meldet PowerShell, dass Skripte deaktiviert sind,
+geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
+`bash game/tools/check.sh`.
+
+**6. Etwas ändern**
+
+1. Vorher den neuesten Stand holen: `git pull`.
+2. In `docs/PLAN.md` eine offene Aufgabe aussuchen und den eigenen Namen dahinter schreiben.
+3. Einen Branch anlegen, zum Beispiel `git switch -c p1-10-schneemann`.
+4. Ein KI-Werkzeug im Ordner `App` starten. Es liest `AGENTS.md` und kennt damit die Regeln.
+   Wer von Hand arbeitet, liest `AGENTS.md` einmal selbst, das sind zwei Bildschirmseiten.
+5. Prüfbefehl laufen lassen, committen, pushen, auf GitHub einen Pull Request nach `dev` öffnen.
+
+### Godot in fünf Zeilen für Leute mit Java-Erfahrung
+
+| Godot | Entspricht ungefähr |
+|-------|---------------------|
+| Szene (`.tscn`) | Ein Baum aus Bausteinen (Knoten), wie ein Layout aus verschachtelten Komponenten. Szenen lassen sich in andere Szenen einsetzen |
+| Skript (`.gd`) | Eine Klasse, die an genau einem Knoten hängt. `_ready()` läuft beim Start, `_process(delta)` in jedem Bild |
+| Signal | Ein Ereignis mit Zuhörern, wie ein Listener |
+| Autoload (`GameState`, `Settings`) | Ein Singleton, das immer geladen ist |
+| `res://` und `user://` | Der Projektordner `game/` und der Ordner für Spielstände unter `%APPDATA%` |
+
+### Wenn etwas hakt
+
+- **Godot zeigt viele rote Fehler direkt nach dem Öffnen:** einmal schließen und neu öffnen.
+  Beim ersten Mal ist der Import noch nicht fertig.
+- **Nach einem `git pull` fehlt etwas oder sieht alt aus:** Godot schließen, neu öffnen.
+- **Der Ordner `game/.godot/` ist kaputt oder weg:** einfach löschen, Godot baut ihn neu.
+- **Der Prüfbefehl findet Godot nicht:** die Umgebungsvariable `GODOT` auf den vollen Pfad
+  des Programms setzen.
 
 ## Steuerung
 
