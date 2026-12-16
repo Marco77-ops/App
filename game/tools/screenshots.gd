@@ -37,6 +37,7 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "fahren", "setup": &"_shot_driving"},
 	{"name": "bauplatz", "setup": &"_shot_build"},
 	{"name": "saegewerk", "setup": &"_shot_sawmill"},
+	{"name": "zentrale_ausgebaut", "setup": &"_shot_hut_level"},
 	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 ]
@@ -135,6 +136,7 @@ func _reset_game() -> void:
 		vehicle.leave()
 	GameState.money = 0
 	GameState.carry_level = 0
+	GameState.hut_level = 0
 	GameState.carrying = 0
 	GameState.changed.emit()
 
@@ -277,10 +279,20 @@ func _shot_sawmill() -> bool:
 	await _wait(0.3)
 	if GameState.buildings.is_empty():
 		return false
+	GameState.buildings[0]["level"] = 2
+	GameState.hut_level = 2
 	GameState.buildings[0]["input"] = 30
 	GameState.buildings[0]["output"] = 120
 	GameState.changed.emit()
 	_player().camera.rotation.x = -0.05
+	return true
+
+
+func _shot_hut_level() -> bool:
+	_place_player(GameState.START_POSITION + Vector3(3.0, 0.0, 2.0), Vector3(2.0, 0.0, 0.0))
+	_player().camera.rotation.x = 0.12
+	GameState.hut_level = 3
+	GameState.changed.emit()
 	return true
 
 

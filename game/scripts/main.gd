@@ -34,6 +34,9 @@ func _ready() -> void:
 	GameState.save_requested.connect(save)
 	GameState.bought.connect(_place_vehicle.unbind(1))
 	_place_vehicle()
+	_build_flagpole()
+	GameState.changed.connect(_show_hut_level)
+	_show_hut_level()
 	GameState.build_mode = false
 	GameState.building_hint = ""
 	GameState.building_placed.connect(_place_building)
@@ -82,6 +85,36 @@ func _place_vehicle() -> void:
 	vehicle.position = GameState.vehicle_position
 	vehicle.rotation.y = GameState.vehicle_rotation
 	add_child(vehicle)
+
+
+## Fahnenmast an der Zentrale: je Ausbaustufe ein goldener Wimpel mehr.
+func _build_flagpole() -> void:
+	var pole := MeshInstance3D.new()
+	pole.name = "Fahnenmast"
+	var pole_mesh := BoxMesh.new()
+	pole_mesh.size = Vector3(0.14, 6.0, 0.14)
+	pole.mesh = pole_mesh
+	pole.position = Vector3(4.2, 3.0, 3.2)
+	add_child(pole)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = LowPoly.GOLD
+	for i in Balance.HUT_LEVELS.size() - 1:
+		var flag_mesh := BoxMesh.new()
+		flag_mesh.size = Vector3(1.1, 0.5, 0.05)
+		flag_mesh.material = gold
+		var flag := MeshInstance3D.new()
+		flag.mesh = flag_mesh
+		flag.position = Vector3(0.62, 2.6 - i * 0.65, 0.0)
+		pole.add_child(flag)
+
+
+func _show_hut_level() -> void:
+	var pole := get_node_or_null("Fahnenmast")
+	if pole == null:
+		return
+	pole.visible = GameState.hut_level > 0
+	for i in pole.get_child_count():
+		(pole.get_child(i) as Node3D).visible = i < GameState.hut_level
 
 
 func _place_building(index: int) -> void:
@@ -135,7 +168,7 @@ func _plant_forest() -> void:
 		var size := rng.randf_range(0.8, 1.5)
 		var variant := rng.randi() % LowPoly.FIR_VARIANTS.size()
 		var at := Vector3(spot.x, 0.0, spot.y)
-		var golden := gold_rng.randf() < Balance.gold_chance(spot.length())
+		var golden := gold_rng.randf() < Balance.GOLD_TREE_CHANCE
 		if golden:
 			gold_total += 1
 		if GameState.felled.has(index):

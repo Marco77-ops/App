@@ -30,6 +30,8 @@ var money := 0
 var tool_level := 0
 var carry_level := 0
 var carrying := 0
+## Ausbaustufe der Zentrale (siehe Balance.HUT_LEVELS). Höhere Stufen zahlen besser.
+var hut_level := 0
 var trees_total := 0
 var trees_left := 0
 ## Goldene Tannen im Wald und wie viele davon schon gefällt sind. Ergibt sich beim Pflanzen
@@ -151,7 +153,7 @@ func vehicle_used() -> int:
 func sell_carried() -> void:
 	if carrying == 0 and carrying_boards == 0:
 		return
-	var earned := carrying * Balance.LOG_PRICE + carrying_boards * Balance.BOARD_PRICE
+	var earned := roundi((carrying * Balance.LOG_PRICE + carrying_boards * Balance.BOARD_PRICE) * price_factor())
 	money += earned
 	carrying = 0
 	carrying_boards = 0
@@ -216,13 +218,55 @@ func load_vehicle() -> int:
 func sell_vehicle_load() -> void:
 	if vehicle_load == 0 and vehicle_boards == 0:
 		return
-	var earned := vehicle_load * Balance.LOG_PRICE + vehicle_boards * Balance.BOARD_PRICE
+	var earned := roundi((vehicle_load * Balance.LOG_PRICE + vehicle_boards * Balance.BOARD_PRICE) * price_factor())
 	money += earned
 	vehicle_load = 0
 	vehicle_boards = 0
 	toast.emit(tr("TOAST_EARNED") % earned)
 	sold.emit(earned)
 	changed.emit()
+
+
+## Faktor auf alle Verkaufspreise, je nach Ausbaustufe der Zentrale.
+func price_factor() -> float:
+	return Balance.HUT_LEVELS[hut_level]["price_factor"]
+
+
+func next_hut_level() -> Dictionary:
+	return Balance.HUT_LEVELS[hut_level + 1] if hut_level + 1 < Balance.HUT_LEVELS.size() else {}
+
+
+func upgrade_hut() -> void:
+	var step := next_hut_level()
+	if step.is_empty() or money < step["cost"]:
+		return
+	money -= step["cost"]
+	hut_level += 1
+	bought.emit("BUILDING_HUT")
+	toast.emit(tr("TOAST_LEVEL_UP") % [tr("BUILDING_HUT"), hut_level + 1])
+	changed.emit()
+
+
+## Die nächste Ausbaustufe eines Gebäudes oder ein leeres Dictionary, wenn es fertig ausgebaut ist.
+func next_building_level(index: int) -> Dictionary:
+	var building := buildings[index]
+	var levels: Array = Balance.BUILDINGS[building["type"]]["levels"]
+	return levels[building["level"]] if building["level"] < levels.size() else {}
+
+
+func upgrade_building(index: int) -> bool:
+	if index < 0 or index >= buildings.size():
+		return false
+	var step := next_building_level(index)
+	if step.is_empty() or money < step["cost"]:
+		return false
+	money -= step["cost"]
+	buildings[index]["level"] += 1
+	var item: String = Balance.BUILDINGS[buildings[index]["type"]]["name"]
+	bought.emit(item)
+	toast.emit(tr("TOAST_LEVEL_UP") % [tr(item), buildings[index]["level"] + 1])
+	changed.emit()
+	return true
 
 
 func has_building(type: String) -> bool:
@@ -245,7 +289,7 @@ func place_building(type: String, at: Vector3, turn: float) -> bool:
 	money -= recipe["cost"]
 	buildings.append({
 		"type": type, "position": [at.x, at.y, at.z], "rotation": turn,
-		"input": 0, "output": 0, "progress": 0.0,
+		"input": 0, "output": 0, "progress": 0.0, "level": 0,
 	})
 	bought.emit(recipe["name"])
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(recipe["name"]))
@@ -307,6 +351,7 @@ func new_game() -> void:
 	tool_level = 0
 	carry_level = 0
 	carrying = 0
+	hut_level = 0
 	has_vehicle = false
 	vehicle_load = 0
 	vehicle_position = Balance.VEHICLE_START
@@ -338,6 +383,7 @@ func save_game() -> void:
 		"world_seed": world_seed,
 		"felled": felled,
 		"player": [player_position.x, player_position.y, player_position.z],
+		"hut_level": hut_level,
 		"carrying_boards": carrying_boards,
 		"vehicle_boards": vehicle_boards,
 		"buildings": buildings,
@@ -372,6 +418,7 @@ func load_game() -> bool:
 	vehicle_rotation = float(parked[3]) if parked.size() == 4 else 0.0
 	driving = false
 	near_vehicle = false
+	hut_level = clampi(int(data.get("hut_level", 0)), 0, Balance.HUT_LEVELS.size() - 1)
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
 	_load_buildings(data.get("buildings", []))
@@ -402,4 +449,5 @@ func _load_buildings(saved: Variant) -> void:
 			"input": clampi(int(entry.get("input", 0)), 0, recipe["input_storage"]),
 			"output": clampi(int(entry.get("output", 0)), 0, recipe["output_storage"]),
 			"progress": clampf(float(entry.get("progress", 0.0)), 0.0, 1.0),
+			"level": clampi(int(entry.get("level", 0)), 0, recipe["levels"].size()),
 		})

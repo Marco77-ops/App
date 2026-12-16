@@ -108,11 +108,10 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [x] `P3-09` Stimmungs-Durchgang (gewählt: goldene Abendsonne, E19; alle drei stehen in `game/data/moods.gd`): zwei bis drei Licht-Stimmungen (Himmel, Nebel, Farben, Schatten)
   als Bildschirmfotos nebeneinander, dann eine wählen. Erste Stufe aus O17, kostet kein Geld.
 - [x] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung (mit `P2-03` gebaut)
-- [x] `P3-12` Goldene Tanne: selten, nur weiter hinten im Wald (bis 8 Prozent am Rand, keine im Umkreis
-  von 25 m), 50 € Bonus beim Fällen und ein Zähler "2 von 9". Idee aus dem Team (Alexandros, 16.12.2026).
+- [x] `P3-12` Goldene Tanne: selten und überall im Wald zufällig (3 Prozent der Bäume), 50 € Bonus beim Fällen und ein Zähler "2 von 9". Idee aus dem Team (Alexandros, 16.12.2026).
   Zahlen in `Balance.GOLD_TREE_*`.
-- [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Drei Vorschläge
-  liegen bei Alexandros: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
+- [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Bleibt bewusst
+  offen, die Idee soll nicht verloren gehen. Drei Vorschläge: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
   Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.
 - [ ] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
   (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Ideen sammeln, als Entwürfe zeigen,
@@ -128,8 +127,11 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   abreißen, versetzen, mehrere Gebäude derselben Art.
 - [x] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit (rote Sägehütte, E21)
 - [x] `P3-05` Zweites Produkt Bretter mit eigenem Preis (3 € je Brett, 4 Bretter je Stamm)
-- [ ] `P3-06` Fähigkeitenbaum als sichtbarer Baum statt Liste
-- [ ] `P3-07` Upgrades für Zentrale und Sägewerk
+- [ ] `P3-06` Fähigkeitenbaum als sichtbarer Baum statt Liste. Wartet auf O14 (wie der Spieler geführt
+  wird), das entscheidet das Team zu dritt.
+- [x] `P3-07` Upgrades für Zentrale und Sägewerk: Die Zentrale zahlt in vier Stufen bis doppelt so viel
+  (Fahnenmast mit Wimpeln zeigt die Stufe), das Sägewerk sägt in drei Stufen schneller (Schornsteine).
+  Zahlen in `Balance.HUT_LEVELS` und `Balance.BUILDINGS`. Geändert: `game_state.gd`.
 
 `P3-02` und `P3-03` sind zu groß für eine Sitzung. Sie werden beim Start in je drei bis fünf
 Aufgaben mit eigener Spec geteilt.

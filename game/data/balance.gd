@@ -56,6 +56,8 @@ const BUILDINGS := {
 		"name": "BUILDING_SAWMILL", "cost": 800,
 		"logs_in": 1, "boards_out": 4, "seconds": 4.0,
 		"input_storage": 60, "output_storage": 240,
+		# Ausbaustufen: Jede sägt schneller als die davor.
+		"levels": [{"cost": 600, "seconds": 2.5}, {"cost": 2500, "seconds": 1.5}],
 	},
 }
 ## Mindestabstände eines Bauplatzes in Metern: zu stehenden Bäumen, zu anderen Gebäuden
@@ -64,19 +66,18 @@ const BUILD_DISTANCE_TREE := 5.0
 const BUILD_DISTANCE_BUILDING := 12.0
 const BUILD_DISTANCE_HUT := 14.0
 
-## Goldene Tanne: ein seltener Fund mit Sofort-Bonus. Bis GOLD_TREE_START_DISTANCE Meter um die
-## Zentrale gibt es keine, zum Rand der Welt steigt die Chance bis GOLD_TREE_MAX_CHANCE.
-## So lohnt es sich, tief in den Wald zu gehen. Im Schnitt stehen etwa zehn im Wald.
-const GOLD_TREE_MAX_CHANCE := 0.08
-const GOLD_TREE_START_DISTANCE := 25.0
+## Goldene Tanne: ein seltener Fund mit Sofort-Bonus. Jede Tanne im Wald ist mit dieser Chance
+## golden, egal wo sie steht. Bei 380 Bäumen sind das im Schnitt etwa elf.
+const GOLD_TREE_CHANCE := 0.03
 const GOLD_TREE_BONUS := 50
 
-
-## Chance, dass eine Tanne in dieser Entfernung zur Zentrale golden ist.
-static func gold_chance(distance: float) -> float:
-	var edge := WORLD_SIZE / 2.0
-	var depth := clampf((distance - GOLD_TREE_START_DISTANCE) / (edge - GOLD_TREE_START_DISTANCE), 0.0, 1.0)
-	return depth * GOLD_TREE_MAX_CHANCE
+## Ausbaustufen der Zentrale: Jede Stufe zahlt beim Verkauf mehr für Stämme und Bretter.
+const HUT_LEVELS: Array[Dictionary] = [
+	{"cost": 0, "price_factor": 1.0},
+	{"cost": 500, "price_factor": 1.2},
+	{"cost": 2000, "price_factor": 1.5},
+	{"cost": 6000, "price_factor": 2.0},
+]
 
 
 ## Sekunden, die ein Werkzeug für einen Baum braucht.

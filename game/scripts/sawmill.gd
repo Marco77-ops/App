@@ -23,6 +23,8 @@ var _near := false
 var _logs: Array[MeshInstance3D] = []
 var _boards: Array[MeshInstance3D] = []
 var _belt_log: MeshInstance3D
+## Zusätzliche Schornsteine, einer je Ausbaustufe. So sieht man dem Sägewerk die Stufe an.
+var _chimneys: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -105,6 +107,8 @@ func _refresh() -> void:
 	_show_share(_logs, building["input"], recipe["input_storage"])
 	_show_share(_boards, building["output"], recipe["output_storage"])
 	_belt_log.visible = building["input"] > 0
+	for i in _chimneys.size():
+		_chimneys[i].visible = i < building["level"]
 
 
 ## Zeigt so viele Teile eines Stapels, wie dem Füllstand entspricht. Ab dem ersten Stück eines.
@@ -128,6 +132,8 @@ func _build_piles() -> void:
 		var width := 4 - row
 		_logs.append(_cylinder(self, 0.22, 2.6,
 				Vector3(-4.4, 0.22 + row * 0.4, 2.6 + (column - (width - 1) / 2.0) * 0.46), WOOD))
+	for x: float in [0.4, -0.8]:
+		_chimneys.append(_box(self, Vector3(0.5, 1.6, 0.5), Vector3(x, 5.3, 0.0), DARK))
 	for i in PILE_BOARDS:
 		_boards.append(_box(self, Vector3(2.4, 0.12, 1.2), Vector3(4.4, 0.1 + i * 0.16, 2.6),
 				PLANK if i % 2 == 0 else PLANK.darkened(0.12)))
@@ -143,7 +149,7 @@ static func build_model(parent: Node3D) -> void:
 	roof_node.mesh = roof
 	roof_node.position = Vector3(0.0, 4.1, 0.0)
 	parent.add_child(roof_node)
-	_box(parent, Vector3(0.5, 1.6, 0.5), Vector3(1.6, 4.3, -1.0), DARK)
+	_box(parent, Vector3(0.5, 1.6, 0.5), Vector3(1.6, 5.3, 0.0), DARK)
 	# Öffnungen und Förderbänder: links kommen Stämme an, rechts fallen Bretter heraus.
 	for side: float in [-1.0, 1.0]:
 		_box(parent, Vector3(0.1, 1.5, 1.6), Vector3(side * 2.52, 1.0, 0.0), DARK)

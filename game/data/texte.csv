@@ -60,3 +60,6 @@ BUILDING_SAWMILL,Sägewerk
 TOAST_NO_SPACE,Hier ist kein Platz
 TOAST_NO_MONEY,Dafür reicht das Geld nicht
 TOAST_GOLD_TREE,"Goldene Tanne! +%d €  (%d von %d)"
+SHOP_LEVEL,%s Stufe %d
+BUILDING_HUT,Zentrale
+TOAST_LEVEL_UP,"%s ist jetzt Stufe %d"

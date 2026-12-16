@@ -183,6 +183,19 @@ func _ready() -> void:
 	_check(GameState.money == 2 * mill["boards_out"] * Balance.BOARD_PRICE and GameState.carrying_boards == 0,
 			"Bretter im Ring verkauft")
 
+	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
+	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
+	_check(GameState.upgrade_building(0) and GameState.buildings[0]["level"] == 1, "Sägewerk auf Stufe 2 ausgebaut")
+	GameState.upgrade_hut()
+	await _frames(2)
+	_check(GameState.hut_level == 1 and GameState.money == 0 and reloaded.get_node("Fahnenmast").visible,
+			"Zentrale auf Stufe 2 ausgebaut, der Fahnenmast steht")
+	shop = reloaded.get_node("Laden")
+	shop.open()
+	await _frames(3)
+	_check(shop.visible, "Laden zeigt die Ausbaustufen ohne Fehler")
+	shop.close()
+
 	# Goldene Tanne: steht im Wald, bringt beim Fällen den Bonus und zählt mit.
 	var golden_tree: Node3D = null
 	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):

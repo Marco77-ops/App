@@ -101,7 +101,14 @@ func _refresh() -> void:
 
 	_add_heading(tr("SHOP_BUILDINGS"))
 	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
-	_add_item(tr(mill["name"]), 0, 0 if GameState.has_building("sawmill") else -1, mill["cost"], _start_build.bind("sawmill"))
+	var mill_index := _building_index("sawmill")
+	if mill_index < 0:
+		_add_item(tr(mill["name"]), 0, -1, mill["cost"], _start_build.bind("sawmill"))
+	else:
+		var mill_level: int = GameState.buildings[mill_index]["level"]
+		_add_level(tr(mill["name"]), mill_level, GameState.next_building_level(mill_index),
+				GameState.upgrade_building.bind(mill_index))
+	_add_level(tr("BUILDING_HUT"), GameState.hut_level, GameState.next_hut_level(), GameState.upgrade_hut)
 
 	_list.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()
@@ -119,6 +126,21 @@ func _add_heading(text: String) -> void:
 	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", Color(0.7, 0.78, 0.86))
 	_list.add_child(label)
+
+
+func _building_index(type: String) -> int:
+	for i in GameState.buildings.size():
+		if GameState.buildings[i]["type"] == type:
+			return i
+	return -1
+
+
+## Zeile für ein Gebäude mit Ausbaustufen: zeigt die nächste Stufe zum Kaufen oder die erreichte.
+func _add_level(item: String, level: int, next: Dictionary, buy: Callable) -> void:
+	if next.is_empty():
+		_add_item(tr("SHOP_LEVEL") % [item, level + 1], 0, 0, 0, buy)
+	else:
+		_add_item(tr("SHOP_LEVEL") % [item, level + 2], 1, 0, next["cost"], buy)
 
 
 ## Eine Zeile, bewusst schlicht: links nur der Name, rechts "Gekauft", ein Kaufen-Knopf oder "Gesperrt".

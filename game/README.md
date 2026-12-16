@@ -91,6 +91,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   Wer mit Ladung in den gelben Ring fährt, verkauft sie.
 - **Sägewerk** (im Laden wählen): Der Umriss zeigt den Bauplatz, grün heißt frei. **Linksklick** baut,
   **Mausrad** dreht, **Rechtsklick** bricht ab. Am Sägewerk gibt **E** Stämme ab oder nimmt Bretter mit.
+- **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller
+- **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
 

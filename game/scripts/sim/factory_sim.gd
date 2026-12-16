@@ -12,9 +12,10 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 			continue
 		var left := seconds
 		while left > 0.0 and _can_work(building, recipe):
-			var needed: float = (1.0 - building["progress"]) * recipe["seconds"]
+			var run := seconds_per_run(building)
+			var needed: float = (1.0 - building["progress"]) * run
 			if left < needed:
-				building["progress"] += left / recipe["seconds"]
+				building["progress"] += left / run
 				break
 			left -= needed
 			building["progress"] = 0.0
@@ -24,6 +25,16 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 		if not _can_work(building, recipe):
 			building["progress"] = 0.0
 	return finished
+
+
+## Dauer eines Durchgangs in Sekunden, je nach Ausbaustufe des Gebäudes.
+static func seconds_per_run(building: Dictionary) -> float:
+	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
+	var level: int = building.get("level", 0)
+	if level <= 0:
+		return recipe["seconds"]
+	var levels: Array = recipe["levels"]
+	return levels[mini(level, levels.size()) - 1]["seconds"]
 
 
 static func _can_work(building: Dictionary, recipe: Dictionary) -> bool:
