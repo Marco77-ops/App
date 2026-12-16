@@ -67,6 +67,14 @@ Bildschirmfoto-Werkzeug. Erst wenn alles grün ist, wird gepusht.
 Plan abhaken, neue Entscheidungen in `docs/ENTSCHEIDUNGEN.md` eintragen,
 `game/README.md` anpassen, wenn sich Steuerung oder Aufbau geändert haben.
 
+## Eine Aufgabe, ein Chat, ein Branch
+
+Festgelegt von Alexandros am 16.12.2026: Jede Aufgabe aus `docs/PLAN.md` wird wie ein Issue behandelt.
+Sie bekommt einen frischen Chat und einen eigenen Branch von `dev`, der danach nach `dev` zusammengeführt
+wird. Lange Chats über viele Aufgaben kosten unnötig viel. GitHub-Issues legen wir vorerst nicht an,
+das Team hat darüber noch nicht entschieden. Der Plan muss deshalb jede Aufgabe so beschreiben, dass ein
+frischer Chat sie ohne Vorwissen übernehmen kann.
+
 ## Tests in drei Stufen
 
 | Stufe | Was sie prüft | Wo | Wann |
