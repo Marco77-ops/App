@@ -105,13 +105,16 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   (Entwurf liegt vor, geht bei O10 und O11 von den Empfehlungen aus, bis das Team entschieden hat):
   wie Gebäude, Waren und Arbeiter als Daten beschrieben werden, wie die Fabrik pro Zeitschritt
   rechnet, wie der Spielstand aufgebaut ist. Höchstens zwei Bildschirmseiten. Dazu O10 und O11 klären.
-- [ ] `P3-09` Stimmungs-Durchgang: zwei bis drei Licht-Stimmungen (Himmel, Nebel, Farben, Schatten)
+- [ ] `P3-09` Stimmungs-Durchgang (drei Stimmungen sind gebaut in `game/data/moods.gd` und als Bild
+  gezeigt, Alexandros wählt noch): zwei bis drei Licht-Stimmungen (Himmel, Nebel, Farben, Schatten)
   als Bildschirmfotos nebeneinander, dann eine wählen. Erste Stufe aus O17, kostet kein Geld.
 - [x] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung (mit `P2-03` gebaut)
 - [ ] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
   (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Ideen sammeln, als Entwürfe zeigen,
   dann bauen. Hängt mit O12 (wofür das Holz) und O14 (Führung des Spielers) zusammen.
-- [ ] `P3-02` Erstes fahrbares Fahrzeug (Rückewagen): einsteigen, fahren, laden, abladen
+- [ ] `P3-02` Erstes fahrbares Fahrzeug: einsteigen, fahren, laden, abladen. Spec als Entwurf in
+  `docs/specs/fahrzeug.md`, geteilt in P3-02a bis d. Wartet auf Alexandros' Wahl von Fahrzeug und
+  Lade-Art (gefragt 16.12.2026). (Claude für Alexandros)
 - [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren
 - [ ] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit
 - [ ] `P3-05` Zweites Produkt Bretter mit eigenem Preis
