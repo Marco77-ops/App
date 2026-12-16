@@ -14,7 +14,7 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 0)
+	panel.custom_minimum_size = Vector2(380, 0)
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color(0.07, 0.1, 0.14, 0.93)
 	background.set_corner_radius_all(10)
@@ -82,19 +82,16 @@ func _refresh() -> void:
 	_add_heading(tr("SHOP_TOOLS"))
 	for i in Balance.TOOLS.size():
 		var tool: Dictionary = Balance.TOOLS[i]
-		var info := tr("SHOP_TOOL_INFO") % [tr(tool["name"]), tool["damage"], tool["rate"]]
-		_add_item(info, i, GameState.tool_level, tool["cost"], GameState.buy_tool)
+		_add_item(tr(tool["name"]), i, GameState.tool_level, tool["cost"], GameState.buy_tool)
 
 	_add_heading(tr("SHOP_TRANSPORT"))
 	for i in Balance.CARRY.size():
 		var carry: Dictionary = Balance.CARRY[i]
-		var info := tr("SHOP_CARRY_INFO") % [tr(carry["name"]), carry["capacity"]]
-		_add_item(info, i, GameState.carry_level, carry["cost"], GameState.buy_carry)
+		_add_item(tr(carry["name"]), i, GameState.carry_level, carry["cost"], GameState.buy_carry)
 
 	_add_heading(tr("SHOP_VEHICLES"))
 	var vehicle: Dictionary = Balance.VEHICLE
-	var vehicle_info := tr("SHOP_VEHICLE_INFO") % [tr(vehicle["name"]), vehicle["capacity"]]
-	_add_item(vehicle_info, 0, 0 if GameState.has_vehicle else -1, vehicle["cost"], GameState.buy_vehicle)
+	_add_item(tr(vehicle["name"]), 0, 0 if GameState.has_vehicle else -1, vehicle["cost"], GameState.buy_vehicle)
 
 	_list.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()
@@ -114,7 +111,7 @@ func _add_heading(text: String) -> void:
 	_list.add_child(label)
 
 
-## Eine Zeile: links die Beschreibung, rechts "Gekauft", ein Kaufen-Knopf oder "Gesperrt".
+## Eine Zeile, bewusst schlicht: links nur der Name, rechts "Gekauft", ein Kaufen-Knopf oder "Gesperrt".
 func _add_item(info: String, level: int, owned_level: int, cost: int, buy: Callable) -> void:
 	var row := HBoxContainer.new()
 	var label := Label.new()

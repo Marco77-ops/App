@@ -6,16 +6,14 @@ Bäume übrig: %d / %d"
 HUD_HINT_SHOP,[E] Laden öffnen
 HUD_HINT_FULL,Voll beladen! Bring die Stämme zum gelben Ring oder leg sie mit G ab.
 HUD_HINT_CHOP,Linke Maustaste halten zum Fällen
-SHOP_TITLE,Zentrale: Werkstatt-Laden
+SHOP_TITLE,Laden
 SHOP_MONEY,%d €
 SHOP_TOOLS,Werkzeuge
-SHOP_TOOL_INFO,"%s: %d Schaden, %s Schläge pro Sekunde"
 SHOP_TRANSPORT,Transport
-SHOP_CARRY_INFO,%s: trägt %d Stämme
-SHOP_CLOSE,Schließen (E)
-SHOP_OWNED,Gekauft
-SHOP_BUY,Kaufen (%d €)
-SHOP_LOCKED,%d € (gesperrt)
+SHOP_CLOSE,Schließen
+SHOP_OWNED,gekauft
+SHOP_BUY,%d €
+SHOP_LOCKED,%d €
 MENU_TITLE,"Santas
 Tannenfabrik"
 MENU_SUBTITLE,Vom Malocher zum Millionär
@@ -50,5 +48,4 @@ HUD_HINT_ENTER,[E] Einsteigen
 HUD_HINT_LOAD,[E] Stämme aufladen
 HUD_HINT_DRIVE,"W und S: Gas und Bremse, A und D: lenken, [E] Aussteigen"
 SHOP_VEHICLES,Fahrzeuge
-SHOP_VEHICLE_INFO,%s: fährt und lädt %d Stämme
 VEHICLE_FORWARDER,Rückewagen
