@@ -34,7 +34,7 @@ Die Spec unten geht von den Empfehlungen aus und wird nach der Antwort angepasst
 |-----|------|-------------------|
 | Preis | 2.500 € | Erstes Ziel nach der Kettensäge (1.500 €), etwa 10 Minuten Arbeit mit ihr |
 | Ladung | 60 Stämme | Doppelt so viel wie der große Schlitten, also 20 Bäume pro Fahrt |
-| Tempo | 12 m/s | Gut doppelt so schnell wie Rennen. Der Wald ist 150 m breit |
+| Tempo | 15 m/s | Rennen schafft 9,5 m/s, das Fahrzeug ist also gut anderthalbmal so schnell. Der Wald ist 150 m breit |
 | Tempo rückwärts | 4 m/s | Rangieren soll gehen, aber kein Fahrweg sein |
 | Einsammeln | im Umkreis von 3 m, unter 4 m/s | Man muss kurz abbremsen, rast also nicht blind durch |
 
