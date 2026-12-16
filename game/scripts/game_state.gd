@@ -1,0 +1,120 @@
+extends Node
+## Globaler Spielzustand (Autoload "GameState").
+## Hier liegen Geld, Werkzeuge und alle Balancing-Zahlen an einem Ort.
+## Andere Skripte lesen von hier und hören auf die Signale.
+
+signal changed
+signal toast(text: String)
+
+const LOG_PRICE := 5
+
+## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
+const TOOLS: Array[Dictionary] = [
+	{"name": "Nagelfeile", "damage": 1.0, "rate": 4.0, "cost": 0, "color": Color(1.0, 0.48, 0.72)},
+	{"name": "Handsäge", "damage": 3.0, "rate": 3.0, "cost": 40, "color": Color(0.79, 0.81, 0.84)},
+	{"name": "Axt", "damage": 10.0, "rate": 1.5, "cost": 220, "color": Color(0.54, 0.35, 0.17)},
+	{"name": "Kettensäge", "damage": 6.0, "rate": 10.0, "cost": 1000, "color": Color(1.0, 0.55, 0.1)},
+]
+
+## Tragekapazität: wie viele Stämme man gleichzeitig schleppen kann.
+const CARRY: Array[Dictionary] = [
+	{"name": "Bloße Hände", "capacity": 3, "cost": 0},
+	{"name": "Rodelschlitten", "capacity": 10, "cost": 80},
+	{"name": "Großer Schlitten", "capacity": 30, "cost": 450},
+]
+
+var money := 0
+var tool_level := 0
+var carry_level := 0
+var carrying := 0
+var trees_total := 0
+var trees_left := 0
+var near_hut := false
+
+
+func _ready() -> void:
+	# Tastenbelegung im Code, damit project.godot klein und lesbar bleibt.
+	_add_key(&"move_forward", KEY_W)
+	_add_key(&"move_back", KEY_S)
+	_add_key(&"move_left", KEY_A)
+	_add_key(&"move_right", KEY_D)
+	_add_key(&"sprint", KEY_SHIFT)
+	_add_key(&"interact", KEY_E)
+	_add_key(&"upgrade_carry", KEY_F)
+
+
+func _add_key(action: StringName, key: Key) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action)
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	InputMap.action_add_event(action, event)
+
+
+func current_tool() -> Dictionary:
+	return TOOLS[tool_level]
+
+
+func capacity() -> int:
+	return CARRY[carry_level]["capacity"]
+
+
+func next_tool() -> Dictionary:
+	return TOOLS[tool_level + 1] if tool_level + 1 < TOOLS.size() else {}
+
+
+func next_carry() -> Dictionary:
+	return CARRY[carry_level + 1] if carry_level + 1 < CARRY.size() else {}
+
+
+func register_trees(count: int) -> void:
+	trees_total = count
+	trees_left = count
+	changed.emit()
+
+
+func tree_felled() -> void:
+	trees_left -= 1
+	changed.emit()
+	if trees_left == 0:
+		toast.emit("Kahlschlag! Kein Baum steht mehr.")
+
+
+## Versucht, einen Stamm aufzunehmen. Gibt false zurück, wenn man voll beladen ist.
+func add_log() -> bool:
+	if carrying >= capacity():
+		return false
+	carrying += 1
+	changed.emit()
+	return true
+
+
+func sell_carried() -> void:
+	if carrying == 0:
+		return
+	var earned := carrying * LOG_PRICE
+	money += earned
+	carrying = 0
+	toast.emit("+%d €" % earned)
+	changed.emit()
+
+
+func buy_tool() -> void:
+	var item := next_tool()
+	if item.is_empty() or money < item["cost"]:
+		return
+	money -= item["cost"]
+	tool_level += 1
+	toast.emit("Neu: %s" % item["name"])
+	changed.emit()
+
+
+func buy_carry() -> void:
+	var item := next_carry()
+	if item.is_empty() or money < item["cost"]:
+		return
+	money -= item["cost"]
+	carry_level += 1
+	toast.emit("Neu: %s" % item["name"])
+	changed.emit()

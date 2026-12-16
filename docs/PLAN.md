@@ -1,0 +1,137 @@
+# Plan und Roadmap
+
+Stand: 16.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
+Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
+
+## So liest man diesen Plan
+
+- Jede Aufgabe hat eine Nummer wie `P2-03`. Branches und Commits nennen diese Nummer.
+- `[x]` ist erledigt, `[ ]` ist offen. Wer eine Aufgabe anfängt, schreibt seinen
+  Namen dahinter, damit niemand doppelt arbeitet.
+- Eine Phase ist fertig, wenn alle Punkte unter "Fertig, wenn" stimmen.
+- Aufgaben innerhalb einer Phase stehen in sinnvoller Reihenfolge. Im Zweifel
+  die oberste offene Aufgabe nehmen.
+
+## Überblick
+
+| Phase | Inhalt | Status |
+|-------|--------|--------|
+| 0 | Browser-Prototyp als Anschauung | Erledigt |
+| 1 | Fundament: Godot-Projekt, Regeln, Arbeitsweise | In Arbeit |
+| 2 | Kernschleife in Ego-Sicht | Offen |
+| 3 | Transport und Verarbeitung | Offen |
+| 4 | Automation | Offen |
+| 5 | Fabrik, Story und Welt | Offen |
+| 6 | Feinschliff | Offen |
+| 7 | Steam | Offen |
+
+## Phase 0: Browser-Prototyp (erledigt)
+
+Der Ordner `3d/` enthält einen spielbaren Three.js-Prototyp. Er zeigt den ganzen
+Bogen im Kleinen und dient nur als Anschauung. Er wird nicht weitergebaut.
+
+## Phase 1: Fundament
+
+Ziel: Alle drei können das Projekt öffnen, starten und ändern, ohne sich
+gegenseitig zu stören.
+
+- [x] `P1-01` Godot-Projekt in `game/` anlegen (Godot 4.8, GDScript)
+- [x] `P1-02` Grundgerüst: Ego-Steuerung, Wald, Baum fällen, Stämme, Verkauf, zwei Upgrades
+- [x] `P1-03` Rauchtest für die Kernschleife (`game/tests/smoke_test.tscn`)
+- [x] `P1-04` Plan, Konzept und Entscheidungen im Repo ablegen
+- [x] `P1-05` Einstiegsdatei für KI-Modelle (`AGENTS.md`)
+- [ ] `P1-06` Marco und Emre installieren Godot 4.8 und starten das Projekt
+- [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E14 oder ändert sie
+- [ ] `P1-08` Regeln für das 3D-Spiel festlegen (offener Punkt O3)
+- [ ] `P1-09` CI erweitern: Rauchtest läuft bei jedem Pull Request nach `dev`
+- [ ] `P1-10` Jeder baut zum Lernen eine Kleinigkeit ein, zum Beispiel einen Schneemann
+
+Fertig, wenn: Alle drei haben das Spiel lokal gestartet, und ein Pull Request
+von jedem ist in `dev` gelandet.
+
+## Phase 2: Kernschleife in Ego-Sicht
+
+Ziel: Die ersten zehn Minuten machen Spaß. Das ist die wichtigste Phase. Wenn
+das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
+
+- [ ] `P2-01` Fällen fühlt sich gut an: Schlag-Animation je Werkzeug, Späne, Ton, Kamerawackeln
+- [ ] `P2-02` Baum fällt mit echter Physik und zerlegt sich in Stämme
+- [ ] `P2-03` Stämme von Hand aufheben, tragen und ablegen (sichtbar in der Hand oder auf dem Schlitten)
+- [ ] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
+- [ ] `P2-05` Speichern und Laden des Spielstands
+- [ ] `P2-06` Hauptmenü, Pause, Einstellungen für Maus-Empfindlichkeit und Lautstärke
+- [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
+- [ ] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern
+- [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)
+- [ ] `P2-10` Wald aus vielen Bäumen performant darstellen (Ziel: 2.000 Bäume flüssig)
+
+Fertig, wenn: Ein neuer Spieler versteht ohne Erklärung, was zu tun ist, kauft
+innerhalb von zehn Minuten die Axt und will weiterspielen. Spielstand übersteht
+einen Neustart.
+
+## Phase 3: Transport und Verarbeitung
+
+Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
+
+- [ ] `P3-01` Rodelschlitten zum Ziehen, mit sichtbarer Ladung
+- [ ] `P3-02` Erstes fahrbares Fahrzeug (Rückewagen): einsteigen, fahren, laden, abladen
+- [ ] `P3-03` Bausystem: Gebäude auf dem Kahlschlag platzieren
+- [ ] `P3-04` Sägewerk: Langholz rein, Bretter raus, sichtbar und mit Wartezeit
+- [ ] `P3-05` Zweites Produkt Bretter mit eigenem Preis
+- [ ] `P3-06` Fähigkeitenbaum als sichtbarer Baum statt Liste
+- [ ] `P3-07` Upgrades für Zentrale und Sägewerk
+
+Fertig, wenn: Der Spieler baut ein Sägewerk, fährt Holz mit einem Fahrzeug an
+und verdient spürbar mehr als mit Langholz.
+
+## Phase 4: Automation
+
+Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
+
+- [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
+- [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
+- [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk
+- [ ] `P4-04` Lager als Puffer
+- [ ] `P4-05` Übersicht über die Produktion: was stockt wo
+- [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
+- [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)
+
+Fertig, wenn: Der Spieler kann fünf Minuten zuschauen, und das Geld steigt,
+weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
+
+## Phase 5: Fabrik, Story und Welt
+
+- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten
+- [ ] `P5-02` Harvester und Skidder
+- [ ] `P5-03` Förderstrecken zwischen Gebäuden
+- [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
+- [ ] `P5-05` Zweites Waldgebiet mit neuer Baumart
+- [ ] `P5-06` Weihnachts-Optik für Upgrades: Lichterketten, Zuckerstangen, Geschenke
+
+Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
+bis vier Stunden.
+
+## Phase 6: Feinschliff
+
+- [ ] `P6-01` Asset-Packs mit freier Lizenz statt Code-Formen, einheitlicher Stil
+- [ ] `P6-02` Musik und Ton
+- [ ] `P6-03` Tutorial in den ersten Minuten
+- [ ] `P6-04` Balance über die ganze Spielzeit
+- [ ] `P6-05` Performance auf schwächeren Rechnern
+- [ ] `P6-06` Erfolge
+
+Fertig, wenn: Fünf fremde Testspieler spielen ohne Hilfe bis zum Ende.
+
+## Phase 7: Steam
+
+- [ ] `P7-01` Steamworks-Konto und Gebühr (offener Punkt O8)
+- [ ] `P7-02` Steam-Seite mit Trailer online, Wunschlisten sammeln
+- [ ] `P7-03` Demo
+- [ ] `P7-04` Steam-Funktionen: Erfolge, Cloud-Speicherstände
+- [ ] `P7-05` Release oder Early Access
+
+## Was bewusst nicht geplant ist
+
+- Mehrspieler
+- Mobile-Version
+- Prestige- und Idle-Mechaniken aus dem 2D-Clicker (können später zurückkommen)

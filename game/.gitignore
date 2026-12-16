@@ -1,0 +1,4 @@
+# Godot erzeugt diesen Ordner selbst (Import-Cache), er gehört nicht ins Repo
+.godot/
+*.translation
+export_presets.cfg

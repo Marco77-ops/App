@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="tool_mesh"]
+size = Vector3(0.06, 0.06, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="tool_mat"]
+albedo_color = Color(1, 0.48, 0.72, 1)
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+script = ExtResource("1")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+fov = 75.0
+
+[node name="Ray" type="RayCast3D" parent="Camera"]
+target_position = Vector3(0, 0, -3.5)
+
+[node name="Tool" type="MeshInstance3D" parent="Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, -0.28, -0.6)
+mesh = SubResource("tool_mesh")
+surface_material_override/0 = SubResource("tool_mat")

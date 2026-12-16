@@ -1,0 +1,49 @@
+# Santas Tannenfabrik — Godot-Projekt
+
+Das eigentliche Spiel für Steam. Engine: **Godot 4.8**, Sprache: **GDScript**.
+
+## Einrichten
+
+1. Godot 4.8 (Standard-Version, nicht .NET) installieren:
+   `winget install GodotEngine.GodotEngine` oder von https://godotengine.org/download
+2. Godot starten, "Importieren" wählen und `game/project.godot` öffnen.
+3. Mit F5 starten.
+
+## Steuerung
+
+- **WASD** laufen, **Shift** rennen, **Maus** umsehen
+- **Linke Maustaste halten**: Baum fällen
+- Über Stämme laufen sammelt sie ein, im gelben Ring werden sie verkauft
+- **E** im Ring: nächstes Werkzeug kaufen, **F**: nächsten Schlitten kaufen
+- **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
+
+## Aufbau
+
+| Pfad | Inhalt |
+|------|--------|
+| `project.godot` | Projekteinstellungen, Startszene, Autoload |
+| `scenes/main.tscn` | Hauptszene: Licht, Boden, Zentrale, Verkaufszone, Spieler, HUD |
+| `scenes/player.tscn` | Spielfigur mit Kamera und Werkzeug |
+| `scenes/fir_tree.tscn` | Eine Tanne |
+| `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
+| `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen |
+| `scripts/main.gd` | Pflanzt den Wald, Verkaufszone, Schnee |
+| `scripts/player.gd` | Steuerung, Fällen, Einsammeln |
+| `scripts/fir_tree.gd` | Schaden, Fallen, Stämme erzeugen |
+| `scripts/hud.gd` | Anzeige |
+| `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
+
+## Rauchtest
+
+Prüft ohne Fenster, ob Fällen, Einsammeln, Verkaufen und Kaufen funktionieren:
+
+```
+godot --headless --path game res://tests/smoke_test.tscn
+```
+
+Am Ende steht `RAUCHTEST: BESTANDEN`. Vor jedem Pull Request ausführen.
+
+## Stand
+
+Das ist das Grundgerüst aus Phase 1. Elfen, Fahrzeuge, Sägewerk und Speichern
+fehlen noch. Was als Nächstes kommt, steht in [docs/PLAN.md](../docs/PLAN.md).
