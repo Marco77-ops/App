@@ -13,6 +13,8 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 | Pfad | Was es ist | Darf geändert werden? |
 |------|------------|-----------------------|
 | `game/` | **Das eigentliche Spiel** (Godot 4.8, GDScript) | Ja, hier wird gearbeitet |
+| `docs/ARBEITSWEISE.md` | **Wie gearbeitet wird:** klären, Beispiele zeigen, Spec, Tests, bauen | Nur ergänzen |
+| `docs/specs/` | Specs für größere Mechaniken | Ja |
 | `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben | Ja, Status pflegen |
 | `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen und offene Punkte | Nur ergänzen, nichts still umwerfen |
 | `docs/KONZEPT.md` | Spielkonzept und Story-Ideen | Ja |
@@ -23,10 +25,13 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 
 ## So findest du die nächste Aufgabe
 
-1. `docs/ENTSCHEIDUNGEN.md` lesen. Getroffene Entscheidungen nicht neu aufrollen.
+1. `docs/ENTSCHEIDUNGEN.md` und `docs/ARBEITSWEISE.md` lesen. Getroffene
+   Entscheidungen nicht neu aufrollen.
 2. In `docs/PLAN.md` die oberste offene Aufgabe der aktuellen Phase nehmen,
    außer der Mensch nennt eine andere.
 3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O9), erst nachfragen.
+4. Vor dem Bauen klären, was gewollt ist, und Beispiele zeigen, wie in
+   `docs/ARBEITSWEISE.md` beschrieben. Dann Spec, dann Tests, dann Code.
 
 ## Arbeitsweise mit Git
 
@@ -61,8 +66,12 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 
 ```
 godot --headless --path game --import
+godot --headless --path game -s addons/gut/gut_cmdln.gd
 godot --headless --path game res://tests/smoke_test.tscn
 ```
+
+Die Unit-Tests müssen mit `All tests passed!` enden. Logik bekommt zuerst einen
+Unit-Test unter `game/tests/unit/`, dann den Code.
 
 Der Rauchtest muss `RAUCHTEST: BESTANDEN` ausgeben, und die Ausgabe darf keine
 Zeile mit `SCRIPT ERROR` oder `ERROR:` enthalten. Wer eine neue Mechanik baut,

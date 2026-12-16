@@ -21,6 +21,10 @@ GameState="*res://scripts/game_state.gd"
 Sfx="*res://scripts/sfx.gd"
 Fx="*res://scripts/fx.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [display]
 
 window/size/viewport_width=1280

@@ -189,7 +189,9 @@ func save_game() -> void:
 func load_game() -> bool:
 	if not FileAccess.file_exists(save_path):
 		return false
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	# JSON.parse statt JSON.parse_string: Eine kaputte Datei soll kein Engine-Fehler sein.
+	var json := JSON.new()
+	var parsed: Variant = json.data if json.parse(FileAccess.get_file_as_string(save_path)) == OK else null
 	if not parsed is Dictionary or int(parsed.get("version", 0)) != SAVE_VERSION:
 		push_warning("Spielstand ist unlesbar oder veraltet und wird ignoriert.")
 		return false

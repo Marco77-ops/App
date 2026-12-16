@@ -25,6 +25,7 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E12 | Umsetzung | Der Code wird überwiegend mit KI-Werkzeugen geschrieben. | Erfahrung im Team: App-Entwicklung und viel Java, wenig Spiele-Entwicklung |
 | E13 | Projektregeln | Die meisten Regeln aus `PROJECT_RULES.md` gelten auch für das 3D-Spiel, aber nicht alle. Welche genau, ist offen (siehe O3). | "Kein Build, keine Abhängigkeiten" passt nicht zu einer Engine |
 | E14 | Browser-Prototyp | Der Three.js-Prototyp in `3d/` ist nur ein Anschauungsbeispiel und wird nicht weitergebaut. | Steam-Ziel spricht für Godot |
+| E15 | Arbeitsweise | Erst klären und Beispiele zeigen, dann Spec, dann Tests, dann Code. Unit-Tests mit GUT, Rauchtest, Selberspielen. Details in [ARBEITSWEISE.md](ARBEITSWEISE.md). Das Klären und Beispiele-Zeigen ist Alexandros' Workflow, Marco und Emre handhaben das, wie sie wollen. (Alexandros, 16.12.2026) | Gute Erfahrung mit spec- und testgetriebener Arbeit bei einer früheren App |
 
 ## Offene Punkte
 

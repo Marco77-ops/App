@@ -48,13 +48,22 @@ beim Schließen. Die Datei liegt unter
 `%APPDATA%\Godot\app_userdata\Santas Tannenfabrik\savegame.json`. Ein neues Spiel
 startet man im Laden über "Neues Spiel".
 
-## Rauchtest
+## Tests
 
-Prüft ohne Fenster, ob Fällen, Einsammeln, Verkaufen und Kaufen funktionieren:
+Unit-Tests für die Spiellogik (GUT, liegen unter `tests/unit/`):
+
+```
+godot --headless --path game -s addons/gut/gut_cmdln.gd
+```
+
+Am Ende steht `All tests passed!`. Der Rauchtest prüft ohne Fenster, ob Fällen,
+Einsammeln, Verkaufen, Kaufen und Speichern im echten Spiel funktionieren:
 
 ```
 godot --headless --path game res://tests/smoke_test.tscn
 ```
+
+Wie Tests und Specs zusammengehören, steht in `docs/ARBEITSWEISE.md`.
 
 Am Ende steht `RAUCHTEST: BESTANDEN`. Vor jedem Pull Request ausführen.
 

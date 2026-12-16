@@ -1,0 +1,50 @@
+name: Spiel-Tests (Godot)
+
+# Läuft nur für das Godot-Spiel unter game/ und nur für den Branch dev.
+# Der 2D-Clicker auf main hat seinen eigenen Workflow (ci-cd.yml).
+on:
+  push:
+    branches: [dev]
+    paths: ["game/**", ".github/workflows/game-tests.yml"]
+  pull_request:
+    branches: [dev]
+    paths: ["game/**", ".github/workflows/game-tests.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  test:
+    name: Unit-Tests und Rauchtest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Godot herunterladen
+        run: |
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+
+      - name: Projekt importieren
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path game --import 2>&1 | tee import.log
+          ! grep -E "SCRIPT ERROR|^ERROR:" import.log
+
+      - name: Unit-Tests (GUT)
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path game -s addons/gut/gut_cmdln.gd 2>&1 | tee unit.log
+          grep -q "All tests passed" unit.log
+
+      - name: Rauchtest
+        run: |
+          "$RUNNER_TEMP/godot" --headless --path game res://tests/smoke_test.tscn --quit-after 4000 2>&1 | tee smoke.log
+          grep -q "RAUCHTEST: BESTANDEN" smoke.log
+          ! grep -E "SCRIPT ERROR|^ERROR:" smoke.log

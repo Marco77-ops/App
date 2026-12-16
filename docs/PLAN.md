@@ -43,7 +43,8 @@ gegenseitig zu stören.
 - [ ] `P1-06` Marco und Emre installieren Godot 4.8 und starten das Projekt
 - [ ] `P1-07` Team bestätigt die Entscheidungen E1 bis E14 oder ändert sie
 - [ ] `P1-08` Regeln für das 3D-Spiel festlegen (offener Punkt O3)
-- [ ] `P1-09` CI erweitern: Rauchtest läuft bei jedem Pull Request nach `dev`
+- [x] `P1-09` CI erweitern: Unit-Tests und Rauchtest laufen bei jedem Push und Pull Request nach `dev`
+- [x] `P1-11` Arbeitsweise festgelegt (`docs/ARBEITSWEISE.md`), GUT eingerichtet, erste Unit-Tests für `GameState`
 - [ ] `P1-10` Jeder baut zum Lernen eine Kleinigkeit ein, zum Beispiel einen Schneemann
 
 Fertig, wenn: Alle drei haben das Spiel lokal gestartet, und ein Pull Request
