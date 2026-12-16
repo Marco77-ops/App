@@ -182,6 +182,19 @@ func _ready() -> void:
 	await _frames(5)
 	_check(GameState.money == 2 * mill["boards_out"] * Balance.BOARD_PRICE and GameState.carrying_boards == 0,
 			"Bretter im Ring verkauft")
+
+	# Goldene Tanne: steht im Wald, bringt beim Fällen den Bonus und zählt mit.
+	var golden_tree: Node3D = null
+	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree_node.golden:
+			golden_tree = tree_node
+			break
+	_check(golden_tree != null and GameState.gold_total > 0, "Im Wald stehen goldene Tannen (%d)" % GameState.gold_total)
+	if golden_tree != null:
+		var money_before := GameState.money
+		golden_tree.take_damage(golden_tree.MAX_HP, golden_tree.global_position + Vector3(0, 0, 2))
+		_check(GameState.money == money_before + Balance.GOLD_TREE_BONUS and GameState.gold_found == 1,
+				"Goldene Tanne bringt den Bonus und zählt mit")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")

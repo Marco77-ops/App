@@ -37,6 +37,7 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "fahren", "setup": &"_shot_driving"},
 	{"name": "bauplatz", "setup": &"_shot_build"},
 	{"name": "saegewerk", "setup": &"_shot_sawmill"},
+	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 ]
 
@@ -281,6 +282,21 @@ func _shot_sawmill() -> bool:
 	GameState.changed.emit()
 	_player().camera.rotation.x = -0.05
 	return true
+
+
+func _shot_gold() -> bool:
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.golden:
+			var back := (Vector3.ZERO - tree.global_position).normalized() * 9.0
+			var stand := tree.global_position + back + Vector3.UP * 0.1
+			_place_player(stand, tree.global_position)
+			# Tannen direkt vor der Kamera würden das Bild verdecken.
+			for other: Node3D in get_tree().get_nodes_in_group("tree"):
+				if other != tree and other.global_position.distance_to(stand) < 8.0:
+					other.visible = false
+			_player().camera.rotation.x = 0.2
+			return true
+	return false
 
 
 func _shot_carrying() -> bool:

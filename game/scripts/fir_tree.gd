@@ -20,6 +20,8 @@ var size := 1.0
 var variant := 0
 ## Laufende Nummer im Wald, für den Spielstand.
 var index := -1
+## Goldene Tannen sind selten und bringen beim Fällen einen Bonus.
+var golden := false
 var falling := false
 
 var _fall_time := 0.0
@@ -32,6 +34,8 @@ var _fall_direction := Vector3.FORWARD
 func _ready() -> void:
 	# Das Modell kommt aus dem Code (siehe low_poly.gd), deshalb ist die Szene im Editor leer.
 	mesh.mesh = LowPoly.fir(variant)
+	if golden:
+		mesh.material_override = LowPoly.gold_material()
 	model.scale = Vector3.ONE * size
 	model.rotation.y = randf() * TAU
 	set_physics_process(false)
@@ -71,7 +75,10 @@ func _start_fall(from: Vector3) -> void:
 	_fall_direction = direction
 	set_physics_process(true)
 	Sfx.play(&"crack", -8.0)
-	GameState.tree_felled(index)
+	if golden:
+		Fx.burst(global_position + Vector3.UP * 3.0 * size, LowPoly.GOLD, 40, 5.0, 0.08)
+		Sfx.play(&"sell", -4.0)
+	GameState.tree_felled(index, golden)
 
 
 func _leave_stump() -> void:

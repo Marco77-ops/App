@@ -22,6 +22,9 @@ const FIR_VARIANTS: Array[Dictionary] = [
 
 static var _cache: Dictionary = {}
 static var _material: StandardMaterial3D
+static var _gold_material: StandardMaterial3D
+
+const GOLD := Color(1.0, 0.8, 0.25)
 
 
 static func fir(variant: int) -> ArrayMesh:
@@ -29,6 +32,19 @@ static func fir(variant: int) -> ArrayMesh:
 	if not _cache.has(key):
 		_cache[key] = _build_fir(FIR_VARIANTS[variant % FIR_VARIANTS.size()])
 	return _cache[key]
+
+
+## Glänzendes Gold, das auch im Nebel und in der Dämmerung auffällt.
+static func gold_material() -> StandardMaterial3D:
+	if _gold_material == null:
+		_gold_material = StandardMaterial3D.new()
+		_gold_material.albedo_color = GOLD
+		_gold_material.metallic = 0.6
+		_gold_material.roughness = 0.35
+		_gold_material.emission_enabled = true
+		_gold_material.emission = GOLD
+		_gold_material.emission_energy_multiplier = 0.45
+	return _gold_material
 
 
 static func stump() -> ArrayMesh:

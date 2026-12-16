@@ -59,3 +59,4 @@ SHOP_BUILDINGS,Gebäude
 BUILDING_SAWMILL,Sägewerk
 TOAST_NO_SPACE,Hier ist kein Platz
 TOAST_NO_MONEY,Dafür reicht das Geld nicht
+TOAST_GOLD_TREE,"Goldene Tanne! +%d €  (%d von %d)"

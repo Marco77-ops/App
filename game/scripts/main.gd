@@ -109,6 +109,11 @@ func _start_build(type: String) -> void:
 func _plant_forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = GameState.world_seed
+	# Eigener Zufall für Gold, damit sich der Wald alter Spielstände nicht verschiebt.
+	var gold_rng := RandomNumberGenerator.new()
+	gold_rng.seed = GameState.world_seed + 2
+	var gold_total := 0
+	var gold_found := 0
 	var left := 0
 	var spots: Array[Vector2] = []
 	var half := Balance.WORLD_SIZE / 2.0
@@ -130,7 +135,12 @@ func _plant_forest() -> void:
 		var size := rng.randf_range(0.8, 1.5)
 		var variant := rng.randi() % LowPoly.FIR_VARIANTS.size()
 		var at := Vector3(spot.x, 0.0, spot.y)
+		var golden := gold_rng.randf() < Balance.gold_chance(spot.length())
+		if golden:
+			gold_total += 1
 		if GameState.felled.has(index):
+			if golden:
+				gold_found += 1
 			forest.add_child(LowPoly.make_stump(at, size))
 			continue
 		left += 1
@@ -138,9 +148,11 @@ func _plant_forest() -> void:
 		tree.index = index
 		tree.size = size
 		tree.variant = variant
+		tree.golden = golden
 		tree.position = at
 		forest.add_child(tree)
 	GameState.register_trees(spots.size(), left)
+	GameState.register_gold(gold_total, gold_found)
 
 
 func _add_snow() -> void:

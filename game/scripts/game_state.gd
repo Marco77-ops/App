@@ -14,6 +14,8 @@ signal impact(position: Vector3, strength: float)
 ## Jemand möchte, dass jetzt gespeichert wird (zum Beispiel das Menü vor dem Beenden).
 ## Die Hauptszene hört darauf, weil nur sie die Position des Spielers kennt.
 signal save_requested
+## Eine goldene Tanne wurde gefällt. Für Funken und Ton.
+signal gold_found_changed
 ## Der Spieler will ein Gebäude setzen (aus dem Laden). Die Hauptszene startet den Bau-Umriss.
 signal build_requested(type: String)
 ## Ein Gebäude steht neu in der Welt.
@@ -30,6 +32,10 @@ var carry_level := 0
 var carrying := 0
 var trees_total := 0
 var trees_left := 0
+## Goldene Tannen im Wald und wie viele davon schon gefällt sind. Ergibt sich beim Pflanzen
+## aus Startwert und gefällten Bäumen und steht deshalb nicht eigens im Spielstand.
+var gold_total := 0
+var gold_found := 0
 var near_hut := false
 ## Rückewagen: ob er gekauft ist, was er geladen hat und wo er steht (Drehung in Radiant).
 var has_vehicle := false
@@ -93,10 +99,22 @@ func register_trees(total: int, left: int) -> void:
 	changed.emit()
 
 
-func tree_felled(index: int) -> void:
-	if index >= 0 and not felled.has(index):
+func register_gold(total: int, found: int) -> void:
+	gold_total = total
+	gold_found = found
+	changed.emit()
+
+
+func tree_felled(index: int, golden := false) -> void:
+	var already := index >= 0 and felled.has(index)
+	if index >= 0 and not already:
 		felled.append(index)
 	trees_left -= 1
+	if golden and not already:
+		gold_found += 1
+		money += Balance.GOLD_TREE_BONUS
+		toast.emit(tr("TOAST_GOLD_TREE") % [Balance.GOLD_TREE_BONUS, gold_found, gold_total])
+		gold_found_changed.emit()
 	changed.emit()
 	if trees_left == 0:
 		toast.emit(tr("TOAST_CLEAR_CUT"))
