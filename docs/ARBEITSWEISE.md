@@ -59,7 +59,8 @@ und Daten-Dateien. Szenen und Ansichts-Skripte zeigen nur an, was dort steht.
 
 ### 6. Prüfen
 
-Alle drei Stufen aus dem nächsten Abschnitt. Erst wenn alle grün sind, wird gepusht.
+Alle drei Stufen aus dem nächsten Abschnitt, bei Sichtbarem dazu die Bilder aus dem
+Bildschirmfoto-Werkzeug. Erst wenn alles grün ist, wird gepusht.
 
 ### 7. Abschließen
 
@@ -82,14 +83,16 @@ ein Axtschlag gut anfühlt. Dafür gibt es das Selberspielen.
 ### Tests ausführen
 
 ```
-godot --headless --path game --import
-godot --headless --path game -s addons/gut/gut_cmdln.gd
-godot --headless --path game res://tests/smoke_test.tscn
+bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1
 ```
 
-Die Unit-Tests müssen mit `All tests passed!` enden, der Rauchtest mit
-`RAUCHTEST: BESTANDEN`, und keine Ausgabe darf `SCRIPT ERROR` oder `ERROR:` enthalten.
-Im Godot-Editor gibt es dafür unten auch den Reiter "GUT".
+Das Skript startet Import, Unit-Tests und Rauchtest und endet mit `PRUEFUNG: BESTANDEN`
+oder `PRUEFUNG: FEHLGESCHLAGEN`. Es ist die einzige Stelle, an der die Befehle stehen.
+Im Godot-Editor gibt es für die Unit-Tests unten auch den Reiter "GUT".
+
+Für alles Sichtbare nimmt `game/tools/screenshots.sh` Bilder fester Situationen auf
+(Hauptmenü, Wald, Laden und so weiter). So kann auch eine KI das Ergebnis ansehen, bevor
+ein Mensch spielt. Das ersetzt das Selberspielen nicht, fängt aber grobe Fehler früh ab.
 
 Tests fassen nie den echten Spielstand an. Sie setzen `GameState.save_path`
 auf eine eigene Datei und räumen sie danach weg.
@@ -97,7 +100,7 @@ auf eine eigene Datei und räumen sie danach weg.
 ### Automatisch auf GitHub
 
 Bei jedem Push nach `dev` und jedem Pull Request nach `dev`, der `game/` ändert,
-laufen alle Tests automatisch (`.github/workflows/game-tests.yml`).
+läuft derselbe Prüfbefehl automatisch (`.github/workflows/game-tests.yml`).
 Ein Pull Request mit roten Tests wird nicht gemergt.
 
 ## Dokumentation
