@@ -64,26 +64,19 @@ func apply() -> void:
 
 
 func save_settings() -> void:
-	var file := FileAccess.open(save_path, FileAccess.WRITE)
-	if file == null:
-		push_warning("Einstellungen konnten nicht gespeichert werden: %s" % save_path)
-		return
-	file.store_string(JSON.stringify({
+	SaveFile.write(save_path, {
 		"volume": volume,
 		"mouse_sensitivity": mouse_sensitivity,
 		"fullscreen": fullscreen,
 		"shadows": shadows,
-	}))
+	})
 
 
 ## Lädt die Einstellungen. Gibt false zurück, wenn es keine brauchbare Datei gibt.
 func load_settings() -> bool:
-	if not FileAccess.file_exists(save_path):
+	var data := SaveFile.read(save_path)
+	if data.is_empty():
 		return false
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(save_path)) != OK or not json.data is Dictionary:
-		return false
-	var data: Dictionary = json.data
 	volume = clampf(float(data.get("volume", DEFAULT_VOLUME)), 0.0, 1.0)
 	mouse_sensitivity = clampf(float(data.get("mouse_sensitivity", 1.0)),
 			MIN_MOUSE_SENSITIVITY, MAX_MOUSE_SENSITIVITY)

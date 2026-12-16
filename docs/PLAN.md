@@ -71,11 +71,11 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
     Neustart erhalten. Unit-Tests für die Einstellungen und der Rauchtest sind grün.
   - Selbst spielen: Knöpfe mit der Maus und mit Pfeiltasten plus Enter bedienen, Regler ausprobieren,
     Vollbild umschalten, Neues Spiel mit Rückfrage, Esc im Laden schließt nur den Laden.
-- [ ] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern
+- [x] `P2-08` Alle Spielzahlen aus `game_state.gd` in eigene Daten-Dateien auslagern
   - Steht vor `P2-07`, damit die Balance gleich in den Daten-Dateien passiert und nicht doppelt.
   - Dabei bekommen Speichern und Tastenbelegung eigene Skripte. `game_state.gd` braucht fast jede
     Aufgabe, je kleiner die Datei, desto seltener kommen sich zwei Leute in die Quere.
-- [ ] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte, Laufwege
+- [x] `P2-07` Balance der ersten zehn Minuten: Preise, Baum-Lebenspunkte (Variante "Malocher", Spec: `docs/specs/balance-anfang.md`; Selberspielen steht noch aus)
   - Mit Balance-Test: Ein Unit-Test rechnet die ersten zehn Minuten nur mit Zahlen durch und prüft
     Ziele wie "die Axt ist nach vier bis sieben Minuten erreichbar". Die Zielwerte legt die Spec fest.
 - [ ] `P2-09` Texte über Übersetzungsdateien führen (offener Punkt O4)

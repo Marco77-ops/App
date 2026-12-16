@@ -36,23 +36,23 @@ func _write_save(text: String) -> void:
 # --- Daten ---
 
 func test_first_tool_and_carry_are_free() -> void:
-	assert_eq(GameState.TOOLS[0]["cost"], 0)
-	assert_eq(GameState.CARRY[0]["cost"], 0)
+	assert_eq(Balance.TOOLS[0]["cost"], 0)
+	assert_eq(Balance.CARRY[0]["cost"], 0)
 
 
 func test_tools_get_more_expensive_and_stronger() -> void:
-	for i in range(1, GameState.TOOLS.size()):
-		var previous: Dictionary = GameState.TOOLS[i - 1]
-		var tool: Dictionary = GameState.TOOLS[i]
+	for i in range(1, Balance.TOOLS.size()):
+		var previous: Dictionary = Balance.TOOLS[i - 1]
+		var tool: Dictionary = Balance.TOOLS[i]
 		assert_gt(tool["cost"], previous["cost"], "%s kostet mehr" % tool["name"])
 		assert_gt(tool["damage"] * tool["rate"], previous["damage"] * previous["rate"],
 				"%s macht mehr Schaden pro Sekunde" % tool["name"])
 
 
 func test_carry_gets_more_expensive_and_bigger() -> void:
-	for i in range(1, GameState.CARRY.size()):
-		assert_gt(GameState.CARRY[i]["cost"], GameState.CARRY[i - 1]["cost"])
-		assert_gt(GameState.CARRY[i]["capacity"], GameState.CARRY[i - 1]["capacity"])
+	for i in range(1, Balance.CARRY.size()):
+		assert_gt(Balance.CARRY[i]["cost"], Balance.CARRY[i - 1]["cost"])
+		assert_gt(Balance.CARRY[i]["capacity"], Balance.CARRY[i - 1]["capacity"])
 
 
 # --- Tragen ---
@@ -87,9 +87,9 @@ func test_sell_pays_per_log() -> void:
 	GameState.add_log()
 	watch_signals(GameState)
 	GameState.sell_carried()
-	assert_eq(GameState.money, 2 * GameState.LOG_PRICE)
+	assert_eq(GameState.money, 2 * Balance.LOG_PRICE)
 	assert_eq(GameState.carrying, 0)
-	assert_signal_emitted_with_parameters(GameState, "sold", [2 * GameState.LOG_PRICE])
+	assert_signal_emitted_with_parameters(GameState, "sold", [2 * Balance.LOG_PRICE])
 
 
 func test_sell_nothing_does_nothing() -> void:
@@ -102,7 +102,7 @@ func test_sell_nothing_does_nothing() -> void:
 # --- Kaufen ---
 
 func test_buy_tool_takes_money_and_levels_up() -> void:
-	var cost: int = GameState.TOOLS[1]["cost"]
+	var cost: int = Balance.TOOLS[1]["cost"]
 	GameState.money = cost + 7
 	GameState.buy_tool()
 	assert_eq(GameState.tool_level, 1)
@@ -110,7 +110,7 @@ func test_buy_tool_takes_money_and_levels_up() -> void:
 
 
 func test_buy_tool_without_money_fails() -> void:
-	GameState.money = GameState.TOOLS[1]["cost"] - 1
+	GameState.money = Balance.TOOLS[1]["cost"] - 1
 	watch_signals(GameState)
 	GameState.buy_tool()
 	assert_eq(GameState.tool_level, 0)
@@ -118,19 +118,19 @@ func test_buy_tool_without_money_fails() -> void:
 
 
 func test_buy_tool_at_max_level_does_nothing() -> void:
-	GameState.tool_level = GameState.TOOLS.size() - 1
+	GameState.tool_level = Balance.TOOLS.size() - 1
 	GameState.money = 999999
 	GameState.buy_tool()
-	assert_eq(GameState.tool_level, GameState.TOOLS.size() - 1)
+	assert_eq(GameState.tool_level, Balance.TOOLS.size() - 1)
 	assert_eq(GameState.money, 999999)
 
 
 func test_buy_carry_raises_capacity() -> void:
-	GameState.money = GameState.CARRY[1]["cost"]
+	GameState.money = Balance.CARRY[1]["cost"]
 	GameState.buy_carry()
 	assert_eq(GameState.carry_level, 1)
 	assert_eq(GameState.money, 0)
-	assert_eq(GameState.capacity(), GameState.CARRY[1]["capacity"])
+	assert_eq(GameState.capacity(), Balance.CARRY[1]["capacity"])
 
 
 func test_buy_carry_without_money_fails() -> void:
@@ -197,7 +197,7 @@ func test_load_other_version_is_ignored() -> void:
 func test_load_clamps_impossible_values() -> void:
 	_write_save('{"version": %d, "tool_level": 99, "carry_level": -3, "carrying": 500}' % GameState.SAVE_VERSION)
 	assert_true(GameState.load_game())
-	assert_eq(GameState.tool_level, GameState.TOOLS.size() - 1)
+	assert_eq(GameState.tool_level, Balance.TOOLS.size() - 1)
 	assert_eq(GameState.carry_level, 0)
 	assert_eq(GameState.carrying, GameState.capacity())
 	assert_eq(GameState.player_position, GameState.START_POSITION)

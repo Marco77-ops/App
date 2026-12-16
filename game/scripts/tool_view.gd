@@ -1,6 +1,6 @@
 extends Node3D
 ## Das Werkzeug in der Hand: Aussehen und Schlag-Animation je Werkzeug-Stil.
-## Der Stil kommt aus GameState.TOOLS ("file", "saw", "axe", "chainsaw").
+## Der Stil kommt aus Balance.TOOLS ("file", "saw", "axe", "chainsaw").
 
 const WOOD := Color(0.48, 0.32, 0.19)
 const STEEL := Color(0.75, 0.78, 0.82)

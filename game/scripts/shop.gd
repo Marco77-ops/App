@@ -80,14 +80,14 @@ func _refresh() -> void:
 		child.queue_free()
 
 	_add_heading("Werkzeuge")
-	for i in GameState.TOOLS.size():
-		var tool: Dictionary = GameState.TOOLS[i]
+	for i in Balance.TOOLS.size():
+		var tool: Dictionary = Balance.TOOLS[i]
 		var info := "%s: %d Schaden, %s Schläge pro Sekunde" % [tool["name"], tool["damage"], tool["rate"]]
 		_add_item(info, i, GameState.tool_level, tool["cost"], GameState.buy_tool)
 
 	_add_heading("Transport")
-	for i in GameState.CARRY.size():
-		var carry: Dictionary = GameState.CARRY[i]
+	for i in Balance.CARRY.size():
+		var carry: Dictionary = Balance.CARRY[i]
 		var info := "%s: trägt %d Stämme" % [carry["name"], carry["capacity"]]
 		_add_item(info, i, GameState.carry_level, carry["cost"], GameState.buy_carry)
 

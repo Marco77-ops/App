@@ -76,12 +76,12 @@ func _ready() -> void:
 
 	player.global_position = Vector3(0, 0.1, 5.5)
 	await _frames(6)
-	_check(GameState.money == 3 * GameState.LOG_PRICE, "Stämme an der Zentrale verkauft")
+	_check(GameState.money == 3 * Balance.LOG_PRICE, "Stämme an der Zentrale verkauft")
 	_check(GameState.near_hut, "Verkaufszone erkannt")
 
 	GameState.money = 100
 	GameState.buy_tool()
-	_check(GameState.tool_level == 1 and GameState.money == 60, "Handsäge gekauft")
+	_check(GameState.tool_level == 1 and GameState.money == 100 - Balance.TOOLS[1]["cost"], "Handsäge gekauft")
 
 	var menu: GameMenu = main.get_node("Menue")
 	_check(menu.page == GameMenu.Page.NONE and not GameState.menu_open, "Im Spiel ist kein Menü offen")
@@ -102,7 +102,7 @@ func _ready() -> void:
 	GameState.new_game()
 	_check(GameState.money == 0 and GameState.felled.is_empty(), "Neues Spiel setzt alles zurück")
 	_check(GameState.load_game(), "Spielstand lässt sich laden")
-	_check(GameState.money == 60 and GameState.tool_level == 1, "Geld und Werkzeug sind wieder da")
+	_check(GameState.money == 100 - Balance.TOOLS[1]["cost"] and GameState.tool_level == 1, "Geld und Werkzeug sind wieder da")
 	_check(GameState.felled.size() == 1 and GameState.world_seed == seed_before, "Wald und gefällter Baum sind wieder da")
 
 	main.queue_free()

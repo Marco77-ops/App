@@ -3,8 +3,8 @@ extends RigidBody3D
 ## kippt sie mit echter Physik vom Angreifer weg und zerlegt sich nach dem Aufschlag in Stämme.
 
 const LOG_SCENE := preload("res://scenes/log.tscn")
-const MAX_HP := 30.0
-const LOG_COUNT := 3
+const MAX_HP := Balance.TREE_HP
+const LOG_COUNT := Balance.LOGS_PER_TREE
 ## Fallende Bäume liegen auf einer eigenen Ebene: Sie stoßen an Boden, Häuser und
 ## stehende Bäume, aber nicht an den Spieler, und man kann sie nicht mehr anvisieren.
 const FALLING_LAYER := 4

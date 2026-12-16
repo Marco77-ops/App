@@ -1,0 +1,34 @@
+class_name Balance
+## Alle Spielzahlen an einem Ort: Preise, Schaden, Tempo, Kapazitäten.
+## Wer an der Balance dreht, ändert nur diese Datei. Der Balance-Test
+## (tests/unit/test_balance.gd) prüft danach, ob die Zeitziele aus
+## docs/specs/balance-anfang.md noch stimmen.
+
+## Verkaufspreis eines Stamms in Euro.
+const LOG_PRICE := 5
+## So viele Stämme liefert ein gefällter Baum.
+const LOGS_PER_TREE := 3
+## Lebenspunkte eines Baums.
+const TREE_HP := 60.0
+
+## Werkzeuge: Schaden pro Schlag und Schläge pro Sekunde.
+## "style" bestimmt Aussehen, Animation und Ton (siehe tool_view.gd und sfx.gd).
+const TOOLS: Array[Dictionary] = [
+	{"name": "Nagelfeile", "damage": 1.0, "rate": 4.0, "cost": 0, "style": "file"},
+	{"name": "Handsäge", "damage": 3.0, "rate": 3.0, "cost": 60, "style": "saw"},
+	{"name": "Axt", "damage": 10.0, "rate": 1.5, "cost": 350, "style": "axe"},
+	{"name": "Kettensäge", "damage": 6.0, "rate": 10.0, "cost": 1500, "style": "chainsaw"},
+]
+
+## Tragekapazität: wie viele Stämme man gleichzeitig schleppen kann.
+const CARRY: Array[Dictionary] = [
+	{"name": "Bloße Hände", "capacity": 3, "cost": 0},
+	{"name": "Rodelschlitten", "capacity": 10, "cost": 120},
+	{"name": "Großer Schlitten", "capacity": 30, "cost": 700},
+]
+
+
+## Sekunden, die ein Werkzeug für einen Baum braucht.
+static func seconds_per_tree(tool_level: int) -> float:
+	var tool: Dictionary = TOOLS[tool_level]
+	return TREE_HP / (tool["damage"] * tool["rate"])

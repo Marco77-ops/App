@@ -16,7 +16,7 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 
-	# Schläge je Werkzeug-Stil (siehe GameState.TOOLS)
+	# Schläge je Werkzeug-Stil (siehe Balance.TOOLS)
 	_streams[&"hit_file"] = _make(0.06, func(t: float) -> float:
 		return _noise() * exp(-t * 50.0) * 0.5)
 	_streams[&"hit_saw"] = _make(0.16, func(t: float) -> float:

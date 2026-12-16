@@ -68,7 +68,7 @@ Oft laufen mehrere KI-Sitzungen und Menschen zur selben Zeit im Repo.
 - Bezeichner im Code auf Englisch, Kommentare und Texte im Spiel auf Deutsch.
   Kommentare erklären das Warum, nicht das Was.
 - Ein Skript hat eine Aufgabe. Spielzahlen (Preise, Schaden, Tempo) gehören
-  nach `scripts/game_state.gd` oder in Daten-Dateien, nicht verstreut in den Code.
+  nach `game/data/balance.gd`, nicht verstreut in den Code.
 - Logik und Darstellung sind getrennt: Regeln liegen in `GameState` und sind ohne
   Szene testbar, Szenen und Ansichts-Skripte zeigen nur an.
 - Skripte sprechen über Signale und den Autoload `GameState` miteinander,
