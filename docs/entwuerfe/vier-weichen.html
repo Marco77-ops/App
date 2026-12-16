@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spielkonzept vier Weichen</title>
+<meta name="claude:search" content="Entscheidungsseite für das Konzept eines Holzfäller-Spiels mit Weihnachts-Thema. Vier Weichen mit je drei Varianten zum Anklicken: wofür das Holz gebraucht wird, Humor-Ton mit Beispielsätzen, Fortschritts-Struktur als Adventskalender und die Produktkette mit Schaubild. Dazu eine Liste weiterer Ideen und eine kopierbare Zusammenfassung der Auswahl. Helles und dunkles Farbschema in Tannengrün.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idee: ein Laufzettel aus der Forstverwaltung. Schmale Spalte fürs Lesen,
+   Varianten nebeneinander als Formularfelder, Empfehlung als roter Stempel. */
+:root {
+  --snow: #f1f5f3;
+  --paper: #ffffff;
+  --ink: #15231d;
+  --muted: #56675f;
+  --fir: #1d5a40;
+  --fir-soft: #dcebe3;
+  --line: #cbd7d0;
+  --stamp: #b3261e;
+  --later: #7a5a0c;
+  --later-bg: #f5ebcf;
+  --display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --snow: #0e1613; --paper: #16201c; --ink: #e5eeea; --muted: #98aaa1;
+    --fir: #72c79e; --fir-soft: #1c3128; --line: #2a3a32; --stamp: #ff8f80;
+    --later: #e3bb5e; --later-bg: #30270f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --snow: #0e1613; --paper: #16201c; --ink: #e5eeea; --muted: #98aaa1;
+  --fir: #72c79e; --fir-soft: #1c3128; --line: #2a3a32; --stamp: #ff8f80;
+  --later: #e3bb5e; --later-bg: #30270f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--snow); color: var(--ink);
+  font-family: var(--body); font-size: 16px; line-height: 1.55;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 80px; }
+header.top { padding: 44px 0 20px; }
+.form-no { font-family: var(--mono); font-size: 12.5px; color: var(--muted); letter-spacing: .04em; }
+h1 {
+  font-family: var(--display); font-stretch: 112%; font-weight: 800;
+  font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 8px 0 14px;
+  text-wrap: balance; letter-spacing: -.01em;
+}
+h2 {
+  font-family: var(--display); font-stretch: 108%; font-weight: 750;
+  font-size: clamp(22px, 3vw, 28px); line-height: 1.15; margin: 0 0 6px; text-wrap: balance;
+}
+h3 { font-family: var(--display); font-weight: 700; font-size: 18px; margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0 0 12px; }
+.lead { max-width: 66ch; font-size: 17px; }
+.prose { max-width: 68ch; }
+.muted { color: var(--muted); }
+a { color: var(--fir); }
+:focus-visible { outline: 3px solid var(--fir); outline-offset: 2px; }
+
+nav.jump {
+  position: sticky; top: 0; z-index: 5; background: var(--snow);
+  border-bottom: 1px solid var(--line); margin: 0 -20px 8px; padding: 10px 20px;
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+nav.jump a {
+  font-family: var(--mono); font-size: 12.5px; text-decoration: none; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 3px; padding: 5px 9px; background: var(--paper);
+}
+nav.jump a b { color: var(--fir); font-weight: 500; }
+
+section { padding: 40px 0 8px; border-top: 2px solid var(--ink); margin-top: 40px; }
+section.first { border-top: 0; margin-top: 8px; padding-top: 20px; }
+.kicker { font-family: var(--mono); font-size: 12.5px; color: var(--fir); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 18px; padding: 0; list-style: none; }
+.findings li { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--fir); padding: 12px 14px; font-size: 14.5px; }
+.findings strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 16px; }
+@media (max-width: 860px) { .cards { grid-template-columns: 1fr; } }
+.card {
+  position: relative; display: block; background: var(--paper); border: 1.5px solid var(--line);
+  border-radius: 4px; padding: 16px 16px 14px; cursor: pointer;
+}
+.card:has(input:checked) { border-color: var(--fir); background: var(--fir-soft); box-shadow: inset 0 0 0 1px var(--fir); }
+.card:has(input:focus-visible) { outline: 3px solid var(--fir); outline-offset: 2px; }
+.card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; padding-right: 96px; }
+.card input[type="radio"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--fir); flex: none; }
+.letter { font-family: var(--mono); font-size: 13px; color: var(--muted); display: block; margin-bottom: 2px; }
+.stamp {
+  position: absolute; top: 12px; right: 10px; transform: rotate(4deg);
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--stamp); border: 1.5px solid var(--stamp); border-radius: 2px; padding: 2px 6px;
+}
+.card dl { margin: 0; display: grid; gap: 8px; font-size: 14.5px; }
+.card dt { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.card dd { margin: 0; }
+.verdict { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--stamp); padding: 12px 16px; max-width: 78ch; margin-bottom: 18px; }
+.verdict b:first-child { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--stamp); display: block; margin-bottom: 2px; }
+
+figure { margin: 22px 0; }
+figcaption { font-size: 14px; color: var(--muted); max-width: 78ch; margin-top: 8px; }
+.scroll { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px; }
+svg.dia { display: block; height: auto; color: var(--ink); font-family: var(--body); }
+svg.dia .good { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+svg.dia .bld { fill: var(--fir-soft); stroke: var(--fir); stroke-width: 1.5; }
+svg.dia .wire { fill: none; stroke: currentColor; stroke-width: 1.3; }
+svg.dia text { fill: currentColor; font-size: 12px; }
+svg.dia text.sm { font-size: 11px; fill: var(--muted); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 22px; height: 12px; vertical-align: -1px; margin-right: 6px; border: 1.3px solid var(--muted); border-radius: 6px; background: var(--paper); }
+.legend i.b { border-color: var(--fir); background: var(--fir-soft); border-radius: 1px; }
+
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody th { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); width: 17%; }
+td { width: 27.6%; }
+.tone-pick { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; position: relative; }
+.tone-pick input { accent-color: var(--fir); width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+.tone-pick small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.tone-pick .stamp { position: static; display: inline-block; margin-left: 6px; transform: rotate(-2deg); }
+table[data-sel="A"] td:nth-child(2), table[data-sel="A"] thead th:nth-child(2),
+table[data-sel="B"] td:nth-child(3), table[data-sel="B"] thead th:nth-child(3),
+table[data-sel="C"] td:nth-child(4), table[data-sel="C"] thead th:nth-child(4) { background: var(--fir-soft); }
+td q { quotes: "„" "“"; }
+
+.rules { max-width: 72ch; padding-left: 20px; margin: 6px 0 0; }
+.rules li { margin-bottom: 6px; }
+
+.calendar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 900px) { .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.door { background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px 10px; font-size: 13px; line-height: 1.35; }
+.door .n { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 20px; color: var(--fir); font-variant-numeric: tabular-nums; }
+.door .pain { color: var(--muted); display: block; margin: 2px 0 4px; }
+.door .gain { font-weight: 600; display: block; }
+.door.last { background: var(--fir-soft); border-color: var(--fir); }
+
+.calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
+.calc div { background: var(--paper); border: 1px solid var(--line); padding: 12px 14px; font-size: 14.5px; }
+.calc .sum { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums; display: block; color: var(--fir); }
+.calc .step { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); display: block; }
+
+.ideas { display: grid; gap: 10px; margin-top: 18px; }
+.idea { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: start; }
+@media (max-width: 720px) { .idea { grid-template-columns: 1fr; } }
+.idea p { margin: 4px 0 0; font-size: 14.5px; max-width: 70ch; }
+.idea .link { color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg label { font-family: var(--mono); font-size: 12px; padding: 6px 9px; cursor: pointer; border-left: 1px solid var(--line); white-space: nowrap; }
+.seg label:first-of-type { border-left: 0; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label:has(input:checked) { background: var(--fir); color: var(--paper); }
+.seg label:has(input[value="later"]:checked) { background: var(--later-bg); color: var(--later); }
+.seg label:has(input[value="out"]:checked) { background: var(--ink); color: var(--snow); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--fir); outline-offset: -3px; }
+
+.summary { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; padding: 18px; margin-top: 18px; }
+.summary pre { font-family: var(--mono); font-size: 13.5px; white-space: pre-wrap; margin: 0 0 14px; line-height: 1.6; }
+button.copy {
+  font-family: var(--body); font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--fir); color: var(--paper); border: 0; border-radius: 3px; padding: 10px 16px;
+}
+.copied { font-size: 14px; color: var(--muted); margin-left: 10px; }
+.sources { font-size: 13.5px; color: var(--muted); padding-left: 18px; max-width: 90ch; }
+.sources li { margin-bottom: 4px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="form-no">Santas Tannenfabrik · Konzept · Vorschlag vom 16.12.2026 · noch nichts entschieden</div>
+  <h1>Vier Weichen, die das Spiel zusammenhalten</h1>
+  <p class="lead">Das Gerüst aus Stufen, Gebäuden und Fahrzeugen steht. Was fehlt, ist die Verbindung: Holz wird nur verkauft, Gebäude gibt es nur fürs Geld. Hier sind vier Entscheidungen, die das ändern, jeweils mit drei Varianten.</p>
+  <p class="prose muted">Ein Vorschlag von Claude im Auftrag von Alexandros, entschieden wird zu dritt. Alles ist auf die Empfehlung voreingestellt. Klick an, was dir besser gefällt, und kopier unten deine Auswahl. Die Story bleibt offen. Alles hier funktioniert mit jeder der zehn Story-Ideen.</p>
+</header>
+
+<nav class="jump" aria-label="Sprungmarken">
+  <a href="#weiche-1"><b>1</b> Wofür das Holz</a>
+  <a href="#weiche-2"><b>2</b> Humor-Ton</a>
+  <a href="#weiche-3"><b>3</b> Fortschritt</a>
+  <a href="#weiche-4"><b>4</b> Produktkette</a>
+  <a href="#ideen">Was noch geht</a>
+  <a href="#auswahl">Deine Auswahl</a>
+</nav>
+
+<section class="first" id="recherche">
+  <div class="kicker">Vorab</div>
+  <h2>Was die Recherche sagt</h2>
+  <ul class="findings">
+    <li><strong>Die Konkurrenz ist schwach und humorlos.</strong>Holzfäller-Simulationen auf Steam sind meist gemischt bis schlecht bewertet. Kritik: Fehler, zäher Grind, unklare Ziele. Witzig ist keine.</li>
+    <li><strong>Kurz, günstig, mit Ende.</strong>Kleine Aufbauspiele mit rund vier Stunden Spielzeit, echtem Schluss und Preisen von 3 bis 6 € kommen gut an. Spieler loben ausdrücklich das Ende.</li>
+    <li><strong>Erst der Engpass, dann die Lösung.</strong>Gute Fabrikspiele lassen einen die Handarbeit spüren, bis man das Problem selbst benennen kann. Dann erst kommt die Maschine.</li>
+    <li><strong>Freischaltungen sollen das Spiel verändern.</strong>Nicht nur plus 10 Prozent, sondern eine neue Art zu spielen: vom Schlagen zum Fahren zum Planen.</li>
+    <li><strong>Trockener Humor mit klarer Stimme.</strong>Er funktioniert, wenn er genau ist und in der Mechanik steckt. Firmen-Satire gilt als abgenutzt, wenn sie nur zynisch ist.</li>
+  </ul>
+</section>
+
+<section id="weiche-1">
+  <div class="kicker">Weiche 1</div>
+  <h2>Wofür wird das Holz gebraucht?</h2>
+  <p class="prose">Das ist keine Story-Frage, sondern der Kern der Mechanik. Die Story erklärt später nur noch, warum es so ist.</p>
+
+  <div class="cards" role="radiogroup" aria-label="Wofür wird das Holz gebraucht">
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w1" value="A" id="w1-a"><div><span class="letter">A</span><h3>Nur fürs Geld</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>Alles wird an der Zentrale verkauft. Geld kauft Werkzeug, Maschinen und Gebäude. So ist es heute.</dd>
+        <dt>Stärke</dt><dd>Einfach, nichts Neues zu bauen.</dd>
+        <dt>Schwäche</dt><dd>Sägewerk und Hauswerk sind nur Preis-Vervielfacher. Die Helfer kommen aus dem Laden. Nichts hängt zusammen.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <span class="stamp">Empfehlung</span>
+      <div class="card-head"><input type="radio" name="w1" value="B" id="w1-b" checked><div><span class="letter">B</span><h3>Das Dorf wächst mit</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>Helfer brauchen ein Dach. Jedes Haus, das du baust, bringt vier Elfen, die für dich arbeiten. Das Dorf entsteht auf dem Kahlschlag.</dd>
+        <dt>Die Entscheidung</dt><dd>Jedes fertige Haus: Elfen einziehen lassen oder verkaufen. Mehr Hände oder mehr Geld.</dd>
+        <dt>Stärke</dt><dd>Ein geschlossener Kreis. Der Wald schrumpft, das Dorf wächst, beides sieht man. Jedes Gebäude hat einen Grund.</dd>
+        <dt>Schwäche</dt><dd>Häuser müssen früh erreichbar sein, sonst startet der Kreis zu spät. Deshalb gibt es zuerst eine Blockhütte aus rohen Stämmen.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w1" value="C" id="w1-c"><div><span class="letter">C</span><h3>Die Großbaustelle</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>Ein einziges riesiges Bauwerk verlangt Lieferungen in Etappen: erst 200 Stämme, dann 1.000 Bretter, dann 50 Häuser. Was es ist, bestimmt die Story.</dd>
+        <dt>Stärke</dt><dd>Sehr klares Ziel, man sieht das Bauwerk wachsen.</dd>
+        <dt>Schwäche</dt><dd>Das Holz verschwindet in einem Loch. Die Helfer und die Gebäude bleiben trotzdem unverbunden.</dd>
+      </dl>
+    </label>
+  </div>
+
+  <div class="verdict"><b>Empfehlung</b>B. Es ist die einzige Variante, bei der Fällen, Verarbeiten, Bauen und Helfer ein Kreis sind. Die Großbaustelle aus C lässt sich später als Schlussaufgabe einbauen, wenn die Story eine braucht.</div>
+
+  <figure>
+    <div class="scroll">
+    <svg class="dia" viewBox="0 0 700 220" width="700" style="min-width:620px;max-width:100%" role="img" aria-label="Kreislauf in Variante B: Bäume fällen, sägen und bauen, Haus fertig, Elfen ziehen ein, Elfen arbeiten mit, dadurch mehr gefällte Bäume">
+      <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect class="good" x="20" y="20" width="150" height="40" rx="3"/><text x="95" y="45" text-anchor="middle">Bäume fällen</text>
+      <rect class="bld" x="245" y="20" width="150" height="40" rx="3"/><text x="320" y="45" text-anchor="middle">Sägen und bauen</text>
+      <rect class="good" x="470" y="20" width="150" height="40" rx="3"/><text x="545" y="45" text-anchor="middle">Haus fertig</text>
+      <rect class="good" x="470" y="160" width="150" height="40" rx="3"/><text x="545" y="185" text-anchor="middle">Elfen ziehen ein</text>
+      <rect class="good" x="245" y="160" width="150" height="40" rx="3"/><text x="320" y="185" text-anchor="middle">Elfen arbeiten mit</text>
+      <path class="wire" d="M170 40H243" marker-end="url(#ah1)"/><text class="sm" x="207" y="33" text-anchor="middle">Stämme</text>
+      <path class="wire" d="M395 40H468" marker-end="url(#ah1)"/><text class="sm" x="432" y="33" text-anchor="middle">Bretter</text>
+      <path class="wire" d="M545 60V158" marker-end="url(#ah1)"/><text class="sm" x="555" y="106">oder verkaufen: Geld</text>
+      <path class="wire" d="M470 180H397" marker-end="url(#ah1)"/><text class="sm" x="433" y="173" text-anchor="middle">4 je Haus</text>
+      <path class="wire" d="M245 180H95V62" marker-end="url(#ah1)"/><text class="sm" x="105" y="173">mehr Holz pro Minute</text>
+      <text class="sm" x="320" y="114" text-anchor="middle">Der Wald schrumpft, das Dorf wächst auf dem Kahlschlag</text>
+    </svg>
+    </div>
+    <figcaption>Variante B als Kreis. Jede Runde macht die nächste schneller, und an jeder Stelle sieht man etwas: gefällte Bäume, laufende Sägen, neue Häuser, Elfen bei der Arbeit.</figcaption>
+  </figure>
+</section>
+
+<section id="weiche-2">
+  <div class="kicker">Weiche 2</div>
+  <h2>Welcher Humor-Ton?</h2>
+  <p class="prose">Gewünscht ist: lustig, aber nicht blöd, nicht kindisch und nicht kitschig. Dieselben sechs Momente, dreimal anders geschrieben.</p>
+
+  <figure>
+    <div class="scroll">
+    <table id="tone-table" data-sel="A">
+      <thead>
+        <tr>
+          <th scope="col">Moment</th>
+          <th scope="col"><label class="tone-pick"><input type="radio" name="w2" value="A" id="w2-a" checked><span>A Trocken-amtlich <span class="stamp">Empfehlung</span><small>Die Verwaltung meint alles ernst.</small></span></label></th>
+          <th scope="col"><label class="tone-pick"><input type="radio" name="w2" value="B" id="w2-b"><span>B Lakonische Stimme<small>Der Chef kommentiert über Funk.</small></span></label></th>
+          <th scope="col"><label class="tone-pick"><input type="radio" name="w2" value="C" id="w2-c"><span>C Herzlich-schräg<small>Fröhliche Figuren mit Macken.</small></span></label></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Erster Auftrag</th>
+          <td><q>Arbeitsauftrag 0001. Betreff: Wald. Umfang: alles. Werkzeug: siehe Hosentasche.</q></td>
+          <td><q>Da ist der Wald. Der muss weg. Frag nicht.</q></td>
+          <td><q>Huhu, ich bin Flöckchen aus der Personalabteilung! Siehst du den Wald? Der darf weg! Toi, toi, toi!</q></td></tr>
+        <tr><th scope="row">Erster Baum mit der Nagelfeile</th>
+          <td><q>Baum 1 von 2.000 gefällt. Dauer: 48 Sekunden. Bei diesem Tempo fertig in 27 Stunden. Pausen nicht eingerechnet.</q></td>
+          <td><q>Ein Baum. Mit einer Nagelfeile. Ich sag dazu nichts.</q></td>
+          <td><q>Juhu, dein erster Baum! Die anderen Tannen zittern schon!</q></td></tr>
+        <tr><th scope="row">Die Axt im Laden</th>
+          <td><q>Axt. Wie die Nagelfeile, nur ernst gemeint.</q></td>
+          <td><q>Eine Axt. Darauf hätte man auch früher kommen können.</q></td>
+          <td><q>Die Zack-Zack-Axt! Macht aus jeder Tanne Kleinholz!</q></td></tr>
+        <tr><th scope="row">Der erste Elf fängt an</th>
+          <td><q>Elf 0417 tritt den Dienst an. Qualifikation laut Akte: Schleifen binden. Wird angelernt.</q></td>
+          <td><q>Das ist Finn. Finn hat noch nie einen Baum gefällt. Du bis heute Morgen auch nicht.</q></td>
+          <td><q>Finn ist da und hat Plätzchen mitgebracht! Auf gute Zusammenarbeit!</q></td></tr>
+        <tr><th scope="row">Sägewerk fertig</th>
+          <td><q>Sägewerk in Betrieb. Gehörschutz wurde beantragt.</q></td>
+          <td><q>Es ist laut. Das heißt, es läuft.</q></td>
+          <td><q>Das Sägewerk schnurrt wie ein Kätzchen! Wie ein sehr großes.</q></td></tr>
+        <tr><th scope="row">Erfolg: Baum mit der Feile gefällt, obwohl der Harvester da ist</th>
+          <td><q>Verhältnismäßigkeit</q></td>
+          <td><q>Alte Liebe</q></td>
+          <td><q>Feilen-Fan!</q></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figcaption>Die 27 Stunden sind gerechnet: 2.000 Bäume mal 48 Sekunden. Genau solche echten Zahlen machen den amtlichen Ton aus.</figcaption>
+  </figure>
+
+  <div class="verdict"><b>Empfehlung</b>A als Grundton, dazu B sparsam für die großen Momente, als eine einzige wiederkehrende Stimme. C steht zum Vergleich da. Das ist die Grenze zu kindlich und kitschig, die nicht gewollt ist.</div>
+
+  <h3>Fünf Regeln, damit es nicht albern wird</h3>
+  <ol class="rules">
+    <li>Die Welt meint alles ernst. Niemand zwinkert in die Kamera.</li>
+    <li>Witze stehen dort, wo man sowieso liest: Auftrag, Beschreibung, Erfolg, Schild. Sie halten das Spiel nie an.</li>
+    <li>Zwei Sätze sind die Obergrenze.</li>
+    <li>Komisch ist das Missverhältnis: winziges Werkzeug, riesiger Wald, sehr korrekte Verwaltung.</li>
+    <li>Keine Memes, keine Kalauer-Namen, kein Slapstick. Niemand wird vorgeführt, auch die Elfen nicht.</li>
+  </ol>
+</section>
+
+<section id="weiche-3">
+  <div class="kicker">Weiche 3</div>
+  <h2>Wie wird der Spieler durchs Spiel geführt?</h2>
+  <p class="prose">Im Plan steht bisher ein Fähigkeitenbaum. Der sagt, was man verbessern kann, aber nicht, was als Nächstes dran ist.</p>
+
+  <div class="cards" role="radiogroup" aria-label="Fortschritts-Struktur">
+    <label class="card">
+      <span class="stamp">Empfehlung</span>
+      <div class="card-head"><input type="radio" name="w3" value="A" id="w3-a" checked><div><span class="letter">A</span><h3>Adventskalender plus Baum</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>24 Türchen sind 24 Meilensteine. Ein Türchen geht auf, wenn das Ziel erreicht ist, nicht nach Uhrzeit. Hinter jedem steckt etwas Neues.</dd>
+        <dt>Und die Verbesserungen</dt><dd>Die hängen an einem echten Weihnachtsbaum in der Zentrale. Jede gekaufte Verbesserung ist eine Kugel. Das ist der Fähigkeitenbaum aus dem Plan.</dd>
+        <dt>Stärke</dt><dd>Man weiß immer, was als Nächstes kommt. Rund alle zehn Minuten etwas Neues, bei vier Stunden Spielzeit. Türchen 24 ist das Ende.</dd>
+        <dt>Schwäche</dt><dd>Die Reihenfolge ist fest. Freiheit gibt es beim Baum, nicht beim Kalender.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w3" value="B" id="w3-b"><div><span class="letter">B</span><h3>Nur der Fähigkeitenbaum</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>Ein großer Baum mit allen Freischaltungen und Verbesserungen. Der Spieler wählt frei, wohin er wächst.</dd>
+        <dt>Stärke</dt><dd>Viel Freiheit, jeder Durchlauf etwas anders.</dd>
+        <dt>Schwäche</dt><dd>Neue Spieler wissen nicht, wohin. Die Story hat keinen Takt, und es gibt keinen klaren Schluss.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w3" value="C" id="w3-c"><div><span class="letter">C</span><h3>Das Auftragsbuch</h3></div></div>
+      <dl>
+        <dt>So läuft es</dt><dd>An der Zentrale hängen Bestellungen: 40 Bretter für einen Glühweinstand, 6 Balken für eine Brücke. Erfüllte Aufträge schalten Neues frei.</dd>
+        <dt>Stärke</dt><dd>Kurze Ziele, Produkte haben Abnehmer.</dd>
+        <dt>Schwäche</dt><dd>Wird schnell zur Liste zum Abarbeiten und braucht sehr viele gute Aufträge.</dd>
+      </dl>
+    </label>
+  </div>
+
+  <div class="verdict"><b>Empfehlung</b>A. Der Kalender führt, der Baum verbessert. Beides ist Weihnachten, ohne Kitsch, weil es Werkzeuge sind und keine Deko. Aufträge aus C können später als Zusatz dazukommen.</div>
+
+  <figure>
+    <div class="calendar" aria-label="Beispiel für 24 Türchen">
+      <div class="door"><span class="n">1</span><span class="pain">Start</span><span class="gain">Nagelfeile, erster Baum, Verkauf</span></div>
+      <div class="door"><span class="n">2</span><span class="pain">Jeder Baum dauert ewig</span><span class="gain">Handsäge</span></div>
+      <div class="door"><span class="n">3</span><span class="pain">Drei Stämme tragen ist wenig</span><span class="gain">Rodelschlitten</span></div>
+      <div class="door"><span class="n">4</span><span class="pain">Immer noch zu langsam</span><span class="gain">Axt</span></div>
+      <div class="door"><span class="n">5</span><span class="pain">Langholz bringt wenig</span><span class="gain">Sägebock: Stämme ablängen</span></div>
+      <div class="door"><span class="n">6</span><span class="pain">Du bist allein</span><span class="gain">Blockhütte, der erste Elf trägt</span></div>
+      <div class="door"><span class="n">7</span><span class="pain">Dicke Bäume halten zu viel aus</span><span class="gain">Kettensäge</span></div>
+      <div class="door"><span class="n">8</span><span class="pain">Stämme bringen zu wenig</span><span class="gain">Sägewerk, Bretter</span></div>
+      <div class="door"><span class="n">9</span><span class="pain">Der Weg wird weit</span><span class="gain">Rückewagen zum Fahren</span></div>
+      <div class="door"><span class="n">10</span><span class="pain">Ein Elf reicht nicht</span><span class="gain">Haus für vier Elfen, die fällen</span></div>
+      <div class="door"><span class="n">11</span><span class="pain">Alles ist Standard</span><span class="gain">Der Baum in der Zentrale: Kugeln</span></div>
+      <div class="door"><span class="n">12</span><span class="pain">Holz liegt überall herum</span><span class="gain">Sammelplatz und Lager</span></div>
+      <div class="door"><span class="n">13</span><span class="pain">Späne türmen sich</span><span class="gain">Heizwerk, Wärme</span></div>
+      <div class="door"><span class="n">14</span><span class="pain">Fahren frisst deine Zeit</span><span class="gain">Holz-LKW mit fester Route</span></div>
+      <div class="door"><span class="n">15</span><span class="pain">Häuser stehen leer da</span><span class="gain">Schreinerei, Möbel</span></div>
+      <div class="door"><span class="n">16</span><span class="pain">Um vier ist es dunkel</span><span class="gain">Lichterketten, Nachtschicht</span></div>
+      <div class="door"><span class="n">17</span><span class="pain">Stämme liegen tief im Wald</span><span class="gain">Skidder</span></div>
+      <div class="door"><span class="n">18</span><span class="pain">Häuser von Hand dauern</span><span class="gain">Fertighaus-Werk</span></div>
+      <div class="door"><span class="n">19</span><span class="pain">Elfen fällen zu langsam</span><span class="gain">Harvester</span></div>
+      <div class="door"><span class="n">20</span><span class="pain">LKW stauen sich</span><span class="gain">Förderstrecken</span></div>
+      <div class="door"><span class="n">21</span><span class="pain">Dünne Tannen sind fast weg</span><span class="gain">Altwald mit dicken Fichten</span></div>
+      <div class="door"><span class="n">22</span><span class="pain">Du teilst jeden Elf selbst ein</span><span class="gain">Vorarbeiter verteilen die Arbeit</span></div>
+      <div class="door"><span class="n">23</span><span class="pain">Das Dorf hat keine Mitte</span><span class="gain">Dorfplatz und Markt</span></div>
+      <div class="door last"><span class="n">24</span><span class="pain">Ein Baum fehlt</span><span class="gain">Der letzte Baum</span></div>
+    </div>
+    <figcaption>Ein Beispiel für die 24 Türchen. Grau steht, was den Spieler gerade nervt, fett, was das Türchen bringt. Reihenfolge und Zahlen sind ein erster Wurf und kommen später in eine Spec.</figcaption>
+  </figure>
+</section>
+
+<section id="weiche-4">
+  <div class="kicker">Weiche 4</div>
+  <h2>Wie tief geht die Produktkette?</h2>
+  <p class="prose">Mehr Waren heißt mehr zu tun, aber auch mehr Balance-Arbeit. Die Frage ist, wo der beste Punkt für ein Spiel von zwei bis vier Stunden liegt.</p>
+
+  <div class="cards" role="radiogroup" aria-label="Tiefe der Produktkette">
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w4" value="A" id="w4-a"><div><span class="letter">A</span><h3>Schlank</h3></div></div>
+      <dl>
+        <dt>Umfang</dt><dd>3 Waren, 2 Gebäude: Stamm, Bretter, Haus.</dd>
+        <dt>Stärke</dt><dd>Schnell gebaut, sofort verstanden.</dd>
+        <dt>Schwäche</dt><dd>Nach dem Hauswerk kommt nichts Neues mehr. Es gibt nur einen Weg und nichts zu entscheiden.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <span class="stamp">Empfehlung</span>
+      <div class="card-head"><input type="radio" name="w4" value="B" id="w4-b" checked><div><span class="letter">B</span><h3>Nichts wird weggeworfen</h3></div></div>
+      <dl>
+        <dt>Umfang</dt><dd>9 Waren, 5 Gebäude. Jeder Rest hat einen Zweck: Späne heizen, Tannengrün wird zu Adventskränzen, Möbel machen ein Haus bezugsfertig.</dd>
+        <dt>Stärke</dt><dd>Jedes neue Gebäude löst ein Problem, das das vorige erzeugt hat. Lässt sich stufenweise bauen: erst A, dann das Heizwerk, dann der Rest.</dd>
+        <dt>Schwäche</dt><dd>Mehr Zahlen, die zueinander passen müssen.</dd>
+      </dl>
+    </label>
+    <label class="card">
+      <div class="card-head"><input type="radio" name="w4" value="C" id="w4-c"><div><span class="letter">C</span><h3>Tief</h3></div></div>
+      <dl>
+        <dt>Umfang</dt><dd>Wie B, dazu Papier und Geschenkpapier, Pellets, Holzkohle, Strom, drei Holzarten und Güteklassen. Über 15 Waren.</dd>
+        <dt>Stärke</dt><dd>Futter für dreißig Stunden und für Tüftler.</dd>
+        <dt>Schwäche</dt><dd>Sprengt den ersten Release. Jede Ware braucht Modell, Lager, Transport und Balance.</dd>
+      </dl>
+    </label>
+  </div>
+
+  <div class="verdict"><b>Empfehlung</b>B, in Stufen gebaut. C bleibt als Vorrat für Erweiterungen nach dem Release.</div>
+
+  <figure>
+    <div class="scroll">
+    <svg class="dia" viewBox="0 0 560 52" width="560" style="min-width:520px;max-width:100%" role="img" aria-label="Kette A: Stamm geht ins Sägewerk, wird zu Brettern, die im Hauswerk zum Haus werden">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect class="good" x="0" y="10" width="96" height="32" rx="16"/><text x="48" y="30" text-anchor="middle">Stamm</text>
+      <rect class="bld" x="116" y="10" width="96" height="32" rx="2"/><text x="164" y="30" text-anchor="middle">Sägewerk</text>
+      <rect class="good" x="232" y="10" width="96" height="32" rx="16"/><text x="280" y="30" text-anchor="middle">Bretter</text>
+      <rect class="bld" x="348" y="10" width="96" height="32" rx="2"/><text x="396" y="30" text-anchor="middle">Hauswerk</text>
+      <rect class="good" x="464" y="10" width="96" height="32" rx="16"/><text x="512" y="30" text-anchor="middle">Haus</text>
+      <path class="wire" d="M96 26H114" marker-end="url(#ah2)"/><path class="wire" d="M212 26H230" marker-end="url(#ah2)"/>
+      <path class="wire" d="M328 26H346" marker-end="url(#ah2)"/><path class="wire" d="M444 26H462" marker-end="url(#ah2)"/>
+    </svg>
+    </div>
+    <figcaption>Kette A: eine gerade Linie.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="scroll">
+    <svg class="dia" viewBox="0 0 888 252" width="888" style="min-width:860px" role="img" aria-label="Kette B: Aus dem Baum werden Stamm und Tannengrün. Das Sägewerk macht aus dem Stamm Bretter, Balken und Späne. Späne gehen ins Heizwerk und werden Wärme. Bretter gehen in die Schreinerei und werden Möbel. Bretter, Balken und Möbel werden im Hauswerk zum Haus. Tannengrün wird in der Kranzbinderei zum Adventskranz.">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect class="good" x="0" y="110" width="90" height="32" rx="16"/><text x="45" y="130" text-anchor="middle">Baum</text>
+      <rect class="good" x="114" y="110" width="90" height="32" rx="16"/><text x="159" y="130" text-anchor="middle">Stamm</text>
+      <rect class="good" x="114" y="210" width="90" height="32" rx="16"/><text x="159" y="230" text-anchor="middle">Tannengrün</text>
+      <rect class="bld" x="228" y="110" width="90" height="32" rx="2"/><text x="273" y="130" text-anchor="middle">Sägewerk</text>
+      <rect class="bld" x="228" y="210" width="90" height="32" rx="2"/><text x="273" y="230" text-anchor="middle">Kranzbinderei</text>
+      <rect class="good" x="342" y="60" width="90" height="32" rx="16"/><text x="387" y="80" text-anchor="middle">Bretter</text>
+      <rect class="good" x="342" y="110" width="90" height="32" rx="16"/><text x="387" y="130" text-anchor="middle">Balken</text>
+      <rect class="good" x="342" y="160" width="90" height="32" rx="16"/><text x="387" y="180" text-anchor="middle">Späne</text>
+      <rect class="good" x="342" y="210" width="90" height="32" rx="16"/><text x="387" y="230" text-anchor="middle">Adventskranz</text>
+      <rect class="bld" x="456" y="10" width="90" height="32" rx="2"/><text x="501" y="30" text-anchor="middle">Schreinerei</text>
+      <rect class="bld" x="456" y="160" width="90" height="32" rx="2"/><text x="501" y="180" text-anchor="middle">Heizwerk</text>
+      <rect class="good" x="570" y="10" width="90" height="32" rx="16"/><text x="615" y="30" text-anchor="middle">Möbel</text>
+      <rect class="good" x="570" y="160" width="90" height="32" rx="16"/><text x="615" y="180" text-anchor="middle">Wärme</text>
+      <rect class="bld" x="684" y="60" width="90" height="32" rx="2"/><text x="729" y="80" text-anchor="middle">Hauswerk</text>
+      <rect class="good" x="798" y="60" width="90" height="32" rx="16"/><text x="843" y="80" text-anchor="middle">Haus</text>
+      <path class="wire" d="M90 126H112" marker-end="url(#ah3)"/>
+      <path class="wire" d="M45 142V226H112" marker-end="url(#ah3)"/>
+      <path class="wire" d="M204 126H226" marker-end="url(#ah3)"/>
+      <path class="wire" d="M204 226H226" marker-end="url(#ah3)"/>
+      <path class="wire" d="M318 126H330V76H340" marker-end="url(#ah3)"/>
+      <path class="wire" d="M318 126H340" marker-end="url(#ah3)"/>
+      <path class="wire" d="M318 126H330V176H340" marker-end="url(#ah3)"/>
+      <path class="wire" d="M318 226H340" marker-end="url(#ah3)"/>
+      <path class="wire" d="M432 70H444V26H454" marker-end="url(#ah3)"/>
+      <path class="wire" d="M546 26H568" marker-end="url(#ah3)"/>
+      <path class="wire" d="M432 80H682" marker-end="url(#ah3)"/>
+      <path class="wire" d="M432 126H660V87H682" marker-end="url(#ah3)"/>
+      <path class="wire" d="M660 26H672V70H682" marker-end="url(#ah3)"/>
+      <path class="wire" d="M432 176H454" marker-end="url(#ah3)"/>
+      <path class="wire" d="M546 176H568" marker-end="url(#ah3)"/>
+      <path class="wire" d="M774 76H796" marker-end="url(#ah3)"/>
+      <text class="sm" x="672" y="180">macht alle Gebäude schneller</text>
+      <text class="sm" x="444" y="230">früher Nebenverdienst</text>
+    </svg>
+    </div>
+    <div class="legend"><span><i></i>Ware</span><span><i class="b"></i>Gebäude</span></div>
+    <figcaption>Kette B: Das Sägewerk macht aus Stämmen Bretter oder Balken, Späne fallen immer an. Jedes davon hat einen Abnehmer. Das Haus braucht Bretter, Balken und Möbel, also laufen am Ende alle Wege zusammen.</figcaption>
+  </figure>
+
+  <h3>Ein Baum, durchgerechnet</h3>
+  <p class="prose muted">Beispielzahlen für Kette B. Die 5 € je Stamm und drei Stämme je Baum sind die heutigen Werte im Spiel, der Rest ist ein Vorschlag.</p>
+  <div class="calc">
+    <div><span class="step">Von Hand</span><span class="sum">15 €</span>3 Stämme zu je 5 €.</div>
+    <div><span class="step">Mit Sägewerk</span><span class="sum">36 €</span>Je Stamm 4 Bretter in 8 Sekunden, ein Brett bringt 3 €. Dazu fallen 3 Sack Späne an.</div>
+    <div><span class="step">Mit Hauswerk</span><span class="sum">80 €</span>Ein Haus braucht 40 Bretter, 8 Balken und 4 Möbel. Das sind 15 Stämme, also 5 Bäume. Verkauft bringt es 400 €, oder 4 Elfen ziehen ein.</div>
+    <div><span class="step">Mit Heizwerk</span><span class="sum">+25 %</span>Die 3 Sack Späne heizen eine Minute lang. So lange arbeiten alle Gebäude ein Viertel schneller.</div>
+  </div>
+  <p class="prose">Jede Stufe macht einen Baum gut doppelt so viel wert. Das ist der Sprung, den man als Spieler spüren soll.</p>
+</section>
+
+<section id="ideen">
+  <div class="kicker">Zusatz</div>
+  <h2>Was noch geht</h2>
+  <p class="prose">Weitere Ideen, jeweils mit dem, woran sie hängen. Vorbelegt ist der Vorschlag, wann sie kommen. Stell um, was du anders siehst.</p>
+  <div class="ideas" id="ideas"></div>
+</section>
+
+<section id="story">
+  <div class="kicker">Offen</div>
+  <h2>Und die Story?</h2>
+  <p class="prose">Bleibt offen, ihr entscheidet zu dritt (Punkt O1). Die zehn Ideen stehen unverändert im Konzept. Alles auf dieser Seite funktioniert mit jeder davon. Die Story muss am Ende nur vier Fragen beantworten:</p>
+  <ol class="rules">
+    <li>Warum muss wirklich jeder Baum weg?</li>
+    <li>Wer ist der Spieler, und warum fängt er mit einer Nagelfeile an?</li>
+    <li>Warum brauchen die Helfer Häuser? (Falls Weiche 1 auf B bleibt.)</li>
+    <li>Was passiert, wenn der letzte Baum fällt?</li>
+  </ol>
+  <p class="prose muted" style="margin-top:12px">Ein Hinweis für die Runde zu dritt: Grinch und Rudolph sind geschützte Figuren. Die Ideen 4 und 7 brauchen für Steam eigene Namen. Weihnachtsmann, Osterhase, Elfen und Rentiere sind frei.</p>
+</section>
+
+<section id="auswahl">
+  <div class="kicker">Ergebnis</div>
+  <h2>Deine Auswahl</h2>
+  <p class="prose">Kopier den Text und trag ihn mit deinem Namen in <code>docs/ENTSCHEIDUNGEN.md</code> unter O12 bis O16 ein, oder schick ihn in die Runde. Anmerkungen sind erwünscht.</p>
+  <div class="summary">
+    <pre id="summary-text" aria-live="polite"></pre>
+    <button class="copy" type="button" id="copy-btn">Auswahl kopieren</button><span class="copied" id="copied" role="status"></span>
+  </div>
+</section>
+
+<section id="quellen">
+  <div class="kicker">Quellen</div>
+  <h2>Woher die Recherche stammt</h2>
+  <p class="prose muted">Alle wurden nur als Suchergebnis gelesen, nicht im Volltext geprüft.</p>
+  <ul class="sources">
+    <li>Bewertungen von Holzfäller-Simulationen: <a href="https://store.steampowered.com/app/763100">store.steampowered.com/app/763100</a>, <a href="https://store.steampowered.com/app/267610/Woodcutter_Simulator_2013">store.steampowered.com/app/267610</a>, <a href="https://gamebrain.co/game/lumberjacks-dynasty">gamebrain.co/game/lumberjacks-dynasty</a>, <a href="https://www.thexboxhub.com/lumberjacks-dynasty-review/">thexboxhub.com/lumberjacks-dynasty-review</a></li>
+    <li>Kurze Aufbauspiele mit Ende und kleinem Preis: <a href="https://www.wasdland.com/games/short/">wasdland.com/games/short</a>, <a href="https://itch.io/post/12875461">itch.io/post/12875461</a>, <a href="https://appmagic.rocks/research/idle-steam-games-2026">appmagic.rocks/research/idle-steam-games-2026</a></li>
+    <li>Engpass vor Lösung, Automation: <a href="https://leafwing-studios.github.io/Emergence/high-level/genre-analysis.html">leafwing-studios.github.io, Genre Analysis: Factory Builders</a>, <a href="https://supercraft.host/article/factorio-automation-constraints/">supercraft.host/article/factorio-automation-constraints</a></li>
+    <li>Freischaltungen und Tempo: <a href="https://dev.to/aguier/i-built-7-idle-games-in-30-days-what-i-learned-about-incremental-design-5d3f">dev.to, I built 7 idle games in 30 days</a>, <a href="https://bugnet.io/blog/how-to-design-a-games-progression-pacing">bugnet.io, progression pacing</a></li>
+    <li>Humor und Satire in Spielen: <a href="https://www.pcgamer.com/corporate-satire-in-games-isnt-funny-anymore">pcgamer.com, Corporate satire in games isn't funny anymore</a>, <a href="https://www.nme.com/features/corporate-criticism-and-satire-are-rife-in-games-these-days-but-to-what-end-3003503">nme.com, Corporate criticism and satire</a></li>
+  </ul>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var KEY = 'konzept-weichen-v1';
+  var NAMES = {
+    w1: { label: 'O12 Wofür das Holz', A: 'A Nur fürs Geld', B: 'B Das Dorf wächst mit', C: 'C Die Großbaustelle' },
+    w2: { label: 'O13 Humor-Ton', A: 'A Trocken-amtlich', B: 'B Lakonische Stimme', C: 'C Herzlich-schräg' },
+    w3: { label: 'O14 Fortschritt', A: 'A Adventskalender plus Baum', B: 'B Nur der Fähigkeitenbaum', C: 'C Das Auftragsbuch' },
+    w4: { label: 'O15 Produktkette', A: 'A Schlank', B: 'B Nichts wird weggeworfen', C: 'C Tief' }
+  };
+  var REC = { w1: 'B', w2: 'A', w3: 'A', w4: 'B' };
+  var IDEAS = [
+    { id: 'fund', t: 'Fundsachen in Bäumen', d: 'In manchen Bäumen steckt etwas: ein Handschuh, ein Wunschzettel von 1962, ein Drachen. Alles landet im Fundbüro an der Zentrale.', l: 'Macht auch den 900. Baum zu einer kleinen Überraschung.', s: 'r1' },
+    { id: 'feile', t: 'Die Nagelfeile bleibt', d: 'Sie verschwindet nie aus dem Inventar. Später hängt sie gerahmt in der Zentrale.', l: 'Verbindet Anfang und Ende und trägt den Millionärs-Bogen.', s: 'r1' },
+    { id: 'zentrale', t: 'Die Zentrale wächst mit', d: 'Erst Bretterbude, dann Kontor, dann Hauptverwaltung mit Fahnenmast.', l: 'Den Aufstieg sieht man am eigenen Gebäude, nicht nur am Kontostand.', s: 'r1' },
+    { id: 'baumarten', t: 'Baumarten mit Härte', d: 'Dünne Tannen am Rand, alte Fichten in der Mitte, eine Riesentanne. Dicke Bäume brauchen besseres Werkzeug und geben mehr Stämme.', l: 'Gibt den Werkzeug-Stufen und den Waldgebieten einen Grund.', s: 'r1' },
+    { id: 'deko', t: 'Deko mit Zweck', d: 'Lichterketten beleuchten die Nachtschicht, Zuckerstangen sind Wegmarken für LKW, eine Glocke läutet den Schichtwechsel.', l: 'Weihnachts-Optik, die etwas tut. Nichts ist nur Schmuck.', s: 'r1' },
+    { id: 'letzter', t: 'Der fehlende Weihnachtsbaum', d: 'Am Ende steht alles, nur für den Dorfplatz gibt es weit und breit keine Tanne mehr. Letzte Aufgabe: eine pflanzen.', l: 'Ein Schluss mit Pointe, der zu jeder Story passt.', s: 'r1' },
+    { id: 'kunden', t: 'Kunden von außen', d: 'Ab der Mitte bestellen Auswärtige: ein Ferienhaus, eine Brücke, 200 Adventskränze.', l: 'Ziele für das Geld und Abnehmer für alles, was das Dorf nicht braucht.', s: 'later' },
+    { id: 'nacht', t: 'Tag, Nacht und Wetter', d: 'Um vier wird es dunkel, im Schneesturm sieht man wenig. Ohne Licht ruht die Arbeit.', l: 'Hängt an den Lichterketten und am Heizwerk.', s: 'later' },
+    { id: 'kantine', t: 'Kantine mit Holzofen', d: 'Kakao und Plätzchen machen Elfen schneller. Der Ofen frisst Brennholz.', l: 'Ein zweiter Verbraucher für Holz und ein Regler für das Tempo der Elfen.', s: 'later' },
+    { id: 'baumschule', t: 'Baumschule nach dem Ende', d: 'Nach dem letzten Baum wird neu gepflanzt, ordentlich in Reihen. Daraus wird der Endlos-Modus: Weihnachtsbäume ziehen und verkaufen.', l: 'Weiterspielen nach dem Schluss, ohne Prestige-Neustart.', s: 'later' },
+    { id: 'pruefer', t: 'Besuch vom Prüfer', d: 'Ab und zu kommt jemand vom Arbeitsschutz und zählt Helme. Wer besteht, bekommt einen Bonus.', l: 'Kleine Ereignisse, die den amtlichen Humor tragen.', s: 'later' },
+    { id: 'beduerfnisse', t: 'Bedürfnisse für jeden Elf', d: 'Hunger, Schlaf und Laune pro Elf verwalten.', l: 'Viel Aufwand und lenkt vom Holz ab. Die Kantine reicht als einfacher Ersatz.', s: 'out' },
+    { id: 'markt', t: 'Schwankende Marktpreise', d: 'Preise für Holz und Bretter ändern sich laufend.', l: 'Macht die Wirkung von Verbesserungen unklar. Feste Preise sind besser lesbar.', s: 'out' },
+    { id: 'frist', t: 'Zeitdruck bis Heiligabend', d: 'Eine echte Frist, nach der das Spiel verloren ist.', l: 'Passt nicht zum entspannten Aufbauen. Die Türchen gehen nach Ziel auf, nicht nach Uhr.', s: 'out' },
+    { id: 'strom', t: 'Stromnetz mit Leitungen', d: 'Gebäude brauchen Strom, der über Masten verteilt wird.', l: 'Ein eigenes Spiel im Spiel. Wärme aus dem Heizwerk erfüllt denselben Zweck einfacher.', s: 'out' }
+  ];
+  var SEG = [['r1', 'Erster Release'], ['later', 'Später'], ['out', 'Raus']];
+
+  var state = { w1: 'B', w2: 'A', w3: 'A', w4: 'B', ideas: {} };
+  IDEAS.forEach(function (i) { state.ideas[i.id] = i.s; });
+
+  function merge(saved) {
+    if (!saved || typeof saved !== 'object') return;
+    ['w1', 'w2', 'w3', 'w4'].forEach(function (k) { if (NAMES[k][saved[k]]) state[k] = saved[k]; });
+    if (saved.ideas) IDEAS.forEach(function (i) {
+      var v = saved.ideas[i.id];
+      if (v === 'r1' || v === 'later' || v === 'out') state.ideas[i.id] = v;
+    });
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function buildIdeas() {
+    var box = document.getElementById('ideas');
+    IDEAS.forEach(function (i) {
+      var row = document.createElement('div');
+      row.className = 'idea';
+      var text = document.createElement('div');
+      var h = document.createElement('h3'); h.textContent = i.t;
+      var p = document.createElement('p'); p.textContent = i.d + ' ';
+      var link = document.createElement('span'); link.className = 'link'; link.textContent = i.l;
+      p.appendChild(link);
+      text.appendChild(h); text.appendChild(p);
+      var seg = document.createElement('div');
+      seg.className = 'seg'; seg.setAttribute('role', 'radiogroup'); seg.setAttribute('aria-label', 'Wann: ' + i.t);
+      SEG.forEach(function (s) {
+        var lab = document.createElement('label');
+        var inp = document.createElement('input');
+        inp.type = 'radio'; inp.name = 'idea-' + i.id; inp.value = s[0]; inp.id = 'idea-' + i.id + '-' + s[0];
+        lab.appendChild(inp); lab.appendChild(document.createTextNode(s[1]));
+        seg.appendChild(lab);
+      });
+      row.appendChild(text); row.appendChild(seg);
+      box.appendChild(row);
+    });
+  }
+
+  function apply() {
+    ['w1', 'w2', 'w3', 'w4'].forEach(function (k) {
+      var el = document.querySelector('input[name="' + k + '"][value="' + state[k] + '"]');
+      if (el) el.checked = true;
+    });
+    IDEAS.forEach(function (i) {
+      var el = document.getElementById('idea-' + i.id + '-' + state.ideas[i.id]);
+      if (el) el.checked = true;
+    });
+    document.getElementById('tone-table').setAttribute('data-sel', state.w2);
+    document.getElementById('summary-text').textContent = summary();
+  }
+
+  function summary() {
+    var lines = ['Konzept-Auswahl'];
+    ['w1', 'w2', 'w3', 'w4'].forEach(function (k, n) {
+      var note = state[k] === REC[k] ? '' : '  (Empfehlung war ' + REC[k] + ')';
+      lines.push(NAMES[k].label + ': ' + NAMES[k][state[k]] + note);
+    });
+    SEG.forEach(function (s) {
+      var names = IDEAS.filter(function (i) { return state.ideas[i.id] === s[0]; }).map(function (i) { return i.t; });
+      lines.push((s[0] === 'r1' ? 'O16 ' : '    ') + s[1] + ': ' + (names.length ? names.join(', ') : 'nichts'));
+    });
+    return lines.join('\n');
+  }
+
+  function start(saved) {
+    try { merge(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+    merge(saved);
+    buildIdeas();
+    apply();
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.type !== 'radio') return;
+      if (NAMES[t.name]) state[t.name] = t.value;
+      else if (t.name.indexOf('idea-') === 0) state.ideas[t.name.slice(5)] = t.value;
+      save(); apply();
+    });
+    document.getElementById('copy-btn').addEventListener('click', function () {
+      var out = document.getElementById('copied');
+      var text = summary();
+      var done = function () { out.textContent = 'Kopiert.'; };
+      var fail = function () { out.textContent = 'Kopieren ging nicht. Markier den Text oben und kopier ihn von Hand.'; };
+      try { navigator.clipboard.writeText(text).then(done, fail); } catch (e) { fail(); }
+    });
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) {
+      window.claude.hot.snapshot(function () { return state; });
+    }
+  }
+
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+  else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>
