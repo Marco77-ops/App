@@ -45,3 +45,10 @@ TOOL_CHAINSAW,Kettensäge
 CARRY_HANDS,Bloße Hände
 CARRY_SLED,Rodelschlitten
 CARRY_BIG_SLED,Großer Schlitten
+HUD_VEHICLE,Rückewagen: %d / %d
+HUD_HINT_ENTER,[E] Einsteigen
+HUD_HINT_LOAD,[E] Stämme aufladen
+HUD_HINT_DRIVE,"W und S: Gas und Bremse, A und D: lenken, [E] Aussteigen"
+SHOP_VEHICLES,Fahrzeuge
+SHOP_VEHICLE_INFO,%s: fährt und lädt %d Stämme
+VEHICLE_FORWARDER,Rückewagen

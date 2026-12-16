@@ -115,6 +115,38 @@ func _ready() -> void:
 	add_child(reloaded)
 	await _frames(3)
 	_check(GameState.trees_left == total - 1 and GameState.trees_total == total, "Geladener Wald hat einen Baum weniger")
+
+	# Rückewagen: kaufen, von Hand beladen, einsteigen, fahren, im Ring verkaufen, aussteigen.
+	GameState.money = Balance.VEHICLE["cost"]
+	GameState.buy_vehicle()
+	await _frames(3)
+	var vehicle: Vehicle = get_tree().get_first_node_in_group("vehicle")
+	_check(vehicle != null and GameState.money == 0, "Rückewagen steht nach dem Kauf in der Welt")
+	var driver: Player = get_tree().get_first_node_in_group("player")
+	driver.global_position = vehicle.global_position + Vector3(-3.0, 0.1, 0.0)
+	driver.look_at(vehicle.global_position + Vector3.UP * 0.1)
+	await _frames(3)
+	_check(GameState.near_vehicle and not GameState.near_hut, "Spieler steht am Rückewagen und schaut hin")
+	GameState.carrying = 3
+	vehicle.interact()
+	_check(GameState.vehicle_load == 3 and GameState.carrying == 0, "Drei Stämme von Hand aufgeladen")
+	vehicle.interact()
+	_check(GameState.driving and driver.collision.disabled, "Eingestiegen")
+	var drive_start := vehicle.global_position
+	Input.action_press("move_forward")
+	await _frames(60)
+	Input.action_release("move_forward")
+	_check(drive_start.distance_to(vehicle.global_position) > 2.0, "Rückewagen fährt los")
+	_check(driver.global_position.distance_to(vehicle.global_position) < 0.5, "Spieler fährt mit")
+	vehicle.speed = 0.0
+	vehicle.global_position = Vector3(0.0, 0.0, 5.5)
+	await _frames(5)
+	_check(GameState.vehicle_load == 0 and GameState.money == 3 * Balance.LOG_PRICE, "Ladung im Ring verkauft")
+	vehicle.interact()
+	_check(not GameState.driving and not driver.collision.disabled, "Ausgestiegen")
+	_check(driver.global_position.distance_to(vehicle.global_position) > 1.5, "Spieler steht neben dem Rückewagen")
+	reloaded.save()
+	_check(GameState.vehicle_position.distance_to(vehicle.global_position) < 0.1, "Spielstand kennt den Ort des Rückewagens")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")

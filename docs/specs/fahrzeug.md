@@ -1,6 +1,6 @@
 # Spec: Erstes Fahrzeug
 
-Aufgabe im Plan: `P3-02` · Stand: **Entwurf, wartet auf zwei Antworten von Alexandros** · 16.12.2026
+Aufgabe im Plan: `P3-02` · Stand: gebaut, Selberspielen steht aus · 16.12.2026
 
 ## Wozu
 
@@ -8,24 +8,20 @@ Mit dem großen Schlitten trägt der Spieler 30 Stämme, läuft aber immer noch 
 Das Fahrzeug löst diesen Engpass: mehr Ladung und schneller am Ziel. Es ist der erste Moment,
 in dem sich das Spiel nach Maschine statt nach Muskelkraft anfühlt.
 
-## Offen (gefragt am 16.12.2026)
+## Entschieden (Alexandros, 16.12.2026)
 
-1. **Welches Fahrzeug zuerst:** Rückewagen mit Kran, Motorschlitten mit Anhänger oder Traktor
-   mit Anhänger. Empfehlung: Motorschlitten, der Rückewagen wird das zweite, teurere Fahrzeug.
-2. **Wie das Holz aufs Fahrzeug kommt:** A von Hand ablegen, B automatisch beim Vorbeifahren,
-   C mit selbst gesteuertem Kran. Empfehlung: B.
-
-Die Spec unten geht von den Empfehlungen aus und wird nach der Antwort angepasst.
+1. **Rückewagen mit Kran**, also das, was im echten Wald fährt und was man kennt.
+2. **Beladen zuerst von Hand.** Der Kran ist vorerst Zierde und lädt später selbst (`P3-11`).
 
 ## So funktioniert es
 
-1. Im Laden gibt es einen dritten Bereich "Fahrzeuge". Der Spieler kauft das Fahrzeug.
-2. Es steht danach neben der Zentrale. Wer davorsteht, sieht "E: Einsteigen".
-3. Im Fahrzeug: W und S geben Gas und bremsen, A und D lenken, die Maus schaut sich um.
-   Der Blick kommt vom Fahrersitz. E steigt aus, der Spieler steht dann neben dem Fahrzeug.
-4. Fährt das Fahrzeug langsam an liegenden Stämmen vorbei, wandern sie auf die Ladefläche,
-   bis sie voll ist. Jeder Stamm ist dort zu sehen.
-5. Im Verkaufsring lädt E die ganze Ladung ab und verkauft sie.
+1. Im Laden gibt es einen dritten Bereich "Fahrzeuge". Der Spieler kauft den Rückewagen.
+2. Er steht danach links neben der Zentrale.
+3. Wer nah davorsteht und hinschaut, sieht einen Hinweis. Trägt der Spieler Stämme, legt E sie
+   auf die Ladefläche. Trägt er nichts oder ist die Ladefläche voll, steigt er mit E ein.
+4. Im Fahrzeug: W und S geben Gas und bremsen, A und D lenken, die Maus schaut sich um.
+   Der Blick kommt vom Fahrersitz. E steigt aus, der Spieler steht dann links neben der Kabine.
+5. Fährt der Rückewagen in den gelben Ring, wird die ganze Ladung verkauft.
 6. Das Fahrzeug bleibt stehen, wo der Spieler aussteigt, auch nach Speichern und Laden.
 
 ## Zahlen (Vorschlag, der Balance-Test rechnet sie nach)
@@ -36,13 +32,12 @@ Die Spec unten geht von den Empfehlungen aus und wird nach der Antwort angepasst
 | Ladung | 60 Stämme | Doppelt so viel wie der große Schlitten, also 20 Bäume pro Fahrt |
 | Tempo | 15 m/s | Rennen schafft 9,5 m/s, das Fahrzeug ist also gut anderthalbmal so schnell. Der Wald ist 150 m breit |
 | Tempo rückwärts | 4 m/s | Rangieren soll gehen, aber kein Fahrweg sein |
-| Einsammeln | im Umkreis von 3 m, unter 4 m/s | Man muss kurz abbremsen, rast also nicht blind durch |
 
 ## Aussehen, Animation, Ton
 
-Die drei Entwürfe sind als Bild gezeigt (Klötze im Stil des MVP). Nach der Wahl:
-Stämme springen in einem kurzen Bogen auf die Ladefläche (0,3 s), Motor-Ton steigt mit dem
-Tempo, Schnee stiebt hinter dem Fahrzeug auf.
+Aus drei gezeigten Entwürfen gewählt: grüner Rückewagen mit sechs Rädern, Kabine, gelben
+Rungen und Kran, aus Klötzen im Stil des MVP. Jeder geladene Stamm liegt sichtbar auf der
+Ladefläche. Motor-Ton und Schnee hinter den Rädern fehlen noch (`P3-11`).
 
 ## Regeln und Sonderfälle
 
@@ -53,39 +48,33 @@ Jede Zeile hier wird ein Unit-Test.
 - Wenn die Ladefläche voll ist, bleibt ein weiterer Stamm liegen.
 - Die Ladung des Fahrzeugs und das, was der Spieler trägt, sind getrennt gezählt.
 - Verkaufen im Ring bringt Ladung mal Stammpreis und leert die Ladefläche.
-- Verkaufen außerhalb des Rings tut nichts.
 - Der Spielstand merkt sich Besitz, Ladung, Ort und Richtung des Fahrzeugs.
 - Ein alter Spielstand ohne Fahrzeug lädt weiter und hat dann kein Fahrzeug.
-- Einsteigen geht nur aus höchstens 3 m Entfernung und nicht, solange ein Menü offen ist.
+- Einsteigen und Aufladen gehen nur aus der Nähe mit Blick zum Fahrzeug und nicht, solange ein
+  Menü offen ist (im Rauchtest geprüft).
 - Wer einsteigt, behält, was er trägt. Aufheben von Hand geht im Fahrzeug nicht.
 
 ## Technik
 
-- Das Fahrzeug ist ein Eintrag in `game/data/vehicles.gd` und liegt mit Szene und Skript in
-  `game/vehicles/` (siehe `docs/ARCHITEKTUR.md`, geht bei O10 und O11 von den Empfehlungen aus).
-- Besitz und Ladung sind Zustand und ohne Szene testbar. Fahren ist Darstellung.
-- Gefahren wird mit einem einfachen eigenen Fahrmodell (ein Körper, der lenkt und rutscht),
-  nicht mit simulierten Rädern. Das ist berechenbar, leicht abzustimmen und reicht für Schnee.
-- Der Spielstand bekommt den Bereich `factory.vehicles` und damit Version 2 mit Übernahme
-  alter Stände.
+- Zahlen stehen in `Balance.VEHICLE`, Besitz und Ladung in `GameState` und sind ohne Szene
+  getestet (`tests/unit/test_vehicle.gd`). `scripts/vehicle.gd` fährt und zeigt nur an.
+- Das Modell entsteht im Code wie die übrigen Formen im MVP. Eine eigene Szene und ein eigener
+  Ordner kommen, sobald O10 und O11 entschieden sind.
+- Gefahren wird mit einem einfachen eigenen Fahrmodell (ein Körper, der beschleunigt, bremst
+  und lenkt), nicht mit simulierten Rädern. Das ist berechenbar und leicht abzustimmen.
+- Der Spielstand bleibt Version 1 und bekommt drei zusätzliche Felder. Alte Stände laden weiter.
+  Der Umbau auf Bereiche (Version 2) kommt mit dem Bausystem `P3-03`.
 
 ## Nicht Teil dieser Aufgabe
 
 Tanken, Schäden, Upgrades fürs Fahrzeug, ein zweites Fahrzeug, Arbeiter, die fahren.
 Bäume umfahren oder mit dem Fahrzeug fällen.
 
-## Aufteilung (zu groß für eine Sitzung)
-
-- `P3-02a` Zustand und Regeln: kaufen, laden, verkaufen, Spielstand Version 2, mit Unit-Tests
-- `P3-02b` Fahren: einsteigen, lenken, aussteigen, Kamera
-- `P3-02c` Laden und Abladen mit sichtbaren Stämmen
-- `P3-02d` Modell, Ton, Schnee und Eintrag im Laden
-
 ## Fertig, wenn
 
-- [ ] Unit-Tests für alle Regeln sind grün
-- [ ] Rauchtest ist erweitert (kaufen, einsteigen, ein Stück fahren, laden, verkaufen) und grün
-- [ ] Bildschirmfoto-Werkzeug hat eine Aufnahme "fahrzeug"
+- [x] Unit-Tests für alle Regeln sind grün
+- [x] Rauchtest ist erweitert (kaufen, aufladen, einsteigen, fahren, verkaufen, aussteigen) und grün
+- [x] Bildschirmfoto-Werkzeug hat die Aufnahmen "fahrzeug" und "fahren"
 - [ ] Checkliste zum Selberspielen:
   - [ ] Fahren fühlt sich direkt an und bleibt nicht an jedem Baum hängen
   - [ ] Eine volle Fahrt ist klar schneller als drei Gänge mit dem großen Schlitten

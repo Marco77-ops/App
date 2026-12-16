@@ -2,7 +2,7 @@ class_name Moods
 ## Licht-Stimmungen der Welt: Sonne, Himmel, Umgebungslicht und Nebel.
 ## Angewendet werden sie von scripts/atmosphere.gd. Welche gilt, steht in DEFAULT.
 
-const DEFAULT := &"klar"
+const DEFAULT := &"abend"
 
 ## sun_height: Grad über dem Horizont. sun_turn: Himmelsrichtung der Sonne in Grad.
 const PRESETS := {

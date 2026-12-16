@@ -36,6 +36,15 @@ const CARRY: Array[Dictionary] = [
 	{"name": "CARRY_BIG_SLED", "capacity": 30, "cost": 700},
 ]
 
+## Rückewagen, das erste Fahrzeug. Tempo in Metern pro Sekunde, zum Vergleich: Rennen sind 9,5.
+## "turn" ist die Lenkung in Grad pro Sekunde bei voller Fahrt.
+const VEHICLE := {
+	"name": "VEHICLE_FORWARDER", "cost": 2500, "capacity": 60,
+	"speed": 15.0, "reverse_speed": 4.0, "acceleration": 7.0, "brake": 16.0, "turn": 75.0,
+}
+## Hier steht der Rückewagen nach dem Kauf, links neben der Zentrale.
+const VEHICLE_START := Vector3(-10.0, 0.0, 2.0)
+
 
 ## Sekunden, die ein Werkzeug für einen Baum braucht.
 static func seconds_per_tree(tool_level: int) -> float:

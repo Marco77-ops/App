@@ -1,3 +1,4 @@
+class_name Player
 extends CharacterBody3D
 ## Spielfigur in Ego-Sicht: laufen, umsehen, Bäume fällen, Stämme einsammeln, einkaufen.
 
@@ -22,6 +23,8 @@ var _shake := 0.0
 @onready var camera: Camera3D = $Camera
 @onready var ray: RayCast3D = $Camera/Ray
 @onready var tool_view: Node3D = $Camera/Tool
+@onready var carry_view: Node3D = $Ladung
+@onready var collision: CollisionShape3D = $Collision
 
 
 func _ready() -> void:
@@ -127,6 +130,22 @@ func drop_logs() -> void:
 		get_parent().add_child(log_body)
 	if count > 0:
 		Sfx.play(&"thud", -14.0, 0.2)
+
+
+## Im Fahrzeug steht die Figur still, stößt nirgends an und zeigt weder Werkzeug noch Schlitten.
+## Sie bleibt im Baum, weil Schnee und Spielstand an ihrem Ort hängen.
+func set_driving(driving: bool) -> void:
+	set_physics_process(not driving)
+	set_process_unhandled_input(not driving)
+	collision.disabled = driving
+	tool_view.visible = not driving
+	carry_view.visible = not driving
+	velocity = Vector3.ZERO
+	if driving:
+		target = null
+		tool_view.set_running(false)
+	else:
+		camera.make_current()
 
 
 func _on_impact(at: Vector3, strength: float) -> void:

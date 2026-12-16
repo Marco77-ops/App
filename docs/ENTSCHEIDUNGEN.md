@@ -30,6 +30,8 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E17 | KI-erzeugte Inhalte | Alles, was Spieler sehen, hören oder lesen und was mit KI erzeugt wurde (Bilder, Modelle, Ton, Musik, Story-Text, Übersetzung), wird in `game/assets/LIZENZEN.md` vermerkt. Code zählt nicht dazu. (Alexandros, 16.12.2026) | Steam fragt vor dem Release danach ([Content Survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey)) |
 | E18 | Richtung | Es gibt mehrere Holzarten, nicht nur Tannen. Weihnachten ist ein Touch, der sehr gefällt, aber kein Korsett: Das Spiel soll das ganze Jahr über passen und spielbar sein. "Santas Tannenfabrik" ist nur ein Arbeitstitel (siehe O5). (Alexandros, 16.12.2026) | Ein reines Weihnachtsspiel verkauft sich nur im Dezember, und der Name legt das Spiel auf Tannen fest |
 | E18 | Grafik-Treiber unter Windows | Direct3D 12 statt Vulkan (`rendering_device/driver.windows` in `project.godot`). (16.12.2026) | Godot empfiehlt das seit 4.6 und stellt neue Projekte so ein. Auf Alexandros' Intel-Grafik stürzte Vulkan mit "device was lost" ab, sobald zwei Godot-Fenster offen waren, mit Direct3D 12 nicht. |
+| E19 | Licht-Stimmung | Goldene Abendsonne als Standard. Klarer Wintertag und blaue Stunde bleiben in `game/data/moods.gd` wählbar. (Alexandros, 16.12.2026) | Aus drei Bildern nebeneinander gewählt. Erste Stufe aus O17, kostet nichts. |
+| E20 | Erstes Fahrzeug | Rückewagen mit Kran, weil man ihn aus der echten Forstarbeit kennt. Beladen wird zuerst von Hand, der Kran lädt später selbst. (Alexandros, 16.12.2026) | Fahrzeuge sollen sich an echten Maschinen orientieren. |
 
 ## Entscheidungsliste für uns drei
 

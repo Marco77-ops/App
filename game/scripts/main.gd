@@ -14,6 +14,8 @@ const AUTOSAVE_SECONDS := 20.0
 
 func _ready() -> void:
 	Atmosphere.apply(world_environment.environment, sun)
+	# Eine neu aufgebaute Welt weiß noch nicht, wo der Spieler steht. Die Zone meldet es gleich.
+	GameState.near_hut = false
 	_plant_forest()
 	_add_snow()
 	sell_zone.body_entered.connect(_on_sell_zone_entered)
@@ -28,6 +30,8 @@ func _ready() -> void:
 	GameState.sold.connect(save.unbind(1))
 	GameState.bought.connect(save.unbind(1))
 	GameState.save_requested.connect(save)
+	GameState.bought.connect(_place_vehicle.unbind(1))
+	_place_vehicle()
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 
@@ -45,7 +49,26 @@ func _notification(what: int) -> void:
 ## Stämme, die noch am Boden liegen, werden nicht gespeichert.
 func save() -> void:
 	GameState.player_position = player.global_position
+	var vehicle := _vehicle()
+	if vehicle != null:
+		GameState.vehicle_position = vehicle.global_position
+		GameState.vehicle_rotation = vehicle.rotation.y
 	GameState.save_game()
+
+
+func _vehicle() -> Vehicle:
+	return get_node_or_null("Rueckewagen") as Vehicle
+
+
+## Stellt den Rückewagen in die Welt, sobald er gekauft ist.
+func _place_vehicle() -> void:
+	if not GameState.has_vehicle or _vehicle() != null:
+		return
+	var vehicle := Vehicle.new()
+	vehicle.name = "Rueckewagen"
+	vehicle.position = GameState.vehicle_position
+	vehicle.rotation.y = GameState.vehicle_rotation
+	add_child(vehicle)
 
 
 ## Zufälliger Wald mit Mindestabstand und einer freien Lichtung um die Zentrale.
@@ -114,7 +137,9 @@ func _add_snow() -> void:
 
 
 func _on_sell_zone_entered(body: Node3D) -> void:
-	if body.is_in_group("player"):
+	if body.is_in_group("vehicle"):
+		GameState.sell_vehicle_load()
+	elif body.is_in_group("player"):
 		GameState.near_hut = true
 		GameState.sell_carried()
 		GameState.changed.emit()

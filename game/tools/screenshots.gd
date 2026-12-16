@@ -33,6 +33,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "tragen", "setup": &"_shot_carrying"},
 	{"name": "laden", "setup": &"_shot_shop"},
 	{"name": "pause", "setup": &"_shot_pause"},
+	{"name": "fahrzeug", "setup": &"_shot_vehicle"},
+	{"name": "fahren", "setup": &"_shot_driving"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 ]
 
@@ -125,6 +127,9 @@ func _reset_game() -> void:
 	var shop: CanvasLayer = _main.get_node_or_null("Laden")
 	if shop != null and shop.visible:
 		shop.call(&"close")
+	var vehicle: Vehicle = get_tree().get_first_node_in_group("vehicle")
+	if vehicle != null and GameState.driving:
+		vehicle.leave()
 	GameState.money = 0
 	GameState.carry_level = 0
 	GameState.carrying = 0
@@ -205,6 +210,40 @@ func _shot_felled() -> bool:
 		await _wait(0.1)
 	await _wait(1.0)
 	return not get_tree().get_nodes_in_group("log").is_empty()
+
+
+func _shot_vehicle() -> bool:
+	var vehicle: Vehicle = await _owned_vehicle(34)
+	if vehicle == null:
+		return false
+	var beside := vehicle.global_position + Vector3(4.5, 0.1, 6.5)
+	_place_player(beside, vehicle.global_position)
+	return true
+
+
+func _shot_driving() -> bool:
+	var vehicle: Vehicle = await _owned_vehicle(34)
+	if vehicle == null:
+		return false
+	vehicle.enter()
+	return GameState.driving
+
+
+## Sorgt dafür, dass der Rückewagen gekauft ist und an seinem Startplatz steht.
+func _owned_vehicle(logs: int) -> Vehicle:
+	if not GameState.has_vehicle:
+		GameState.money = Balance.VEHICLE["cost"]
+		GameState.buy_vehicle()
+		GameState.money = 0
+	GameState.vehicle_load = logs
+	GameState.changed.emit()
+	await _wait(0.2)
+	var vehicle: Vehicle = get_tree().get_first_node_in_group("vehicle")
+	if vehicle != null:
+		vehicle.speed = 0.0
+		vehicle.global_position = Balance.VEHICLE_START
+		vehicle.rotation.y = 0.0
+	return vehicle
 
 
 func _shot_carrying() -> bool:

@@ -86,6 +86,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - Über Stämme laufen sammelt sie ein, im gelben Ring werden sie verkauft
 - **E** im Ring: Laden öffnen und schließen
 - **G**: getragene Stämme ablegen
+- **Rückewagen** (im Laden kaufen): davorstehen und hinschauen, dann lädt **E** getragene Stämme auf
+  oder steigt ein. Im Fahrzeug: **W/S** Gas und Bremse, **A/D** lenken, **E** aussteigen.
+  Wer mit Ladung in den gelben Ring fährt, verkauft sie.
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
 

@@ -91,6 +91,11 @@ func _refresh() -> void:
 		var info := tr("SHOP_CARRY_INFO") % [tr(carry["name"]), carry["capacity"]]
 		_add_item(info, i, GameState.carry_level, carry["cost"], GameState.buy_carry)
 
+	_add_heading(tr("SHOP_VEHICLES"))
+	var vehicle: Dictionary = Balance.VEHICLE
+	var vehicle_info := tr("SHOP_VEHICLE_INFO") % [tr(vehicle["name"]), vehicle["capacity"]]
+	_add_item(vehicle_info, 0, 0 if GameState.has_vehicle else -1, vehicle["cost"], GameState.buy_vehicle)
+
 	_list.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)

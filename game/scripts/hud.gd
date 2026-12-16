@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 	_toast_time = maxf(0.0, _toast_time - delta)
 	_toast.visible = _toast_time > 0.0
 
-	var tree: Node = _player.target if _player else null
+	var tree: Node = _player.target if _player and not GameState.driving else null
 	_tree_bar.visible = tree != null
 	if tree:
 		_tree_bar.max_value = tree.MAX_HP
@@ -76,6 +76,8 @@ func _refresh() -> void:
 		tr(GameState.current_tool()["name"]),
 		GameState.trees_left, GameState.trees_total,
 	]
+	if GameState.has_vehicle:
+		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_load, Balance.VEHICLE["capacity"]]
 
 
 func _show_toast(text: String) -> void:
@@ -86,6 +88,12 @@ func _show_toast(text: String) -> void:
 func _hint_text(aiming_at_tree: bool) -> String:
 	if GameState.menu_open:
 		return ""
+	if GameState.driving:
+		return tr("HUD_HINT_DRIVE")
+	if GameState.near_vehicle:
+		if GameState.carrying > 0 and GameState.vehicle_load < Balance.VEHICLE["capacity"]:
+			return tr("HUD_HINT_LOAD")
+		return tr("HUD_HINT_ENTER")
 	if GameState.near_hut:
 		return tr("HUD_HINT_SHOP")
 	if GameState.carrying >= GameState.capacity():
