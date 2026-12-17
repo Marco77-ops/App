@@ -27,6 +27,8 @@ signal building_placed(index: int)
 signal building_worked
 
 const SAVE_VERSION := 1
+## Namenszusatz für die Kopie eines Spielstands, den diese Fassung nicht lesen kann.
+const UNREADABLE_LABEL := "unlesbar"
 const START_POSITION := Vector3(0.0, 0.1, 11.0)
 
 var money := 0
@@ -470,6 +472,12 @@ func has_save() -> bool:
 
 
 func save_game() -> void:
+	# Ein Spielstand, den diese Fassung nicht lesen kann (kaputt oder aus einer anderen Fassung),
+	# wäre mit dem ersten Speichern für immer weg. Deshalb bleibt er als Kopie daneben liegen.
+	if has_save() and not _is_readable(SaveFile.read(save_path)):
+		var copy := SaveFile.keep_copy(save_path, UNREADABLE_LABEL)
+		if copy != "":
+			push_warning("Unlesbarer Spielstand aufgehoben als %s" % copy)
 	SaveFile.write(save_path, {
 		"version": SAVE_VERSION,
 		"money": money,
@@ -498,7 +506,7 @@ func load_game() -> bool:
 	if not has_save():
 		return false
 	var data := SaveFile.read(save_path)
-	if int(data.get("version", 0)) != SAVE_VERSION:
+	if not _is_readable(data):
 		push_warning("Spielstand ist unlesbar oder veraltet und wird ignoriert.")
 		return false
 	money = int(data.get("money", 0))
@@ -536,6 +544,11 @@ func load_game() -> bool:
 	build_mode = false
 	changed.emit()
 	return true
+
+
+## Ob diese Fassung des Spiels mit dem Inhalt einer Spielstand-Datei etwas anfangen kann.
+func _is_readable(data: Dictionary) -> bool:
+	return int(data.get("version", 0)) == SAVE_VERSION
 
 
 ## Übernimmt Gebäude aus dem Spielstand. Kaputte Einträge werden gemeldet und übersprungen.

@@ -244,6 +244,27 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
     - [x] Bild `testmodus` aus dem Bildschirmfoto-Werkzeug angesehen
     - [ ] Selberspielen (Alexandros): Passen die beiden Spielstände zu dem, was du nach einer und zwei
       Stunden erwartest? Ist der eigene Spielstand nach dem Neustart unverändert da?
+- [x] `P4-10` Unlesbaren Spielstand aufheben statt überschreiben. Vorarbeit ohne sichtbare Änderung. Ohne
+  Rückfrage gebaut, während Alexandros nicht da war (17.12.2026).
+  - **Wozu:** Kann das Spiel einen Spielstand nicht lesen (Datei kaputt oder aus einer anderen Fassung),
+    startet es neu und hat ihn bisher beim ersten Speichern überschrieben, also spätestens nach
+    20 Sekunden. Phase 4 ändert den Aufbau des Spielstands (Arbeiter, Fahrzeuge, siehe
+    `docs/ARCHITEKTUR.md`). Wer danach eine ältere Fassung startet oder einen Commit zurücknimmt, hätte
+    so seinen Fortschritt verloren.
+  - **Gebaut:** Vor dem Überschreiben bleibt so eine Datei als Kopie daneben liegen:
+    `savegame_unlesbar_1.json`, bei der nächsten die nächste Nummer. Derselbe Inhalt wird nur einmal
+    aufgehoben, höchstens 20 Kopien. Lesbare Spielstände werden wie bisher einfach überschrieben.
+  - **Bewusst ausgelassen:** Ein Hinweis im Spiel ("Dein Spielstand konnte nicht gelesen werden"), der
+    braucht Text und einen Platz im Hauptmenü. Alte Spielstände umrechnen (`P7-06`). Der Umbau des
+    Spielstands auf Bereiche (Version 2), der kommt mit dem, was ihn braucht. Regelmäßige Sicherungen
+    lesbarer Spielstände.
+  - Geändert: `game_state.gd` (neun Zeilen in `save_game` und `load_game`, Spielstand bleibt Version 1),
+    `save_file.gd` (neue Funktion `keep_copy`). Der Rauchtest ist nicht erweitert, weil in der Welt
+    nichts dazukommt.
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`.
+  - Fertig, wenn:
+    - [x] Unit-Tests sind grün (`test_save_keep.gd`): kaputte Datei, andere Fassung, lesbarer Stand,
+      erste Datei, nächste Nummer, gleicher Inhalt, alle Nummern vergeben
 - [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
 - [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
 - [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk

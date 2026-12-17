@@ -151,6 +151,10 @@ beim Schließen. Die Datei liegt unter
 startet man im Hauptmenü. Die Einstellungen liegen daneben in `settings.json`,
 der Spielstand des Testmodus in `savegame_test.json`.
 
+Kann das Spiel einen Spielstand nicht lesen (Datei kaputt oder aus einer anderen Fassung des Spiels),
+fängt es neu an. Die alte Datei bleibt dann als `savegame_unlesbar_1.json` daneben liegen, bevor
+sie überschrieben wird.
+
 ## Tests und Werkzeuge
 
 Ein Befehl prüft Import, Unit-Tests (GUT, unter `tests/unit/`) und den Rauchtest:
