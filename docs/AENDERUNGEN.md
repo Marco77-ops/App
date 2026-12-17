@@ -10,6 +10,7 @@ Revert lässt sich selbst wieder zurücknehmen.
 
 | Datum | Aufgabe | Commit | Was dazukam | Was bewusst wegblieb | Zurücknehmen |
 |-------|---------|--------|-------------|----------------------|--------------|
+| 17.12.2026 | `P3-16` Schlitten abstellen | `8f89caa` | Taste R stellt den Schlitten samt Ladung ab und nimmt ihn aus der Nähe wieder. Hinweise unten im Bild, Zeile "Schlitten (abgestellt): 6 / 10" oben links, Ort und Ladung im Spielstand. Spec: `docs/specs/schlitten.md`. | Stämme vom Boden direkt auf den abgestellten Schlitten laden. Schlitten an den Rückewagen hängen. Ein Symbol, das zum vergessenen Schlitten führt. Frei belegbare Tasten. | `git revert 8f89caa`. Ein Spielstand mit abgestelltem Schlitten lädt danach normal, die Ladung auf dem Schlitten geht dabei verloren. |
 | 17.12.2026 | `P3-10` Belohnungsmomente | `d73dddc` | Nächstes Ziel unter dem Kontostand (Icon, Balken, "45 / 60 €", gold und Ton bei "kaufbar"). Zahltag beim Verkauf (Erlös tickt in Schritten, Summe am Ende). Spec: `docs/specs/belohnung.md`, Entscheidung E23. | Prämien für Zwischenziele beim Fällen (greift O14 vor). Ziele außerhalb des Ladens. Der kleine Text "+15 €" beim Verkauf ist entfallen. | `git revert d73dddc`. Einzeln abschalten: siehe "Zurücknehmen" in der Spec. Danach in `docs/PLAN.md` den Haken bei P3-10 und in `docs/ENTSCHEIDUNGEN.md` E23 prüfen, der Revert nimmt beides mit zurück. |
 | 17.12.2026 | `P3-15` Laden als Stufenleiter | `8f9b29f` | Laden mit fünf Reihen, Icons und Rückmeldung beim Kauf (E22). | Siehe `docs/PLAN.md` bei P3-15. | `git revert 8f9b29f`. Achtung: P3-10 benutzt `shop_model.gd` und die Icons aus diesem Commit, also vorher P3-10 zurücknehmen. |
 
@@ -18,6 +19,9 @@ Revert lässt sich selbst wieder zurücknehmen.
 Entscheidungen, die eine KI getroffen hat, während niemand zum Fragen da war. Jede lässt sich einzeln
 ändern, ohne die Aufgabe zurückzunehmen. Die Liste mit Begründung steht in der jeweiligen Spec.
 
+- `P3-16`: sechs Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/schlitten.md`
+  (dass der Schlitten gemeint war, Taste R, Hinweis steht dauerhaft unten, Ladung bleibt auf dem Schlitten,
+  Nehmen nur aus der Nähe, kein Symbol zum Wiederfinden). Die Aufgabe stand im Plan als "erst nachfragen".
 - `P3-10`: fünf Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/belohnung.md`
   (welches Ziel gezeigt wird, kaufbares Ziel bleibt stehen, "+15 €" entfällt, Pulsieren nur dreimal,
   Platz der Anzeige).
