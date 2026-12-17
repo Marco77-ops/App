@@ -10,7 +10,7 @@ Was heute schon so gebaut ist, steht in der Spalte "Heute".
 |---------|---------|----------|-------|
 | **Daten** | Was es gibt und was es kostet: Waren, Werkzeuge, Gebäude, Fahrzeuge, Texte | `game/data/` | `balance.gd`, `texte.csv` |
 | **Zustand** | Was der Spieler gerade hat: Geld, Lager, gebaute Gebäude, Fortschritt | Autoloads `GameState`, später `Factory` | `game_state.gd` |
-| **Simulation** | Rechnet weiter: Produktion, Aufträge der Arbeiter. Reine Rechnung ohne Szenen | `game/scripts/sim/` | noch nichts |
+| **Simulation** | Rechnet weiter: Produktion, Aufträge der Arbeiter. Reine Rechnung ohne Szenen | `game/scripts/sim/` | `factory_sim.gd` (Gebäude), `forest_plan.gd` (wo Bäume stehen) |
 | **Darstellung** | Zeigt den Zustand und nimmt Eingaben an | Szenen und ihre Skripte | `hud.gd`, `shop.gd`, `menu.gd` |
 
 Die Regel dahinter: **Daten und Simulation kennen keine Szenen.** Sie lassen sich deshalb

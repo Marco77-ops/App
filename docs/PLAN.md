@@ -207,6 +207,22 @@ und verdient spürbar mehr als mit Langholz.
 
 Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
 
+- [x] `P4-09` Waldplan als Daten. Vorarbeit ohne sichtbare Änderung, legt keine Richtung fest. Ohne Rückfrage
+  gebaut, während Alexandros nicht da war (17.12.2026).
+  - **Gebaut:** Wo welcher Baum steht, wie groß er ist und ob er golden ist, rechnet
+    `game/scripts/sim/forest_plan.gd` allein aus dem Startwert der Welt aus. `main.gd` pflanzt nur noch
+    danach. Dazu `ForestPlan.nearest`: die Bäume, die einem Punkt am nächsten stehen.
+  - **Wozu:** Die Testspielstände aus `P4-08` brauchen einen Kahlschlag um die Zentrale, und Arbeiter
+    (`P4-01`) müssen wissen, wo Bäume stehen, ohne die Szene zu fragen (siehe `docs/ARCHITEKTUR.md`).
+  - **Bewusst ausgelassen:** Welche Bäume noch stehen, als eigene Liste in `GameState` (kommt mit dem,
+    der es braucht). Bäume als MultiMesh. Ein Umzug von `main.gd`.
+  - Geändert: `main.gd` (nur `_plant_forest`). Der Wald ist Baum für Baum derselbe wie vorher, geprüft für
+    vier Startwerte. Ein Unit-Test hält drei Bäume des alten Walds fest, damit das so bleibt.
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`.
+  - Fertig, wenn:
+    - [x] Unit-Tests sind grün (`test_forest_plan.gd`), der Rauchtest pflanzt und fällt wie bisher
+    - [x] Der Wald alter Spielstände steht unverändert (Vergleich alt gegen neu, vier Startwerte, alle
+      380 Bäume samt Stümpfen)
 - [ ] `P4-08` Abkürzungen zum Testen: Geld geben, Zeit vorspulen, fertige Spielstände für Stunde
   eins und zwei. Sonst beginnt jeder Test bei der Nagelfeile. Nur in Entwickler-Builds.
 - [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse

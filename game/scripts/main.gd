@@ -136,55 +136,33 @@ func _start_build(type: String) -> void:
 	add_child(build)
 
 
-## Zufälliger Wald mit Mindestabstand und einer freien Lichtung um die Zentrale.
-## Der Zufall hängt nur an GameState.world_seed, damit derselbe Spielstand denselben
-## Wald ergibt. Schon gefällte Bäume werden nur als Stumpf gepflanzt.
+## Pflanzt den Wald nach dem Plan aus ForestPlan. Der hängt nur an GameState.world_seed, damit
+## derselbe Spielstand denselben Wald ergibt. Schon gefällte Bäume werden nur als Stumpf gepflanzt.
 func _plant_forest() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = GameState.world_seed
-	# Eigener Zufall für Gold, damit sich der Wald alter Spielstände nicht verschiebt.
-	var gold_rng := RandomNumberGenerator.new()
-	gold_rng.seed = GameState.world_seed + 2
+	var plan := ForestPlan.trees(GameState.world_seed)
 	var gold_total := 0
 	var gold_found := 0
 	var left := 0
-	var spots: Array[Vector2] = []
-	var half := Balance.WORLD_SIZE / 2.0
-	var tries := 0
-	while spots.size() < Balance.TREE_COUNT and tries < Balance.TREE_COUNT * 100:
-		tries += 1
-		var spot := Vector2(rng.randf_range(-half, half), rng.randf_range(-half, half))
-		if spot.length() < Balance.CLEARING_RADIUS:
-			continue
-		var free := true
-		for other in spots:
-			if spot.distance_to(other) < Balance.MIN_TREE_DISTANCE:
-				free = false
-				break
-		if not free:
-			continue
-		spots.append(spot)
-		var index := spots.size() - 1
-		var size := rng.randf_range(0.8, 1.5)
-		var variant := rng.randi() % LowPoly.FIR_VARIANTS.size()
+	for index in plan.size():
+		var entry := plan[index]
+		var spot: Vector2 = entry["spot"]
 		var at := Vector3(spot.x, 0.0, spot.y)
-		var golden := gold_rng.randf() < Balance.GOLD_TREE_CHANCE
-		if golden:
+		if entry["golden"]:
 			gold_total += 1
 		if GameState.felled.has(index):
-			if golden:
+			if entry["golden"]:
 				gold_found += 1
-			forest.add_child(LowPoly.make_stump(at, size))
+			forest.add_child(LowPoly.make_stump(at, entry["size"]))
 			continue
 		left += 1
 		var tree: Node3D = TREE_SCENE.instantiate()
 		tree.index = index
-		tree.size = size
-		tree.variant = variant
-		tree.golden = golden
+		tree.size = entry["size"]
+		tree.variant = entry["shape"] % LowPoly.FIR_VARIANTS.size()
+		tree.golden = entry["golden"]
 		tree.position = at
 		forest.add_child(tree)
-	GameState.register_trees(spots.size(), left)
+	GameState.register_trees(plan.size(), left)
 	GameState.register_gold(gold_total, gold_found)
 
 
