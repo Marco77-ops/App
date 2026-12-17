@@ -98,6 +98,14 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
 
+### Testmodus (nur für uns, Spieler bekommen ihn nicht)
+
+**F1** schaltet ihn ein und aus, oben rechts stehen dann die Tasten: **1** gibt 1.000 €, **2** spult
+vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei". Ab der ersten
+Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
+nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffentlichung abschaltet:
+`docs/specs/testabkuerzungen.md`.
+
 ## Aufbau
 
 | Pfad | Inhalt |
@@ -132,6 +140,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |
 | `assets/icons/` | Icons für den Laden als SVG, selbst gezeichnet (siehe `assets/LIZENZEN.md`) |
+| `scripts/dev_tools.gd`, `scripts/dev_overlay.gd` | Testmodus: Regeln der Abkürzungen (Geld, Vorspulen, fertige Spielstände) und ihre Tasten und Anzeige. Nur in Entwickler-Builds |
 | `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
 
 ## Spielstand
@@ -139,7 +148,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 Das Spiel speichert automatisch alle 20 Sekunden, nach jedem Verkauf und Kauf und
 beim Schließen. Die Datei liegt unter
 `%APPDATA%\Godot\app_userdata\Santas Tannenfabrik\savegame.json`. Ein neues Spiel
-startet man im Hauptmenü. Die Einstellungen liegen daneben in `settings.json`.
+startet man im Hauptmenü. Die Einstellungen liegen daneben in `settings.json`,
+der Spielstand des Testmodus in `savegame_test.json`.
 
 ## Tests und Werkzeuge
 

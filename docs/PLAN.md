@@ -223,8 +223,27 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
     - [x] Unit-Tests sind grün (`test_forest_plan.gd`), der Rauchtest pflanzt und fällt wie bisher
     - [x] Der Wald alter Spielstände steht unverändert (Vergleich alt gegen neu, vier Startwerte, alle
       380 Bäume samt Stümpfen)
-- [ ] `P4-08` Abkürzungen zum Testen: Geld geben, Zeit vorspulen, fertige Spielstände für Stunde
-  eins und zwei. Sonst beginnt jeder Test bei der Nagelfeile. Nur in Entwickler-Builds.
+- [x] `P4-08` Abkürzungen zum Testen: Geld geben, Zeit vorspulen, fertige Spielstände für Stunde
+  eins und zwei. Sonst beginnt jeder Test bei der Nagelfeile. Nur in Entwickler-Builds. Ohne Rückfrage
+  gebaut, während Alexandros nicht da war. Spec mit allem, was dabei entschieden wurde:
+  `docs/specs/testabkuerzungen.md`.
+  - **Gebaut:** **F1** schaltet den Testmodus ein, oben rechts stehen dann die Tasten: **1** gibt 1.000 €,
+    **2** spult vierfach vor, **3** und **4** laden die Spielstände "Stunde eins" und "Stunde zwei".
+    Ohne F1 tut keine dieser Tasten etwas. Ab der ersten Abkürzung speichert das Spiel in
+    `savegame_test.json`, der echte Spielstand bleibt, wie er war.
+  - **Für Spieler aus:** Ein Export ohne Debug enthält den Testmodus nicht. Dazu gibt es den Schalter
+    `ENABLED` in `game/scripts/dev_tools.gd`.
+  - **Bewusst ausgelassen:** Testspielstand nach dem Beenden weiterspielen, eigene Vorlagen, Zeitsprung
+    um einen festen Betrag, weitere Abkürzungen, ein Menü zum Anklicken.
+  - Geändert: `main.gd` (fünf Zeilen, hängt die Anzeige nur in Entwickler-Builds ein). `game_state.gd`,
+    `main.tscn` und `project.godot` sind unberührt. Regeln in `game/scripts/dev_tools.gd`, Tasten und
+    Anzeige in `game/scripts/dev_overlay.gd`.
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`.
+  - Fertig, wenn:
+    - [x] Unit-Tests für alle Regeln sind grün (`test_dev_tools.gd`), der Rauchtest prüft Tasten und Spielstand
+    - [x] Bild `testmodus` aus dem Bildschirmfoto-Werkzeug angesehen
+    - [ ] Selberspielen (Alexandros): Passen die beiden Spielstände zu dem, was du nach einer und zwei
+      Stunden erwartest? Ist der eigene Spielstand nach dem Neustart unverändert da?
 - [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
 - [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
 - [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk
@@ -271,6 +290,7 @@ Fertig, wenn: Fünf fremde Testspieler spielen ohne Hilfe bis zum Ende.
 - [ ] `P7-04` Steam-Funktionen: Erfolge, Cloud-Speicherstände
 - [ ] `P7-07` Automatischer Build für Steam. Dafür muss `export_presets.cfg` ins Repo und aus
   `game/.gitignore` heraus. Zugangsdaten stehen seit Godot 4.1 nicht mehr in dieser Datei.
+  Der Build muss ohne Debug exportieren (`--export-release`), sonst ist der Testmodus aus `P4-08` drin.
 - [ ] `P7-05` Release oder Early Access
 
 ## Was bewusst nicht geplant ist

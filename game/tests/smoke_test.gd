@@ -7,6 +7,8 @@ const MAIN_SCENE := preload("res://scenes/main.tscn")
 const LOG_SCENE := preload("res://scenes/log.tscn")
 ## Eigene Datei, damit der Test den echten Spielstand nicht anfasst.
 const TEST_SAVE := "user://smoke_test_save.json"
+## Eigene Datei für den Testmodus, damit auch dessen Spielstand unberührt bleibt.
+const TEST_DEV_SAVE := "user://smoke_test_dev_save.json"
 const TEST_SEED := 20261216
 
 var _failed := false
@@ -295,10 +297,55 @@ func _ready() -> void:
 		golden_tree.take_damage(golden_tree.MAX_HP, golden_tree.global_position + Vector3(0, 0, 2))
 		_check(GameState.money == money_before + Balance.GOLD_TREE_BONUS and GameState.gold_found == 1,
 				"Goldene Tanne bringt den Bonus und zählt mit")
+	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")
 	get_tree().quit(1 if _failed else 0)
+
+
+## Abkürzungen zum Testen (docs/specs/testabkuerzungen.md): ohne Testmodus tut keine Taste etwas,
+## mit ihm gibt es Geld und Tempo, und ein fertiger Spielstand baut die Welt dazu auf.
+func _check_dev_tools(main: Node) -> void:
+	DevTools.reset()
+	DevTools.test_save_path = TEST_DEV_SAVE
+	var overlay: DevOverlay = main.get_node_or_null("Testmodus")
+	_check(overlay != null and not overlay.visible, "Testmodus ist da und zeigt nichts, solange er aus ist")
+	if overlay == null:
+		return
+	var money := GameState.money
+	_check(not overlay.press(KEY_1) and GameState.money == money and GameState.save_path == TEST_SAVE,
+			"Ohne Testmodus tun die Abkürzungen nichts")
+	overlay.press(KEY_F1)
+	_check(DevTools.active and overlay.visible, "F1 schaltet den Testmodus ein und zeigt ihn an")
+	overlay.press(KEY_1)
+	_check(GameState.money == money + DevTools.MONEY_STEP and GameState.save_path == TEST_DEV_SAVE,
+			"Abkürzung gibt Geld, gespeichert wird ab jetzt in die Testdatei")
+	overlay.press(KEY_2)
+	_check(is_equal_approx(Engine.time_scale, DevTools.FAST_FORWARD), "Vorspulen läuft")
+	overlay.press(KEY_F1)
+	_check(not DevTools.active and is_equal_approx(Engine.time_scale, 1.0) and overlay.visible,
+			"F1 schaltet aus, das Tempo ist wieder normal, der Hinweis auf den Testspielstand bleibt")
+
+	# Die Taste selbst lädt die Szene neu. Das ginge hier nicht, weil der Rauchtest die Szene ist.
+	DevTools.toggle(true)
+	var preset := DevTools.PRESETS[1]
+	_check(DevTools.load_preset(1), "Fertiger Spielstand geladen (%s)" % preset["name"])
+	main.queue_free()
+	await _frames(2)
+	GameMenu.skip_main_menu = true
+	var world := MAIN_SCENE.instantiate()
+	add_child(world)
+	await _frames(3)
+	_check(GameState.trees_left == GameState.trees_total - int(preset["felled"]),
+			"Welt des Spielstands steht: %d Bäume gefällt" % preset["felled"])
+	_check(get_tree().get_nodes_in_group("building").size() == 1
+			and get_tree().get_first_node_in_group("vehicle") != null,
+			"Sägewerk und Rückewagen des Spielstands stehen in der Welt")
+	DevTools.reset()
+	GameState.save_path = TEST_SAVE
+	if FileAccess.file_exists(TEST_DEV_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_DEV_SAVE))
 
 
 func _spawn_log(world: Node, at: Vector3) -> RigidBody3D:

@@ -50,6 +50,11 @@ func _ready() -> void:
 	add_child(factory)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
+	# Abkürzungen zum Testen. In einer Fassung für Spieler gibt es sie nicht (dev_tools.gd).
+	if DevTools.allowed():
+		var dev := DevOverlay.new()
+		dev.name = "Testmodus"
+		add_child(dev)
 
 
 func _apply_settings() -> void:

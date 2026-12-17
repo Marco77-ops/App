@@ -14,6 +14,8 @@ const MAIN_SCENE := preload("res://scenes/main.tscn")
 const LOG_SCENE := preload("res://scenes/log.tscn")
 const TOOL_SAVE := "user://screenshot_tool_save.json"
 const TOOL_SETTINGS := "user://screenshot_tool_settings.json"
+## Eigener Ordner, damit die Anzeige des Testmodus den echten Dateinamen zeigt, ohne die echte Datei anzufassen.
+const TOOL_DEV_SAVE := "user://screenshot_tool/savegame_test.json"
 const OUTPUT_DIR := "res://screenshots"
 const IMAGE_SIZE := Vector2i(1280, 720)
 ## Fester Startwert, damit der Wald auf jedem Bild und jedem Rechner gleich aussieht.
@@ -49,6 +51,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 	# Steht am Ende, weil danach Stämme neben dem Rückewagen liegen bleiben können.
 	{"name": "kran", "setup": &"_shot_crane"},
+	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
+	{"name": "testmodus", "setup": &"_shot_test_mode"},
 ]
 
 var _main: Node3D
@@ -123,6 +127,7 @@ func _build_world(with_main_menu: bool) -> void:
 		_main.queue_free()
 		await _wait(0.5)
 	get_tree().paused = false
+	_leave_test_mode()
 	GameState.new_game()
 	GameState.world_seed = WORLD_SEED
 	GameMenu.skip_main_menu = not with_main_menu
@@ -143,6 +148,7 @@ func _reset_game() -> void:
 	var vehicle: Vehicle = get_tree().get_first_node_in_group("vehicle")
 	if vehicle != null and GameState.driving:
 		vehicle.leave()
+	_leave_test_mode()
 	GameState.money = 0
 	GameState.carry_level = 0
 	GameState.hut_level = 0
@@ -151,6 +157,12 @@ func _reset_game() -> void:
 	GameState.sled_load = 0
 	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
+
+
+## Der Testmodus speichert in eine eigene Datei. Für die übrigen Bilder gilt wieder die des Werkzeugs.
+func _leave_test_mode() -> void:
+	DevTools.reset()
+	GameState.save_path = TOOL_SAVE
 
 
 func _settle() -> void:
@@ -178,9 +190,10 @@ func _place_player(at: Vector3, look_target: Vector3) -> void:
 
 
 func _cleanup() -> void:
-	for file: String in [TOOL_SAVE, TOOL_SETTINGS]:
+	for file: String in [TOOL_SAVE, TOOL_SETTINGS, TOOL_DEV_SAVE]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TOOL_DEV_SAVE.get_base_dir()))
 
 
 # --- Die einzelnen Situationen. Jede gibt true zurück, wenn sie hergestellt werden konnte. ---
@@ -422,3 +435,21 @@ func _shot_pause() -> bool:
 	_place_player(GameState.START_POSITION, Vector3.ZERO)
 	menu.open_pause()
 	return menu.page == GameMenu.Page.PAUSE
+
+
+## Testmodus mit dem fertigen Spielstand "Stunde zwei": Kahlschlag, Sägewerk und Rückewagen stehen,
+## oben rechts die Anzeige mit den Tasten (docs/specs/testabkuerzungen.md).
+func _shot_test_mode() -> bool:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TOOL_DEV_SAVE.get_base_dir()))
+	DevTools.reset()
+	DevTools.test_save_path = TOOL_DEV_SAVE
+	if not DevTools.toggle(true) or not DevTools.load_preset(1):
+		return false
+	_main.queue_free()
+	await _wait(0.5)
+	GameMenu.skip_main_menu = true
+	_main = MAIN_SCENE.instantiate()
+	add_child(_main)
+	await _wait(0.5)
+	_place_player(Vector3(2.0, 0.1, 16.0), Vector3(DevTools.SAWMILL_SPOT.x * 0.5, 0.0, DevTools.SAWMILL_SPOT.y))
+	return _main.get_node_or_null("Testmodus") != null
