@@ -152,3 +152,56 @@ func test_vehicle_is_worth_it() -> void:
 	assert_gt(Balance.VEHICLE["capacity"], Balance.CARRY[-1]["capacity"], "lädt mehr als der größte Schlitten")
 	assert_gt(Balance.VEHICLE["speed"], 9.5, "ist schneller als Rennen")
 	assert_gt(Balance.VEHICLE["cost"], Balance.TOOLS[-1]["cost"], "ist das Ziel nach der Kettensäge")
+
+# Kran lädt selbst auf (P3-11), Regeln aus docs/specs/kran.md.
+
+func test_crane_does_nothing_without_vehicle() -> void:
+	assert_false(GameState.crane_can_work(0.0))
+	assert_false(GameState.crane_load())
+	assert_eq(GameState.vehicle_load, 0)
+
+
+func test_crane_loads_exactly_one_log_and_reports() -> void:
+	_own_vehicle()
+	watch_signals(GameState)
+	assert_true(GameState.crane_can_work(0.0))
+	assert_true(GameState.crane_load())
+	assert_eq(GameState.vehicle_load, 1)
+	assert_signal_emitted(GameState, "changed")
+
+
+func test_crane_leaves_carried_logs_alone() -> void:
+	_own_vehicle()
+	GameState.carrying = 2
+	GameState.crane_load()
+	assert_eq(GameState.carrying, 2)
+
+
+func test_crane_stops_when_vehicle_is_full() -> void:
+	_own_vehicle()
+	GameState.vehicle_load = Balance.VEHICLE["capacity"]
+	assert_false(GameState.crane_can_work(0.0))
+	assert_false(GameState.crane_load())
+	assert_eq(GameState.vehicle_load, Balance.VEHICLE["capacity"])
+
+
+func test_crane_counts_boards_as_used_space() -> void:
+	_own_vehicle()
+	GameState.vehicle_load = Balance.VEHICLE["capacity"] - 1
+	GameState.vehicle_boards = 1
+	assert_false(GameState.crane_can_work(0.0))
+	assert_false(GameState.crane_load())
+
+
+func test_crane_rests_while_driving() -> void:
+	_own_vehicle()
+	var limit: float = Balance.VEHICLE["crane_max_speed"]
+	assert_true(GameState.crane_can_work(limit))
+	assert_false(GameState.crane_can_work(limit + 0.1), "vorwärts")
+	assert_false(GameState.crane_can_work(-limit - 0.1), "rückwärts")
+
+
+func test_crane_numbers_make_sense() -> void:
+	assert_gt(Balance.VEHICLE["crane_reach"], 3.0, "reicht über die eigene Länge hinaus")
+	assert_gt(Balance.VEHICLE["crane_seconds"], 0.0)
+	assert_lt(Balance.VEHICLE["crane_max_speed"], Balance.VEHICLE["reverse_speed"], "Rangieren zählt als Fahren")

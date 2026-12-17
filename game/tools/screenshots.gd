@@ -11,6 +11,7 @@ extends Node
 ## Das Werkzeug fasst weder den echten Spielstand noch die echten Einstellungen an.
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const LOG_SCENE := preload("res://scenes/log.tscn")
 const TOOL_SAVE := "user://screenshot_tool_save.json"
 const TOOL_SETTINGS := "user://screenshot_tool_settings.json"
 const OUTPUT_DIR := "res://screenshots"
@@ -46,6 +47,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "zentrale_ausgebaut", "setup": &"_shot_hut_level"},
 	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
+	# Steht am Ende, weil danach Stämme neben dem Rückewagen liegen bleiben können.
+	{"name": "kran", "setup": &"_shot_crane"},
 ]
 
 var _main: Node3D
@@ -241,6 +244,22 @@ func _shot_driving() -> bool:
 		return false
 	vehicle.enter()
 	return GameState.driving
+
+
+## Kran bei der Arbeit: Neben dem stehenden Rückewagen liegen Stämme, einer schwebt zur Ladefläche.
+## Es sind so viele, dass der Kran während der Aufnahme sicher noch beschäftigt ist.
+func _shot_crane() -> bool:
+	var vehicle: Vehicle = await _owned_vehicle(8)
+	if vehicle == null:
+		return false
+	for i in 14:
+		var log_body: RigidBody3D = LOG_SCENE.instantiate()
+		log_body.position = vehicle.global_position \
+				+ Vector3(3.0 + (i % 4) * 0.8, 0.4, 0.5 + floorf(i / 4.0) * 1.3)
+		_main.add_child(log_body)
+	_place_player(vehicle.global_position + Vector3(6.5, 0.1, 8.0),
+			vehicle.global_position + Vector3(1.0, 0.0, 1.0))
+	return true
 
 
 ## Sorgt dafür, dass der Rückewagen gekauft ist und an seinem Startplatz steht.

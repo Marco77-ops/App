@@ -90,6 +90,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Rückewagen** (im Laden kaufen): davorstehen und hinschauen, dann lädt **E** getragene Stämme auf
   oder steigt ein. Im Fahrzeug: **W/S** Gas und Bremse, **A/D** lenken, **E** aussteigen.
   Wer mit Ladung in den gelben Ring fährt, verkauft sie.
+  Steht der Rückewagen, lädt sein Kran von selbst auf, was im Umkreis von 7 m am Boden liegt.
 - **Sägewerk** (im Laden wählen): Der Umriss zeigt den Bauplatz, grün heißt frei. **Linksklick** baut,
   **Mausrad** dreht, **Rechtsklick** bricht ab. Am Sägewerk gibt **E** Stämme ab oder nimmt Bretter mit.
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller

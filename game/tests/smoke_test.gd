@@ -4,6 +4,7 @@ extends Node
 ## Endet mit Exit-Code 0 bei Erfolg und 1 bei einem Fehler.
 
 const MAIN_SCENE := preload("res://scenes/main.tscn")
+const LOG_SCENE := preload("res://scenes/log.tscn")
 ## Eigene Datei, damit der Test den echten Spielstand nicht anfasst.
 const TEST_SAVE := "user://smoke_test_save.json"
 const TEST_SEED := 20261216
@@ -169,6 +170,33 @@ func _ready() -> void:
 	reloaded.save()
 	_check(GameState.vehicle_position.distance_to(vehicle.global_position) < 0.1, "Spielstand kennt den Ort des Rückewagens")
 
+	# Kran: Der stehende Rückewagen lädt selbst auf, was in Reichweite liegt (docs/specs/kran.md).
+	# Der Spieler steht weit weg, damit nicht er die Stämme aufhebt.
+	var ring_spot := vehicle.global_position
+	var crane_wait: float = Balance.VEHICLE["crane_seconds"] + 0.6
+	vehicle.global_position = Balance.VEHICLE_START
+	driver.global_position = Balance.VEHICLE_START + Vector3(0.0, 0.1, -10.0)
+	await _frames(3)
+	var beside := Balance.VEHICLE_START + Vector3(-2.5, 0.4, 0.0)
+	var near_log := _spawn_log(reloaded, beside)
+	var far_log := _spawn_log(reloaded,
+			Balance.VEHICLE_START + Vector3(0.0, 0.4, Balance.VEHICLE["crane_reach"] + 3.0))
+	await get_tree().create_timer(crane_wait).timeout
+	_check(GameState.vehicle_load == 1 and not is_instance_valid(near_log),
+			"Kran hat den Stamm in Reichweite aufgeladen")
+	_check(is_instance_valid(far_log) and far_log.is_in_group("log"),
+			"Stamm außerhalb der Reichweite bleibt liegen")
+	GameState.vehicle_load = Balance.VEHICLE["capacity"]
+	var extra_log := _spawn_log(reloaded, beside)
+	await get_tree().create_timer(crane_wait).timeout
+	_check(is_instance_valid(extra_log) and GameState.vehicle_load == Balance.VEHICLE["capacity"],
+			"Voller Rückewagen lässt den Stamm liegen")
+	extra_log.queue_free()
+	far_log.queue_free()
+	GameState.vehicle_load = 0
+	vehicle.global_position = ring_spot
+	await _frames(3)
+
 	# Sägewerk: Bauplatz aussuchen, bauen, Stämme abgeben, sägen lassen, Bretter verkaufen.
 	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
 	GameState.money = mill["cost"]
@@ -271,6 +299,13 @@ func _ready() -> void:
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")
 	get_tree().quit(1 if _failed else 0)
+
+
+func _spawn_log(world: Node, at: Vector3) -> RigidBody3D:
+	var log_body: RigidBody3D = LOG_SCENE.instantiate()
+	log_body.position = at
+	world.add_child(log_body)
+	return log_body
 
 
 func _frames(count: int) -> void:

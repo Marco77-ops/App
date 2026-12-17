@@ -170,8 +170,22 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   fahren, Stämme von Hand aufladen, im Ring verkaufen. Spec in `docs/specs/fahrzeug.md`.
   Geändert: `game_state.gd` (Fahrzeug-Zustand, Spielstand bleibt Version 1). Noch offen und als
   `P3-11` notiert: Motor-Ton, Schnee hinter den Rädern, Kran bewegen. Selberspielen steht aus.
-- [ ] `P3-11` Rückewagen-Feinschliff: Motor-Ton und Schnee hinter den Rädern sind drin (im Code erzeugter
-  Ton, wie die übrigen Töne ein Platzhalter). Offen: Kran lädt selbst auf
+- [x] `P3-11` Rückewagen-Feinschliff: Motor-Ton und Schnee hinter den Rädern sind drin (im Code erzeugter
+  Ton, wie die übrigen Töne ein Platzhalter). Der Kran lädt jetzt selbst auf. Ohne Rückfrage gebaut, während
+  Alexandros nicht da war. Spec mit allem, was dabei entschieden wurde: `docs/specs/kran.md`.
+  - **Gebaut:** Steht der Rückewagen, holt sich der Kran jeden Stamm, der im Umkreis von 7 m am Boden liegt,
+    einen alle halbe Sekunde. Der Ausleger schwenkt hin, der Stamm schwebt im Bogen auf die Ladefläche. Das
+    geht auch, wenn der Spieler ausgestiegen ist und daneben fällt. Beim Fahren ruht der Kran.
+  - **Bewusst ausgelassen:** Kran selbst steuern, Seil oder Greifer bis zum Boden, Abladen mit dem Kran,
+    ein Schalter für den Kran, ein eigener Kran-Ton.
+  - Geändert: `game_state.gd` (zwei kleine Regeln, Spielstand unverändert), `vehicle.gd`, `balance.gd`
+    (drei Zahlen für den Kran in `VEHICLE`).
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`.
+  - Fertig, wenn:
+    - [x] Unit-Tests für die Regeln sind grün (`test_vehicle.gd`), der Rauchtest lädt mit dem Kran
+    - [x] Bild `kran` aus dem Bildschirmfoto-Werkzeug angesehen
+    - [ ] Selberspielen (Alexandros): Fühlen sich 7 m und eine halbe Sekunde je Stamm nach Hilfe an und
+      nicht nach Zauberei? Nervt der Ton bei einer vollen Ladung?
 - [x] `P3-03` Bausystem: Gebäude auf dem Kahlschlag frei platzieren, mit grünem oder rotem Umriss (E21).
   Spec für P3-03 bis P3-05 in `docs/specs/saegewerk.md`. Geändert: `game_state.gd`. Noch nicht drin:
   abreißen, versetzen, mehrere Gebäude derselben Art.

@@ -41,6 +41,8 @@ const CARRY: Array[Dictionary] = [
 const VEHICLE := {
 	"name": "VEHICLE_FORWARDER", "cost": 2500, "capacity": 60,
 	"speed": 15.0, "reverse_speed": 4.0, "acceleration": 7.0, "brake": 16.0, "turn": 75.0,
+	# Kran: Umkreis in Metern, Sekunden je Stamm und bis zu welchem Tempo der Wagen als stehend gilt.
+	"crane_reach": 7.0, "crane_seconds": 0.5, "crane_max_speed": 0.5,
 }
 ## Hier steht der Rückewagen nach dem Kauf, links neben der Zentrale.
 const VEHICLE_START := Vector3(-10.0, 0.0, 2.0)

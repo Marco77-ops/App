@@ -12,6 +12,7 @@ in dem sich das Spiel nach Maschine statt nach Muskelkraft anfühlt.
 
 1. **Rückewagen mit Kran**, also das, was im echten Wald fährt und was man kennt.
 2. **Beladen zuerst von Hand.** Der Kran ist vorerst Zierde und lädt später selbst (`P3-11`).
+   Stand 17.12.2026: Der Kran lädt jetzt selbst, von Hand geht es weiterhin. Spec: `docs/specs/kran.md`.
 
 ## So funktioniert es
 

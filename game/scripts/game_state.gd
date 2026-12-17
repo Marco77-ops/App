@@ -291,6 +291,21 @@ func load_vehicle() -> int:
 	return count + boards
 
 
+## Ob der Kran gerade arbeiten darf: Rückewagen da, Platz frei, und er steht.
+func crane_can_work(vehicle_speed: float) -> bool:
+	return has_vehicle and vehicle_used() < Balance.VEHICLE["capacity"] \
+			and absf(vehicle_speed) <= Balance.VEHICLE["crane_max_speed"]
+
+
+## Der Kran legt einen Stamm vom Boden auf die Ladefläche. Gibt false zurück, wenn kein Platz ist.
+func crane_load() -> bool:
+	if not has_vehicle or vehicle_used() >= Balance.VEHICLE["capacity"]:
+		return false
+	vehicle_load += 1
+	changed.emit()
+	return true
+
+
 func sell_vehicle_load() -> void:
 	if vehicle_load == 0 and vehicle_boards == 0:
 		return
