@@ -1,0 +1,166 @@
+extends GutTest
+## Unit-Tests für die Stufenleiter im Laden (P3-15): Welche Stufe ist gekauft, kaufbar,
+## zu teuer oder gesperrt, und was passiert beim Kauf.
+
+const TEST_SAVE := "user://unit_test_shop_model_save.json"
+
+var _real_save_path: String
+
+
+func before_all() -> void:
+	_real_save_path = GameState.save_path
+
+
+func before_each() -> void:
+	GameState.save_path = TEST_SAVE
+	GameState.new_game()
+
+
+func after_all() -> void:
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	GameState.save_path = _real_save_path
+
+
+func _states(row: int) -> Array:
+	return ShopModel.rows()[row]["steps"].map(func(step: Dictionary) -> int: return step["state"])
+
+
+func _step(row: int, index: int) -> Dictionary:
+	return ShopModel.rows()[row]["steps"][index]
+
+
+func _build_mill() -> void:
+	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
+	GameState.place_building("sawmill", Vector3(30, 0, 30), 0.0)
+
+
+func test_five_rows_with_one_step_per_balance_entry() -> void:
+	var rows := ShopModel.rows()
+	assert_eq(rows.size(), 5)
+	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size())
+	assert_eq(rows[ShopModel.ROW_CARRY]["steps"].size(), Balance.CARRY.size())
+	assert_eq(rows[ShopModel.ROW_VEHICLE]["steps"].size(), 1)
+	assert_eq(rows[ShopModel.ROW_SAWMILL]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size())
+	assert_eq(rows[ShopModel.ROW_HUT]["steps"].size(), Balance.HUT_LEVELS.size())
+
+
+func test_every_step_has_an_icon_file_and_a_text() -> void:
+	for row: Dictionary in ShopModel.rows():
+		assert_ne(tr(row["title"]), row["title"], "%s hat einen Text" % row["title"])
+		for step: Dictionary in row["steps"]:
+			assert_true(ResourceLoader.exists(ShopModel.icon_path(step["icon"])), "Icon %s gibt es" % step["icon"])
+			assert_ne(tr(step["label"]), step["label"], "%s hat einen Text" % step["label"])
+			assert_ne(tr(step["name"]), step["name"], "%s hat einen Text" % step["name"])
+
+
+func test_new_game_owns_first_tool_and_cannot_afford_the_next() -> void:
+	assert_eq(_states(ShopModel.ROW_TOOLS), [
+		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
+	])
+
+
+func test_next_step_is_buyable_with_enough_money() -> void:
+	GameState.money = Balance.TOOLS[1]["cost"]
+	assert_eq(_step(ShopModel.ROW_TOOLS, 1)["state"], ShopModel.State.BUY)
+	assert_eq(_step(ShopModel.ROW_TOOLS, 1)["cost"], Balance.TOOLS[1]["cost"])
+
+
+func test_buying_a_step_takes_money_and_moves_the_ladder_on() -> void:
+	GameState.money = Balance.TOOLS[1]["cost"] + 10
+	_step(ShopModel.ROW_TOOLS, 1)["buy"].call()
+	assert_eq(GameState.tool_level, 1)
+	assert_eq(GameState.money, 10)
+	assert_eq(_states(ShopModel.ROW_TOOLS), [
+		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
+	])
+
+
+func test_steps_cannot_be_skipped_even_with_lots_of_money() -> void:
+	GameState.money = 1000000
+	assert_eq(_step(ShopModel.ROW_TOOLS, 2)["state"], ShopModel.State.LOCKED)
+	assert_eq(_step(ShopModel.ROW_CARRY, 2)["state"], ShopModel.State.LOCKED)
+	assert_eq(_step(ShopModel.ROW_HUT, 2)["state"], ShopModel.State.LOCKED)
+
+
+func test_only_buyable_steps_have_a_buy_action() -> void:
+	GameState.money = Balance.TOOLS[1]["cost"]
+	for row: Dictionary in ShopModel.rows():
+		for step: Dictionary in row["steps"]:
+			assert_eq(step["buy"].is_valid(), step["state"] == ShopModel.State.BUY)
+
+
+func test_carry_ladder() -> void:
+	GameState.money = Balance.CARRY[1]["cost"]
+	_step(ShopModel.ROW_CARRY, 1)["buy"].call()
+	assert_eq(GameState.carry_level, 1)
+	assert_eq(_states(ShopModel.ROW_CARRY), [ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.POOR])
+
+
+func test_vehicle_goes_from_too_expensive_to_owned() -> void:
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.POOR])
+	GameState.money = Balance.VEHICLE["cost"]
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.BUY])
+	_step(ShopModel.ROW_VEHICLE, 0)["buy"].call()
+	assert_true(GameState.has_vehicle)
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.OWNED])
+
+
+func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:
+	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
+	var step := _step(ShopModel.ROW_SAWMILL, 0)
+	assert_eq(step["state"], ShopModel.State.BUY)
+	assert_true(step["closes"])
+	watch_signals(GameState)
+	step["buy"].call()
+	assert_signal_emitted_with_parameters(GameState, "build_requested", ["sawmill"])
+	assert_eq(GameState.money, Balance.BUILDINGS["sawmill"]["cost"], "Bezahlt wird erst beim Bauen")
+	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+		ShopModel.State.BUY, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
+	])
+
+
+func test_sawmill_levels_unlock_after_building() -> void:
+	_build_mill()
+	var levels: Array = Balance.BUILDINGS["sawmill"]["levels"]
+	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
+	])
+	GameState.money = levels[0]["cost"]
+	var step := _step(ShopModel.ROW_SAWMILL, 1)
+	assert_eq(step["cost"], levels[0]["cost"])
+	assert_false(step["closes"])
+	step["buy"].call()
+	assert_eq(GameState.buildings[0]["level"], 1)
+	GameState.money = levels[1]["cost"]
+	_step(ShopModel.ROW_SAWMILL, 2)["buy"].call()
+	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED,
+	])
+
+
+func test_hut_ladder_shows_levels_one_to_four() -> void:
+	var steps: Array = ShopModel.rows()[ShopModel.ROW_HUT]["steps"]
+	assert_eq(steps.map(func(step: Dictionary) -> int: return step["level"]), [1, 2, 3, 4])
+	assert_eq(steps[0]["state"], ShopModel.State.OWNED)
+	GameState.money = Balance.HUT_LEVELS[1]["cost"]
+	_step(ShopModel.ROW_HUT, 1)["buy"].call()
+	assert_eq(GameState.hut_level, 1)
+	assert_eq(GameState.money, 0)
+	assert_eq(_step(ShopModel.ROW_HUT, 1)["state"], ShopModel.State.OWNED)
+
+
+func test_signature_changes_only_when_the_shop_would_look_different() -> void:
+	var before := ShopModel.signature()
+	GameState.carrying = 2
+	assert_eq(ShopModel.signature(), before, "Getragene Stämme ändern den Laden nicht")
+	GameState.money = 5
+	assert_ne(ShopModel.signature(), before, "Anderer Kontostand, andere Anzeige")
+
+
+func test_money_is_written_with_thousands_dots() -> void:
+	assert_eq(ShopModel.thousands(0), "0")
+	assert_eq(ShopModel.thousands(350), "350")
+	assert_eq(ShopModel.thousands(1500), "1.500")
+	assert_eq(ShopModel.thousands(20000), "20.000")
+	assert_eq(ShopModel.thousands(1234567), "1.234.567")

@@ -32,6 +32,7 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E18 | Grafik-Treiber unter Windows | Direct3D 12 statt Vulkan (`rendering_device/driver.windows` in `project.godot`). (16.12.2026) | Godot empfiehlt das seit 4.6 und stellt neue Projekte so ein. Auf Alexandros' Intel-Grafik stürzte Vulkan mit "device was lost" ab, sobald zwei Godot-Fenster offen waren, mit Direct3D 12 nicht. |
 | E19 | Licht-Stimmung | Goldene Abendsonne als Standard. Klarer Wintertag und blaue Stunde bleiben in `game/data/moods.gd` wählbar. (Alexandros, 16.12.2026) | Aus drei Bildern nebeneinander gewählt. Erste Stufe aus O17, kostet nichts. |
 | E20 | Erstes Fahrzeug | Rückewagen mit Kran, weil man ihn aus der echten Forstarbeit kennt. Beladen wird zuerst von Hand, der Kran lädt später selbst. (Alexandros, 16.12.2026) | Fahrzeuge sollen sich an echten Maschinen orientieren. |
+| E22 | Laden | Stufenleiter: je Reihe eine Kette aus Kreisen mit Icons, gekauft ist grün, kaufbar gold, der Rest gesperrt. Die Icons sind selbst gezeichnet und flach in zwei Tönen. (Alexandros, 17.12.2026) | Aus drei Entwürfen gewählt (Stufenleiter, Kacheln, Liste). Man sieht auf einen Blick, wo man steht und was als Nächstes kommt. |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei

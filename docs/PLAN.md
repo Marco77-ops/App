@@ -113,11 +113,17 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [ ] `P3-14` Töne ersetzen: Alle Töne sind im Code erzeugte Platzhalter. Alexandros nach dem Test am
   16.12.2026: nicht die besten, aber lustig, vorerst so lassen. Später durch echte Aufnahmen mit freier
   Lizenz ersetzen (hängt an O17).
-- [ ] `P3-15` Laden neu gestalten: schöner, mit Icons, und so, dass man merkt, dass man etwas kauft.
-  Schlicht und textarm bleibt er trotzdem (Alexandros, 16.12.2026). Erst Entwürfe zeigen, dann bauen.
-  Drei Entwürfe zum Anklicken liegen vor (Stufenleiter, Kacheln, Liste mit Vorschau):
-  https://claude.ai/artifact/TkdMXJ2C8BTKU3QRtzxPcf. Noch nicht von Alexandros gewählt. Gebaut wird in
-  `game/scripts/shop.gd`, Texte in `game/data/texte.csv`.
+- [x] `P3-15` Laden neu gestalten: schöner, mit Icons, und so, dass man merkt, dass man etwas kauft.
+  Schlicht und textarm bleibt er trotzdem (Alexandros, 16.12.2026). Gewählt aus drei Entwürfen
+  (https://claude.ai/artifact/TkdMXJ2C8BTKU3QRtzxPcf): die Stufenleiter (E22). Fünf Reihen (Werkzeuge,
+  Transport, Fahrzeuge, Sägewerk, Zentrale), je Stufe ein Kreis mit Icon. Gekauft ist grün mit Haken,
+  die nächste Stufe hat einen goldenen Kaufknopf mit Preis, zu teuer zeigt den Preis rot, alles dahinter
+  ist gesperrt mit Schloss. Stufen lassen sich nicht überspringen. Regeln in `game/scripts/shop_model.gd`,
+  Anzeige in `game/scripts/shop.gd`, Icons in `game/assets/icons/`. Fertig, wenn:
+  - [x] Unit-Tests für alle Regeln sind grün (`test_shop_model.gd`), der Rauchtest kauft im Laden
+  - [x] Beim Kauf springt der Kreis und wird grün, oben steht "… gekauft", der Betrag fällt am Kontostand ab
+  - [x] Bilder `laden` und `laden_kauf` aus dem Bildschirmfoto-Werkzeug angesehen
+  - [ ] Selberspielen (Alexandros): Kaufen fühlt sich nach Kaufen an, Icons sind auf einen Blick klar
 - [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Bleibt bewusst
   offen, die Idee soll nicht verloren gehen. Drei Vorschläge: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
   Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.

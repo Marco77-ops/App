@@ -124,7 +124,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 | `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
 | `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird |
-| `scripts/shop.gd` | Laden-Menü an der Zentrale, Knopf für ein neues Spiel |
+| `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
+| `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |
+| `assets/icons/` | Icons für den Laden als SVG, selbst gezeichnet (siehe `assets/LIZENZEN.md`) |
 | `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
 
 ## Spielstand

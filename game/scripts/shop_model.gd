@@ -1,0 +1,114 @@
+class_name ShopModel
+## Was der Laden zeigt, ohne Darstellung: fünf Reihen (Stufenleitern) mit ihren Stufen.
+## Jede Stufe ist gekauft, kaufbar, zu teuer oder gesperrt. shop.gd malt nur, was hier steht.
+
+enum State { OWNED, BUY, POOR, LOCKED }
+
+const ROW_TOOLS := 0
+const ROW_CARRY := 1
+const ROW_VEHICLE := 2
+const ROW_SAWMILL := 3
+const ROW_HUT := 4
+
+## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
+const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
+const CARRY_ICONS: Array[String] = ["haende", "rodelschlitten", "grosser_schlitten"]
+
+
+static func icon_path(icon: String) -> String:
+	return "res://assets/icons/%s.svg" % icon
+
+
+## Die Reihen von oben nach unten. Eine Stufe hat: "icon", "name" (Textschlüssel der Sache),
+## "label" (Textschlüssel unter dem Kreis), "level" (Zahl für "Stufe %d", sonst 0), "cost",
+## "state", "buy" (nur bei kaufbaren Stufen gültig) und "closes" (der Laden geht dabei zu).
+static func rows() -> Array[Dictionary]:
+	var tools: Array[Dictionary] = []
+	for i in Balance.TOOLS.size():
+		var tool: Dictionary = Balance.TOOLS[i]
+		tools.append(_step(TOOL_ICONS[i], tool["name"], tool["name"], 0, tool["cost"],
+				_ladder_state(i, GameState.tool_level, tool["cost"]), GameState.buy_tool))
+
+	var carry: Array[Dictionary] = []
+	for i in Balance.CARRY.size():
+		var item: Dictionary = Balance.CARRY[i]
+		carry.append(_step(CARRY_ICONS[i], item["name"], item["name"], 0, item["cost"],
+				_ladder_state(i, GameState.carry_level, item["cost"]), GameState.buy_carry))
+
+	var vehicle: Dictionary = Balance.VEHICLE
+	var vehicles: Array[Dictionary] = [_step("rueckewagen", vehicle["name"], vehicle["name"], 0, vehicle["cost"],
+			_ladder_state(0, 0 if GameState.has_vehicle else -1, vehicle["cost"]), GameState.buy_vehicle)]
+
+	return [
+		{"title": "SHOP_TOOLS", "steps": tools},
+		{"title": "SHOP_TRANSPORT", "steps": carry},
+		{"title": "SHOP_VEHICLES", "steps": vehicles},
+		{"title": "BUILDING_SAWMILL", "steps": _sawmill_steps()},
+		{"title": "BUILDING_HUT", "steps": _hut_steps()},
+	]
+
+
+## Ändert sich nur, wenn der Laden anders aussehen müsste. GameState.changed kommt viel öfter,
+## zum Beispiel bei jedem gesägten Brett, und ein Neuaufbau würde laufende Animationen abbrechen.
+static func signature() -> String:
+	var parts: Array[String] = [str(GameState.money)]
+	for row: Dictionary in rows():
+		for step: Dictionary in row["steps"]:
+			parts.append(str(step["state"]))
+	return ",".join(parts)
+
+
+## 20000 wird zu "20.000", wie man Beträge auf Deutsch schreibt.
+static func thousands(amount: int) -> String:
+	var digits := str(absi(amount))
+	var text := ""
+	while digits.length() > 3:
+		text = "." + digits.right(3) + text
+		digits = digits.left(digits.length() - 3)
+	return ("-" if amount < 0 else "") + digits + text
+
+
+## Das Sägewerk wird draußen gebaut und erst dort bezahlt, deshalb schließt die erste Stufe den Laden.
+static func _sawmill_steps() -> Array[Dictionary]:
+	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
+	var index := -1
+	for i in GameState.buildings.size():
+		if GameState.buildings[i]["type"] == "sawmill":
+			index = i
+			break
+	var owned_level: int = GameState.buildings[index]["level"] if index >= 0 else -1
+	var steps: Array[Dictionary] = [_step("saegewerk", mill["name"], "SHOP_BUILD", 0, mill["cost"],
+			_ladder_state(0, owned_level, mill["cost"]),
+			GameState.build_requested.emit.bind("sawmill"), true)]
+	var levels: Array = mill["levels"]
+	for i in levels.size():
+		steps.append(_step("saegewerk", mill["name"], "SHOP_STEP", i + 2, levels[i]["cost"],
+				_ladder_state(i + 1, owned_level, levels[i]["cost"]),
+				GameState.upgrade_building.bind(index)))
+	return steps
+
+
+static func _hut_steps() -> Array[Dictionary]:
+	var steps: Array[Dictionary] = []
+	for i in Balance.HUT_LEVELS.size():
+		var cost: int = Balance.HUT_LEVELS[i]["cost"]
+		steps.append(_step("zentrale", "BUILDING_HUT", "SHOP_STEP", i + 1, cost,
+				_ladder_state(i, GameState.hut_level, cost), GameState.upgrade_hut))
+	return steps
+
+
+## Stufen gibt es nur der Reihe nach: Kaufbar ist immer nur die direkt nach der letzten gekauften.
+static func _ladder_state(index: int, owned_level: int, cost: int) -> State:
+	if index <= owned_level:
+		return State.OWNED
+	if index > owned_level + 1:
+		return State.LOCKED
+	return State.BUY if GameState.money >= cost else State.POOR
+
+
+static func _step(icon: String, name: String, label: String, level: int, cost: int,
+		state: State, buy: Callable, closes := false) -> Dictionary:
+	return {
+		"icon": icon, "name": name, "label": label, "level": level, "cost": cost, "state": state,
+		"buy": buy if state == State.BUY else Callable(), "closes": closes,
+	}

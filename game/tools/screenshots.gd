@@ -32,6 +32,7 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "wald", "setup": &"_shot_forest"},
 	{"name": "tragen", "setup": &"_shot_carrying"},
 	{"name": "laden", "setup": &"_shot_shop"},
+	{"name": "laden_kauf", "setup": &"_shot_shop_bought"},
 	{"name": "pause", "setup": &"_shot_pause"},
 	{"name": "fahrzeug", "setup": &"_shot_vehicle"},
 	{"name": "fahren", "setup": &"_shot_driving"},
@@ -324,11 +325,23 @@ func _shot_shop() -> bool:
 	if shop == null or not shop.has_method(&"open"):
 		return false
 	_place_player(Vector3(0.0, 0.1, 5.5), Vector3.ZERO)
-	GameState.money = 300
+	# Ein Stand, bei dem alle vier Zustände vorkommen: gekauft, kaufbar, zu teuer, gesperrt.
+	GameState.money = 1240
+	GameState.tool_level = 1
 	GameState.changed.emit()
 	await _wait(0.2)
 	shop.call(&"open")
 	return shop.visible
+
+
+## Der Laden kurz nach einem Kauf, mit dem Band "... gekauft" und dem frisch gekauften Kreis.
+func _shot_shop_bought() -> bool:
+	if not await _shot_shop():
+		return false
+	var shop: CanvasLayer = _main.get_node("Laden")
+	var axe: Dictionary = ShopModel.rows()[ShopModel.ROW_TOOLS]["steps"][2]
+	shop.call(&"_buy", Vector2i(ShopModel.ROW_TOOLS, 2), axe)
+	return GameState.tool_level == 2
 
 
 func _shot_pause() -> bool:

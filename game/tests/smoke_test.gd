@@ -97,6 +97,19 @@ func _ready() -> void:
 	shop.open()
 	await _frames(2)
 	_check(shop.visible and GameState.menu_open, "Laden öffnet sich")
+	# Kauf über den Laden selbst: Geld weg, Stufe gekauft, und oben steht das Band "... gekauft".
+	var money_before_shop := GameState.money
+	GameState.money = Balance.CARRY[1]["cost"]
+	var sled: Dictionary = ShopModel.rows()[ShopModel.ROW_CARRY]["steps"][1]
+	shop.call(&"_buy", Vector2i(ShopModel.ROW_CARRY, 1), sled)
+	await _frames(3)
+	var banner: Control = shop.get("_banner")
+	_check(GameState.carry_level == 1 and GameState.money == 0 and banner.visible,
+			"Kauf im Laden zieht Geld ab und zeigt die Rückmeldung")
+	# Der Rest des Tests rechnet mit bloßen Händen und dem alten Kontostand.
+	GameState.carry_level = 0
+	GameState.money = money_before_shop
+	GameState.changed.emit()
 	shop.close()
 	_check(not GameState.menu_open, "Laden schließt sich")
 

@@ -7,13 +7,11 @@ HUD_HINT_SHOP,[E] Laden öffnen
 HUD_HINT_FULL,Voll beladen! Bring die Stämme zum gelben Ring oder leg sie mit G ab.
 HUD_HINT_CHOP,Linke Maustaste halten zum Fällen
 SHOP_TITLE,Laden
-SHOP_MONEY,%d €
+SHOP_MONEY,%s €
 SHOP_TOOLS,Werkzeuge
 SHOP_TRANSPORT,Transport
 SHOP_CLOSE,Schließen
-SHOP_OWNED,gekauft
-SHOP_BUY,%d €
-SHOP_LOCKED,%d €
+SHOP_BUY,%s €
 MENU_TITLE,"Santas
 Tannenfabrik"
 MENU_SUBTITLE,Vom Malocher zum Millionär
@@ -55,7 +53,6 @@ HUD_HINT_DELIVER,[E] Stämme abgeben
 HUD_HINT_TAKE,[E] Bretter mitnehmen
 HUD_HINT_SAWMILL_WORKING,Das Sägewerk sägt
 HUD_HINT_SAWMILL_EMPTY,Das Sägewerk braucht Stämme
-SHOP_BUILDINGS,Gebäude
 BUILDING_SAWMILL,Sägewerk
 TOAST_NO_SPACE,Hier ist kein Platz
 TOAST_NO_MONEY,Dafür reicht das Geld nicht
@@ -63,3 +60,7 @@ TOAST_GOLD_TREE,"Goldene Tanne! +%d €  (%d von %d)"
 SHOP_LEVEL,%s Stufe %d
 BUILDING_HUT,Zentrale
 TOAST_LEVEL_UP,"%s ist jetzt Stufe %d"
+SHOP_BUILD,Bauen
+SHOP_STEP,Stufe %d
+SHOP_BOUGHT,%s gekauft
+SHOP_SPENT,-%s €

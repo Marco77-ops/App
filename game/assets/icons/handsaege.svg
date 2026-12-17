@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">
+<g transform="rotate(-12 32 32)"><path d="M5 31 L40 19 V40 L37 45 L34 40 L31 45 L28 40 L25 45 L22 40 L19 45 L16 40 L13 45 L10 40 L7 45 L5 40 Z" fill="#e8eef4"/><path d="M5 36 H40 V40 L37 45 L34 40 L31 45 L28 40 L25 45 L22 40 L19 45 L16 40 L13 45 L10 40 L7 45 L5 40 Z" fill="#b7c4d2"/><path fill-rule="evenodd" d="M39 15 H54 L60 21 V43 L54 49 H44 L39 44 Z M46 24 V38 H53 V24 Z" fill="#d9a05b"/><path d="M39 38 H60 V43 L54 49 H44 L39 44 Z" fill="#a8703a"/></g>
+</svg>
