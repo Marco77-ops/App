@@ -10,6 +10,7 @@ Revert lässt sich selbst wieder zurücknehmen.
 
 | Datum | Aufgabe | Commit | Was dazukam | Was bewusst wegblieb | Zurücknehmen |
 |-------|---------|--------|-------------|----------------------|--------------|
+| 17.12.2026 | `P3-11` Kran lädt selbst auf | `ab34ef2` | Steht der Rückewagen, holt der Kran jeden Stamm im Umkreis von 7 m auf die Ladefläche, einen alle halbe Sekunde, auch wenn der Spieler ausgestiegen ist. Ausleger schwenkt mit, der Stamm schwebt im Bogen. Zahlen in `Balance.VEHICLE`. Spec: `docs/specs/kran.md`. | Kran selbst steuern. Seil oder Greifer bis zum Boden. Abladen mit dem Kran. Ein Schalter für den Kran. Ein eigener Kran-Ton. | `git revert ab34ef2`. Spielstände bleiben gültig. Nur abschalten: `crane_reach` in `Balance.VEHICLE` auf 0. |
 | 17.12.2026 | Entwürfe ins Repo (ohne Plan-Nummer) | `b71215f` | Die Entwürfe aus dem Chat liegen als Kopie unter `docs/entwuerfe/`: Hauptmenü, Laden und Belohnungsmomente zum Durchklicken (je Ordner `index.html` doppelt anklicken), dazu Roadmap und Best Practices als Markdown. Was wo liegt und was gewählt wurde: `docs/entwuerfe/README.md`. Am Spiel ändert sich nichts. | Die Laufzeit von Claudes Design-Fläche (fremder Code, gehört nicht ins Repo). An ihrer Stelle steht `dc-shim.js`, ein kleiner eigener Ersatz. Bewegen, Zoomen und Kommentieren der Zeichenfläche gibt es deshalb hier nicht. | `git revert b71215f`. Nimmt auch die drei Verweise in `docs/PLAN.md` und `docs/specs/belohnung.md` zurück, die Links zu claude.ai bleiben stehen. |
 | 17.12.2026 | `P3-16` Schlitten abstellen | `8f89caa` | Taste R stellt den Schlitten samt Ladung ab und nimmt ihn aus der Nähe wieder. Hinweise unten im Bild, Zeile "Schlitten (abgestellt): 6 / 10" oben links, Ort und Ladung im Spielstand. Spec: `docs/specs/schlitten.md`. | Stämme vom Boden direkt auf den abgestellten Schlitten laden. Schlitten an den Rückewagen hängen. Ein Symbol, das zum vergessenen Schlitten führt. Frei belegbare Tasten. | `git revert 8f89caa`. Ein Spielstand mit abgestelltem Schlitten lädt danach normal, die Ladung auf dem Schlitten geht dabei verloren. |
 | 17.12.2026 | `P3-10` Belohnungsmomente | `d73dddc` | Nächstes Ziel unter dem Kontostand (Icon, Balken, "45 / 60 €", gold und Ton bei "kaufbar"). Zahltag beim Verkauf (Erlös tickt in Schritten, Summe am Ende). Spec: `docs/specs/belohnung.md`, Entscheidung E23. | Prämien für Zwischenziele beim Fällen (greift O14 vor). Ziele außerhalb des Ladens. Der kleine Text "+15 €" beim Verkauf ist entfallen. | `git revert d73dddc`. Einzeln abschalten: siehe "Zurücknehmen" in der Spec. Danach in `docs/PLAN.md` den Haken bei P3-10 und in `docs/ENTSCHEIDUNGEN.md` E23 prüfen, der Revert nimmt beides mit zurück. |
@@ -20,6 +21,9 @@ Revert lässt sich selbst wieder zurücknehmen.
 Entscheidungen, die eine KI getroffen hat, während niemand zum Fragen da war. Jede lässt sich einzeln
 ändern, ohne die Aufgabe zurückzunehmen. Die Liste mit Begründung steht in der jeweiligen Spec.
 
+- `P3-11`: sechs Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/kran.md`
+  (Kran arbeitet ohne Taste, auch wenn der Spieler ausgestiegen ist, nur im Stand, nimmt jeden Stamm in
+  Reichweite, auch mit G abgelegte, 7 m und 0,5 s je Stamm sind geschätzt, nur Stämme und keine Bretter).
 - `P3-16`: sechs Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/schlitten.md`
   (dass der Schlitten gemeint war, Taste R, Hinweis steht dauerhaft unten, Ladung bleibt auf dem Schlitten,
   Nehmen nur aus der Nähe, kein Symbol zum Wiederfinden). Die Aufgabe stand im Plan als "erst nachfragen".
