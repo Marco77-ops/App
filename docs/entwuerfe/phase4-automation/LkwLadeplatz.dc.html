@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Holz-LKW A: ein Ladeplatz, feste Runde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif}
+.hud{color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000}
+.try{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.try:disabled{opacity:.45;cursor:default}
+.pm{width:44px;height:44px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:700 22px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.pm:disabled{opacity:.4;cursor:default}
+.mv{position:absolute;transition:left .9s ease,top .9s ease}
+.row{display:flex;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion: reduce){.mv{transition:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f6efe4">
+<sc-for list="{{trees}}" as="t" hint-placeholder-count="0"><div style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 22px; height: 30px; margin: -15px 0 0 -11px; background: {{t.c}}; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div></sc-for>
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="0"><div style="position: absolute; left: {{s.x}}px; top: {{s.y}}px; width: {{s.w}}px; height: 0; border-top: 4px {{s.line}} #8a7a66; transform-origin: 0 0; transform: rotate({{s.a}}deg)"></div></sc-for>
+<div style="position: absolute; left: 416px; top: 196px; width: 128px; height: 88px; box-sizing: border-box; border: 3px solid #e0a92e; border-radius: 50%"></div>
+<div style="position: absolute; left: 452px; top: 222px; width: 56px; height: 36px; background: #8a4a3c"></div>
+<div style="position: absolute; left: 444px; top: 200px; width: 72px; height: 26px; background: #7d6fa8; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div>
+<div style="position: absolute; left: 440px; top: 262px; width: 80px; text-align: center; font-size: 13px; font-weight: 600; color: #3a2e26">Zentrale</div>
+<div style="position: absolute; left: 700px; top: 330px; width: 64px; height: 40px; background: #a8483a"></div><div style="position: absolute; left: 692px; top: 308px; width: 80px; height: 26px; background: #7d6fa8; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div><div style="position: absolute; left: 682px; top: 374px; width: 100px; text-align: center; font-size: 13px; font-weight: 600; color: #3a2e26">Sägewerk</div>
+<sc-for list="{{signs}}" as="g" hint-placeholder-count="1"><div class="mv" style="left: {{g.x}}px; top: {{g.y}}px; width: 96px; margin: -34px 0 0 -48px; display: flex; flex-direction: column; align-items: center"><div style="padding: 3px 8px; border-radius: 4px; background: #e0a92e; color: #1d1d1d; font-size: 13px; font-weight: 700">{{g.label}}</div><div style="width: 4px; height: 16px; background: #3a2e26"></div></div></sc-for>
+<div class="mv" style="left: {{truckX}}px; top: {{truckY}}px; width: 44px; height: 26px; margin: -13px 0 0 -22px"><svg aria-hidden="true" viewBox="0 0 44 26" width="44" height="26"><rect x="0" y="4" width="28" height="14" fill="#6b4a32"/><rect x="29" y="8" width="13" height="10" fill="#d94f3d"/><rect x="33" y="10" width="7" height="4" fill="#e8eef4"/><circle cx="8" cy="21" r="4.5" fill="#1d1d1d"/><circle cx="22" cy="21" r="4.5" fill="#1d1d1d"/><circle cx="36" cy="21" r="4.5" fill="#1d1d1d"/></svg></div>
+<div style="position: absolute; right: 16px; top: 14px; width: 300px; padding: 12px 14px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 15px; display: flex; flex-direction: column; gap: 6px"><div class="row"><span>Halt</span><b>{{stopName}}</b></div><div class="row"><span>LKW</span><b>{{doing}}</b></div><div class="row"><span>Eine Runde</span><b>{{lap}}</b></div></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: rgba(29,29,29,0.86); display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span style="color: #f4f1ea; font-size: 14px; margin-right: 6px">Zum Ausprobieren:</span><button class="try" onClick="{{ drive }}">Weiterfahren</button><button class="try" onClick="{{ move }}">Ladeplatz versetzen</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { spot: 0, stop: 0 };
+trees() {
+if (this._t) return this._t;
+const out = []; let s = 7;
+const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+while (out.length < 40) {
+const x = 30 + r() * 900, y = 50 + r() * 380, dx = x - 480, dy = y - 240;
+if (dx * dx + dy * dy < 12000) continue;
+if ((x > 610 && y < 170) || (x > 650 && x < 820 && y > 280) || (y > 215 && y < 300 && x < 480)) continue;
+out.push({ x: Math.round(x), y: Math.round(y), d: Math.sqrt(dx * dx + dy * dy), c: '#2f5d4a' });
+}
+this._t = out; return out;
+}
+seg(a, b, line) {
+const dx = b.x - a.x, dy = b.y - a.y;
+return { x: a.x, y: a.y, w: Math.round(Math.hypot(dx, dy)), a: Math.round(Math.atan2(dy, dx) * 180 / Math.PI), line: line || 'dashed' };
+}
+renderVals() {
+const spot = this.state.spot, stop = this.state.stop;
+const sign = spot === 0 ? { x: 150, y: 250 } : { x: 250, y: 400 };
+const stops = [sign, { x: 732, y: 350 }, { x: 480, y: 282 }];
+const names = ['Ladeplatz', 'Sägewerk', 'Zentrale'];
+const doing = ['lädt 60 Stämme', 'tauscht gegen 240 Bretter', 'verkauft: +720 €'];
+return {
+trees: this.trees(),
+segs: [this.seg(stops[0], stops[1]), this.seg(stops[1], stops[2]), this.seg(stops[2], stops[0])],
+signs: [{ x: sign.x, y: sign.y, label: 'Ladeplatz' }],
+truckX: stops[stop].x, truckY: stops[stop].y - 4,
+stopName: names[stop], doing: doing[stop], lap: spot === 0 ? '70 s' : '85 s',
+drive: () => this.setState({ stop: (stop + 1) % 3 }),
+move: () => this.setState({ spot: 1 - spot, stop: 0 }),
+};
+}
+}
+</script>
+</body>
+</html>

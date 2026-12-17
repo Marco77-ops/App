@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Übersicht A: Lampen an den Gebäuden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif}
+.hud{color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000}
+.try{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.try:disabled{opacity:.45;cursor:default}
+.pm{width:44px;height:44px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:700 22px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.pm:disabled{opacity:.4;cursor:default}
+.mv{position:absolute;transition:left .9s ease,top .9s ease}
+.row{display:flex;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion: reduce){.mv{transition:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f6efe4">
+<svg aria-hidden="true" viewBox="0 0 960 540" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<rect width="960" height="540" fill="#f0c58c"/><circle cx="760" cy="150" r="46" fill="#fbe6b4"/>
+<path d="M0 300 L140 214 L260 282 L420 196 L560 290 L720 226 L960 300 V540 H0Z" fill="#cfae93"/>
+<path d="M0 322 H960 V540 H0Z" fill="#f6efe4"/>
+<g fill="#2f5d4a"><path d="M70 230 L104 312 H88 L116 380 H24 L52 312 H36Z"/><path d="M880 236 L910 308 H896 L922 370 H838 L864 308 H850Z"/></g>
+</svg><div style="position: absolute; left: 150px; top: 380px; width: 90px; height: 8px; background: #3a2e26"></div><div style="position: absolute; left: 160px; top: 356px; width: 70px; height: 24px; border-radius: 12px; background: #8a5a36"></div><div style="position: absolute; left: 372px; top: 362px; width: 44px; height: 26px"><svg aria-hidden="true" viewBox="0 0 44 26" width="44" height="26"><rect x="0" y="4" width="28" height="14" fill="#6b4a32"/><rect x="29" y="8" width="13" height="10" fill="#d94f3d"/><rect x="33" y="10" width="7" height="4" fill="#e8eef4"/><circle cx="8" cy="21" r="4.5" fill="#1d1d1d"/><circle cx="22" cy="21" r="4.5" fill="#1d1d1d"/><circle cx="36" cy="21" r="4.5" fill="#1d1d1d"/></svg></div><div style="position: absolute; left: 560px; top: 330px; width: 90px; height: 58px; background: #a8483a"></div><div style="position: absolute; left: 548px; top: 296px; width: 114px; height: 38px; background: #7d6fa8; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div><div style="position: absolute; left: 770px; top: 340px; width: 70px; height: 48px; background: #8a4a3c"></div><div style="position: absolute; left: 760px; top: 312px; width: 90px; height: 32px; background: #7d6fa8; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div><div style="position: absolute; left: 76px; top: 396px; width: 120px; margin-left: -60px; text-align: center; font-size: 14px; font-weight: 600; color: #3a2e26">Wald</div><div style="position: absolute; left: 195px; top: 396px; width: 120px; margin-left: -60px; text-align: center; font-size: 14px; font-weight: 600; color: #3a2e26">Ladeplatz</div><div style="position: absolute; left: 394px; top: 396px; width: 120px; margin-left: -60px; text-align: center; font-size: 14px; font-weight: 600; color: #3a2e26">Holz-LKW</div><div style="position: absolute; left: 605px; top: 396px; width: 120px; margin-left: -60px; text-align: center; font-size: 14px; font-weight: 600; color: #3a2e26">Sägewerk</div><div style="position: absolute; left: 805px; top: 396px; width: 120px; margin-left: -60px; text-align: center; font-size: 14px; font-weight: 600; color: #3a2e26">Verkauf</div><div style="position: absolute; left: 76px; top: 204px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: {{l0}}; border: 3px solid #1d1d1d; box-sizing: border-box"></div><div style="position: absolute; left: 195px; top: 330px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: {{l1}}; border: 3px solid #1d1d1d; box-sizing: border-box"></div><div style="position: absolute; left: 394px; top: 336px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: {{l2}}; border: 3px solid #1d1d1d; box-sizing: border-box"></div><div style="position: absolute; left: 605px; top: 272px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: {{l3}}; border: 3px solid #1d1d1d; box-sizing: border-box"></div><div style="position: absolute; left: 805px; top: 288px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: {{l4}}; border: 3px solid #1d1d1d; box-sizing: border-box"></div>
+<div style="position: absolute; left: 20px; top: 16px; width: 380px; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea"><div style="font-size: 14px; color: #c9c4b8">Du schaust gerade auf</div><div style="font-size: 20px; font-weight: 700">{{lookName}}: {{lookWord}}</div><div style="font-size: 15px">{{lookA}} · {{lookB}}</div></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: rgba(29,29,29,0.86); display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span style="color: #f4f1ea; font-size: 14px; margin-right: 6px">Zum Ausprobieren:</span><button class="try" disabled="{{ okOff }}" onClick="{{ setOk }}">Alles läuft</button><button class="try" disabled="{{ lkwOff }}" onClick="{{ setLkw }}">LKW steht</button><button class="try" disabled="{{ sawOff }}" onClick="{{ setSaw }}">Sägewerk voll</button><button class="try" onClick="{{ next }}">Blick wandert weiter</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { jam: 'ok', look: 3 };
+stations() {
+const jam = this.state.jam;
+const data = {
+ok: [['Wald', '5 Elfen fällen', '45 Stämme/min', 0], ['Ladeplatz', '32 von 120', 'Puffer reicht', 0], ['Holz-LKW', 'unterwegs', '1 Runde in 70 s', 0], ['Sägewerk', 'sägt', '24 Bretter/min', 0], ['Verkauf', 'läuft', '720 € pro Runde', 0]],
+lkw: [['Wald', 'Elfen warten', 'Ladeplatz voll', 1], ['Ladeplatz', '120 von 120', 'voll', 2], ['Holz-LKW', 'steht', 'Route fehlt', 2], ['Sägewerk', 'wartet', 'keine Stämme', 1], ['Verkauf', 'wartet', 'keine Bretter', 1]],
+saw: [['Wald', '5 Elfen fällen', '45 Stämme/min', 0], ['Ladeplatz', '90 von 120', 'füllt sich', 1], ['Holz-LKW', 'wartet', 'kann nicht abladen', 1], ['Sägewerk', 'steht', 'Bretterlager voll', 2], ['Verkauf', 'läuft', 'holt zu selten ab', 0]],
+}[jam];
+const col = ['#7fd18a', '#f2c24f', '#ff8a75'], word = ['läuft', 'wartet', 'stockt'];
+return data.map((d) => ({ name: d[0], a: d[1], b: d[2], color: col[d[3]], word: word[d[3]], bad: d[3] === 2 }));
+}
+renderVals() {
+const jam = this.state.jam, st = this.stations(), look = st[this.state.look];
+return {
+l0: st[0].color, l1: st[1].color, l2: st[2].color, l3: st[3].color, l4: st[4].color,
+lookName: look.name, lookWord: look.word, lookA: look.a, lookB: look.b,
+okOff: jam === 'ok', lkwOff: jam === 'lkw', sawOff: jam === 'saw',
+setOk: () => this.setState({ jam: 'ok' }), setLkw: () => this.setState({ jam: 'lkw' }), setSaw: () => this.setState({ jam: 'saw' }),
+next: () => this.setState({ look: (this.state.look + 1) % 5 }),
+};
+}
+}
+</script>
+</body>
+</html>

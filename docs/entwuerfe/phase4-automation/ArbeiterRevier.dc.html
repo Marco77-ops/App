@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Arbeiter B: Revier mit Fahne abstecken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif}
+.hud{color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000}
+.try{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.try:disabled{opacity:.45;cursor:default}
+.pm{width:44px;height:44px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:700 22px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.pm:disabled{opacity:.4;cursor:default}
+.mv{position:absolute;transition:left .9s ease,top .9s ease}
+.row{display:flex;justify-content:space-between;gap:12px}
+@media (prefers-reduced-motion: reduce){.mv{transition:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f6efe4">
+<sc-for list="{{trees}}" as="t" hint-placeholder-count="0"><div style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 22px; height: 30px; margin: -15px 0 0 -11px; background: {{t.c}}; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div></sc-for>
+<div style="position: absolute; left: 416px; top: 196px; width: 128px; height: 88px; box-sizing: border-box; border: 3px solid #e0a92e; border-radius: 50%"></div>
+<div style="position: absolute; left: 452px; top: 222px; width: 56px; height: 36px; background: #8a4a3c"></div>
+<div style="position: absolute; left: 444px; top: 200px; width: 72px; height: 26px; background: #7d6fa8; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div>
+<div style="position: absolute; left: 440px; top: 262px; width: 80px; text-align: center; font-size: 13px; font-weight: 600; color: #3a2e26">Zentrale</div>
+<div class="mv" style="left: {{flagX}}px; top: {{flagY}}px; width: 190px; height: 190px; margin: -95px 0 0 -95px; box-sizing: border-box; border: 3px dashed #b53c2e; border-radius: 50%"></div>
+<div class="mv" style="left: {{flagX}}px; top: {{flagY}}px; width: 26px; height: 40px; margin: -40px 0 0 -3px"><svg aria-hidden="true" viewBox="0 0 26 40" width="26" height="40"><rect x="1" y="0" width="4" height="40" fill="#3a2e26"/><path d="M5 2 L26 9 L5 16Z" fill="#d94f3d"/></svg></div>
+<sc-for list="{{elves}}" as="e" hint-placeholder-count="2"><div class="mv" style="left: {{e.x}}px; top: {{e.y}}px; width: 20px; height: 24px; margin: -12px 0 0 -10px"><svg aria-hidden="true" viewBox="0 0 20 24" width="20" height="24"><path d="M10 0 L17 12 H3Z" fill="#d94f3d"/><circle cx="10" cy="16" r="7" fill="#f2c9a0"/><circle cx="10" cy="16" r="7" fill="none" stroke="#3a2e26" stroke-width="1.5"/></svg></div></sc-for>
+<div style="position: absolute; right: 16px; top: 14px; width: 236px; padding: 12px 14px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 15px; display: flex; flex-direction: column; gap: 6px"><div class="row"><span>Elfen</span><b>4</b></div><div class="row"><span>Weg je Runde</span><b>{{way}}</b></div><div class="row"><span>Geld pro Minute</span><b>{{money}}</b></div><div class="row"><span>Bäume im Revier</span><b>{{inZone}}</b></div></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px; background: rgba(29,29,29,0.86); display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span style="color: #f4f1ea; font-size: 14px; margin-right: 6px">Zum Ausprobieren:</span><button class="try" disabled="{{ nearOff }}" onClick="{{ near }}">Fahne nah an die Zentrale</button><button class="try" disabled="{{ farOff }}" onClick="{{ far }}">Fahne tief in den Wald</button><button class="try" onClick="{{ tick }}">Zeit läuft weiter</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { far: false, phase: 0 };
+trees() {
+if (this._t) return this._t;
+const out = []; let s = 7;
+const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+while (out.length < 46) {
+const x = 30 + r() * 900, y = 50 + r() * 380, dx = x - 480, dy = y - 240;
+if (dx * dx + dy * dy < 12000) continue;
+if (x > 680 && y < 170) continue;
+out.push({ x: Math.round(x), y: Math.round(y), d: Math.sqrt(dx * dx + dy * dy), c: '#2f5d4a' });
+}
+this._t = out; return out;
+}
+renderVals() {
+const far = this.state.far, ph = this.state.phase;
+const fx = far ? 150 : 600, fy = far ? 330 : 330;
+const t = this.trees().map((tr) => {
+const inside = Math.hypot(tr.x - fx, tr.y - fy) < 95;
+return { x: tr.x, y: tr.y, inside, c: inside ? '#4f9a6c' : '#2f5d4a' };
+});
+const zone = t.filter((tr) => tr.inside);
+const elves = [];
+for (let i = 0; i < 4; i++) {
+const tr = zone[i % Math.max(1, zone.length)] || { x: fx, y: fy };
+elves.push((i + ph) % 2 === 0 ? { x: tr.x + 14, y: tr.y + 6 } : { x: 456 + i * 14, y: 302 });
+}
+return {
+trees: t, elves, flagX: fx, flagY: fy,
+way: far ? '45 s' : '15 s',
+money: far ? '55 €' : '103 €',
+inZone: zone.length,
+nearOff: !far, farOff: far,
+near: () => this.setState({ far: false }),
+far: () => this.setState({ far: true }),
+tick: () => this.setState({ phase: ph + 1 }),
+};
+}
+}
+</script>
+</body>
+</html>

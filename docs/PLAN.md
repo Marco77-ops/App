@@ -265,6 +265,11 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - Fertig, wenn:
     - [x] Unit-Tests sind grün (`test_save_keep.gd`): kaputte Datei, andere Fassung, lesbarer Stand,
       erste Datei, nächste Nummer, gleicher Inhalt, alle Nummern vergeben
+- Für `P4-01` bis `P4-05` liegen Entwürfe mit je drei Varianten zum Durchklicken bereit:
+  `docs/entwuerfe/phase4-automation/index.html` (Original https://claude.ai/artifact/7vmWiJfuCxAWNzH9kLFjD2).
+  Entschieden ist noch nichts. Vor dem Bauen wählen: wie Elfen ihre Aufgabe bekommen und wie sie aussehen,
+  wie der Holz-LKW seine Route bekommt, ob das Lager eine Grenze hat, woran man einen Stau erkennt.
+  Wie Elfen ins Spiel kommen, hängt weiter an O12.
 - [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
 - [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
 - [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk
