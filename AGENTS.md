@@ -20,6 +20,7 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 | `docs/specs/` | Specs für größere Mechaniken, Vorlage in `VORLAGE.md` | Ja |
 | `docs/PLAN.md` | Roadmap mit nummerierten Aufgaben und "Fertig, wenn" | Ja, Status pflegen |
 | `docs/ENTSCHEIDUNGEN.md` | Getroffene Entscheidungen (E) und offene Punkte (O) | Nur ergänzen, nichts still umwerfen |
+| `docs/AENDERUNGEN.md` | Was wann auf `dev` kam, was wegblieb und wie man es zurücknimmt | Ja, je Aufgabe eine Zeile in eigenem Commit |
 | `docs/KONZEPT.md` | Spielkonzept und Story-Ideen | Ja |
 | `docs/entwuerfe/` | Vorschläge mit Varianten, über die das Team noch entscheidet | Ja |
 | `docs/TECHNIK.md` | Engine-Vergleich und Marktlage mit Quellen | Ja |
@@ -135,7 +136,7 @@ und Bilder ersetzen das nicht, weil sie kein Spielgefühl prüfen.
 
 ## Nach getaner Arbeit
 
-- Aufgabe in `docs/PLAN.md` abhaken.
+- Aufgabe in `docs/PLAN.md` abhaken und in `docs/AENDERUNGEN.md` eintragen (eigener Commit).
 - Neue Entscheidungen in `docs/ENTSCHEIDUNGEN.md` eintragen, mit Datum und Namen.
 - `game/README.md` anpassen, wenn sich Steuerung oder Aufbau geändert haben.
 - Dem Menschen als Beleg die Ausgabe des Prüfbefehls und bei Sichtbarem die Bilder zeigen,

@@ -1,0 +1,23 @@
+# Änderungsprotokoll
+
+Was wann auf `dev` gelandet ist und wie man es wieder zurücknimmt. Neueste Aufgabe oben.
+Wer eine Aufgabe nach `dev` bringt, trägt sie hier in einem **eigenen Commit** ein. Dann lässt sich
+der Commit der Aufgabe später ohne Konflikt zurücknehmen.
+
+Zurücknehmen heißt: `git revert <Commit>` auf einem Branch von `dev`, Prüfbefehl laufen lassen, nach
+`dev` bringen. Das legt einen neuen Commit an, der die Änderung aufhebt. Nichts geht verloren, und ein
+Revert lässt sich selbst wieder zurücknehmen.
+
+| Datum | Aufgabe | Commit | Was dazukam | Was bewusst wegblieb | Zurücknehmen |
+|-------|---------|--------|-------------|----------------------|--------------|
+| 17.12.2026 | `P3-10` Belohnungsmomente | `d73dddc` | Nächstes Ziel unter dem Kontostand (Icon, Balken, "45 / 60 €", gold und Ton bei "kaufbar"). Zahltag beim Verkauf (Erlös tickt in Schritten, Summe am Ende). Spec: `docs/specs/belohnung.md`, Entscheidung E23. | Prämien für Zwischenziele beim Fällen (greift O14 vor). Ziele außerhalb des Ladens. Der kleine Text "+15 €" beim Verkauf ist entfallen. | `git revert d73dddc`. Einzeln abschalten: siehe "Zurücknehmen" in der Spec. Danach in `docs/PLAN.md` den Haken bei P3-10 und in `docs/ENTSCHEIDUNGEN.md` E23 prüfen, der Revert nimmt beides mit zurück. |
+| 17.12.2026 | `P3-15` Laden als Stufenleiter | `8f9b29f` | Laden mit fünf Reihen, Icons und Rückmeldung beim Kauf (E22). | Siehe `docs/PLAN.md` bei P3-15. | `git revert 8f9b29f`. Achtung: P3-10 benutzt `shop_model.gd` und die Icons aus diesem Commit, also vorher P3-10 zurücknehmen. |
+
+## Ohne Rückfrage entschieden
+
+Entscheidungen, die eine KI getroffen hat, während niemand zum Fragen da war. Jede lässt sich einzeln
+ändern, ohne die Aufgabe zurückzunehmen. Die Liste mit Begründung steht in der jeweiligen Spec.
+
+- `P3-10`: fünf Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/belohnung.md`
+  (welches Ziel gezeigt wird, kaufbares Ziel bleibt stehen, "+15 €" entfällt, Pulsieren nur dreimal,
+  Platz der Anzeige).
