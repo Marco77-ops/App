@@ -1,6 +1,7 @@
 extends Node3D
 ## Zeigt, was der Spieler trägt: mit bloßen Händen ein Stapel im Arm,
 ## mit Schlitten ein Schlitten, den er wie an einem Seil hinter sich herzieht.
+## Der Schlitten lässt sich abstellen und wieder nehmen (docs/specs/schlitten.md).
 
 const LOG_COLOR := Color(0.6, 0.42, 0.23)
 const SLED_RED := Color(0.7, 0.13, 0.16)
@@ -13,13 +14,16 @@ const ROPE_LENGTH := 2.2
 const MIN_DISTANCE := 1.3
 ## Ist der Schlitten weiter weg als das, springt er hinter den Spieler (zum Beispiel nach dem Laden).
 const SNAP_DISTANCE := 7.0
+## So nah muss man am abgestellten Schlitten stehen, um ihn wieder zu nehmen. Etwas mehr als
+## das Seil, damit das direkt nach dem Abstellen geht.
+const SLED_REACH := 3.0
 
 var _hands: Node3D
 var _sled: Node3D
 var _sled_logs: Node3D
 var _log_mesh: CylinderMesh
-var _shown_level := -1
-var _shown_count := -1
+## Was zuletzt gezeigt wurde. Nur wenn sich daran etwas ändert, wird neu aufgebaut.
+var _shown: Array = []
 
 
 func _ready() -> void:
@@ -53,30 +57,60 @@ func _ready() -> void:
 	_refresh()
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("sled") and not GameState.menu_open and not GameState.driving:
+		toggle_sled()
+
+
+## Was die Schlitten-Taste tut: abstellen oder, wenn man danebensteht, wieder nehmen.
+func toggle_sled() -> void:
+	if not GameState.has_sled():
+		return
+	if not GameState.sled_parked:
+		if GameState.park_sled(_sled.global_position, _sled.rotation.y):
+			Sfx.play(&"thud", -14.0, 0.2)
+	elif not GameState.near_sled:
+		GameState.toast.emit(tr("TOAST_SLED_FAR"))
+	elif GameState.take_sled():
+		Sfx.play(&"thud", -14.0, 0.2)
+
+
 func _refresh() -> void:
 	var level := GameState.carry_level
-	var count := GameState.carrying
-	if level == _shown_level and count == _shown_count:
+	var has_sled := GameState.has_sled()
+	var parked := has_sled and GameState.sled_parked
+	var on_sled := 0
+	if has_sled:
+		on_sled = GameState.sled_load if parked else GameState.carrying
+	var in_hands := 0 if has_sled and not parked else GameState.carrying
+	# Im Rückewagen ist der gezogene Schlitten weg, ein abgestellter bleibt in der Welt stehen.
+	var show_sled := has_sled and (parked or not GameState.driving)
+	var state: Array = [level, on_sled, in_hands, parked, show_sled, GameState.sled_position, GameState.sled_rotation]
+	if state == _shown:
 		return
-	_shown_level = level
-	_shown_count = count
+	_shown = state
 
-	var has_sled := level > 0
-	if has_sled and not _sled.visible:
+	if parked:
+		_sled.global_position = GameState.sled_position
+		_sled.rotation.y = GameState.sled_rotation
+	elif show_sled and not _sled.visible:
 		_place_sled(global_basis.z * ROPE_LENGTH)
-	_sled.visible = has_sled
+	_sled.visible = show_sled
 	_sled.scale = Vector3.ONE * (1.0 if level <= 1 else 1.4)
-	_fill(_hands, 0 if has_sled else count, true)
-	_fill(_sled_logs, mini(count, MAX_VISIBLE_ON_SLED) if has_sled else 0, false)
+	_fill(_hands, in_hands, true)
+	_fill(_sled_logs, mini(on_sled, MAX_VISIBLE_ON_SLED), false)
 
 
 func _physics_process(_delta: float) -> void:
 	if not _sled.visible:
+		GameState.near_sled = false
 		return
 	var offset := _sled.global_position - global_position
 	offset.y = 0.0
 	var distance := offset.length()
-	if distance > SNAP_DISTANCE or distance < 0.01:
+	if GameState.sled_parked:
+		GameState.near_sled = distance <= SLED_REACH and not GameState.driving and not GameState.menu_open
+	elif distance > SNAP_DISTANCE or distance < 0.01:
 		_place_sled(global_basis.z * ROPE_LENGTH)
 	elif distance > ROPE_LENGTH:
 		_place_sled(offset / distance * ROPE_LENGTH)

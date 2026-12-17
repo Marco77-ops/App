@@ -31,6 +31,7 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "start_zentrale", "setup": &"_shot_start"},
 	{"name": "wald", "setup": &"_shot_forest"},
 	{"name": "tragen", "setup": &"_shot_carrying"},
+	{"name": "schlitten_abgestellt", "setup": &"_shot_sled_parked"},
 	{"name": "ziel", "setup": &"_shot_goal"},
 	{"name": "ziel_kaufbar", "setup": &"_shot_goal_ready"},
 	{"name": "zahltag_summe", "setup": &"_shot_payout_sum"},
@@ -143,6 +144,8 @@ func _reset_game() -> void:
 	GameState.carry_level = 0
 	GameState.hut_level = 0
 	GameState.carrying = 0
+	GameState.sled_parked = false
+	GameState.sled_load = 0
 	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
 
@@ -323,6 +326,17 @@ func _shot_carrying() -> bool:
 	GameState.carrying = 6
 	GameState.changed.emit()
 	return true
+
+
+## Abgestellter Schlitten: Er steht mit seiner Ladung da, unten steht, wie man ihn wieder nimmt.
+func _shot_sled_parked() -> bool:
+	var sled_spot := Vector3(1.0, 0.0, 9.5)
+	_place_player(Vector3(0.0, 0.1, 12.0), sled_spot)
+	_player().camera.rotation.x = -0.4
+	GameState.carry_level = 1
+	GameState.carrying = 6
+	GameState.changed.emit()
+	return GameState.park_sled(sled_spot, 0.5)
 
 
 ## Nächstes Ziel unter dem Kontostand: Die Säge ist zu drei Vierteln erspart.

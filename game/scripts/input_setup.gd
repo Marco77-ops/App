@@ -9,6 +9,7 @@ const KEYS := {
 	&"sprint": KEY_SHIFT,
 	&"interact": KEY_E,
 	&"drop": KEY_G,
+	&"sled": KEY_R,
 }
 
 

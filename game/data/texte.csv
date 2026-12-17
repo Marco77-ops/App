@@ -66,3 +66,8 @@ SHOP_BOUGHT,%s gekauft
 SHOP_SPENT,-%s €
 HUD_GOAL_PROGRESS,%s / %s €
 HUD_GOAL_READY,%s kaufbar
+HUD_HINT_SLED_PARK,[R] Schlitten abstellen
+HUD_HINT_SLED_TAKE,[R] Schlitten nehmen
+HUD_SLED_PARKED,"Schlitten (abgestellt): %d / %d"
+TOAST_SLED_FULL,Der Schlitten ist voll
+TOAST_SLED_FAR,Der Schlitten steht zu weit weg

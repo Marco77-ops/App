@@ -149,9 +149,22 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
     - [x] Bilder `ziel`, `ziel_kaufbar`, `zahltag_summe` und `zahltag` aus dem Bildschirmfoto-Werkzeug angesehen
     - [ ] Selberspielen (Alexandros): Man sieht, worauf man spart, "kaufbar" fällt auf, ohne zu nerven,
       und eine große Fuhre fühlt sich nach mehr an als drei Stämme
-- [ ] `P3-16` Schlitten abstellen (Vorschlag, noch nicht bestätigt): Der Rodelschlitten läuft dem Spieler
-  nach dem Kauf dauerhaft hinterher und lässt sich nicht abstellen. Vermutlich war das der "Schubkarren",
-  der im Video-Feedback vom 16.12.2026 "an ihm klebt". Erst bei Alexandros nachfragen, ob er das meinte.
+- [x] `P3-16` Schlitten abstellen: Der Rodelschlitten lief dem Spieler nach dem Kauf dauerhaft hinterher.
+  Vermutlich war das der "Schubkarren", der im Video-Feedback vom 16.12.2026 "an ihm klebt". Ohne Rückfrage
+  gebaut, während Alexandros nicht da war. Spec mit allem, was dabei entschieden wurde: `docs/specs/schlitten.md`.
+  - **Gebaut:** **R** stellt den Schlitten samt Ladung ab, der Spieler trägt dann mit bloßen Händen. Wer wieder
+    danebensteht, nimmt ihn mit **R** zurück, was er in den Händen trägt, kommt dabei drauf. Unten steht jeweils
+    der Hinweis, oben links "Schlitten (abgestellt): 6 / 10". Der Ort bleibt im Spielstand.
+  - **Bewusst ausgelassen:** Stämme vom Boden direkt auf den abgestellten Schlitten laden, Schlitten an den
+    Rückewagen hängen, ein Symbol, das zum vergessenen Schlitten führt, frei belegbare Tasten.
+  - Geändert: `game_state.gd` (Zustand und Regeln des abgestellten Schlittens, Spielstand bleibt Version 1),
+    `carry_view.gd`, `hud.gd`, `player.gd`, `input_setup.gd` (neue Taste R).
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`.
+  - Fertig, wenn:
+    - [x] Unit-Tests für alle Regeln sind grün (`test_sled.gd`), der Rauchtest stellt ab und nimmt wieder
+    - [x] Bild `schlitten_abgestellt` aus dem Bildschirmfoto-Werkzeug angesehen
+    - [ ] Selberspielen (Alexandros): War der Schlitten das, was "klebte"? Findet man die Taste ohne Erklärung,
+      und stört der Hinweis unten nicht?
 - [x] `P3-02` Erstes fahrbares Fahrzeug: Rückewagen mit Kran (E20). Kaufen im Laden, mit E einsteigen,
   fahren, Stämme von Hand aufladen, im Ring verkaufen. Spec in `docs/specs/fahrzeug.md`.
   Geändert: `game_state.gd` (Fahrzeug-Zustand, Spielstand bleibt Version 1). Noch offen und als

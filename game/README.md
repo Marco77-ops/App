@@ -86,6 +86,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - Über Stämme laufen sammelt sie ein, im gelben Ring werden sie verkauft
 - **E** im Ring: Laden öffnen und schließen
 - **G**: getragene Stämme ablegen
+- **R**: Schlitten samt Ladung abstellen. Wer danebensteht, nimmt ihn mit **R** wieder
 - **Rückewagen** (im Laden kaufen): davorstehen und hinschauen, dann lädt **E** getragene Stämme auf
   oder steigt ein. Im Fahrzeug: **W/S** Gas und Bremse, **A/D** lenken, **E** aussteigen.
   Wer mit Ladung in den gelben Ring fährt, verkauft sie.
@@ -125,7 +126,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 | `scripts/payout.gd`, `scripts/payout_view.gd` | Zahltag beim Verkauf: Schritte ausrechnen und anzeigen |
 | `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
 | `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
-| `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird |
+| `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird oder abgestellt ist |
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |
 | `assets/icons/` | Icons für den Laden als SVG, selbst gezeichnet (siehe `assets/LIZENZEN.md`) |

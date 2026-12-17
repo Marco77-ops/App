@@ -55,6 +55,15 @@ var near_vehicle := false
 ## mit den Stämmen: Balance.BOARDS_PER_SLOT Bretter brauchen so viel wie ein Stamm.
 var carrying_boards := 0
 var vehicle_boards := 0
+## Abgestellter Schlitten (docs/specs/schlitten.md): Er bleibt mit seiner Ladung stehen, der Spieler
+## trägt so lange mit bloßen Händen. Ort und Drehung nennt die Ansicht beim Abstellen.
+var sled_parked := false
+var sled_load := 0
+var sled_boards := 0
+var sled_position := Vector3.ZERO
+var sled_rotation := 0.0
+## true, solange der Spieler nah genug am abgestellten Schlitten steht, um ihn zu nehmen.
+var near_sled := false
 ## Gebaute Gebäude. Jedes ist ein Dictionary mit type, position, rotation, input, output, progress.
 var buildings: Array[Dictionary] = []
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
@@ -87,7 +96,70 @@ func current_tool() -> Dictionary:
 
 
 func capacity() -> int:
-	return Balance.CARRY[carry_level]["capacity"]
+	return Balance.CARRY[carry_index()]["capacity"]
+
+
+## Womit der Spieler gerade trägt: mit dem gekauften Schlitten oder, solange der abgestellt ist,
+## mit bloßen Händen. Index in Balance.CARRY.
+func carry_index() -> int:
+	return 0 if sled_parked else carry_level
+
+
+func has_sled() -> bool:
+	return carry_level > 0
+
+
+## Platz auf dem gekauften Schlitten, egal ob er gezogen wird oder abgestellt ist.
+func sled_capacity() -> int:
+	return Balance.CARRY[carry_level]["capacity"] if has_sled() else 0
+
+
+## Belegter Platz auf dem abgestellten Schlitten, gezählt in Stämmen.
+func sled_used() -> int:
+	return sled_load + ceili(float(sled_boards) / Balance.BOARDS_PER_SLOT)
+
+
+## Stellt den Schlitten samt Ladung an diesem Ort ab. Gibt false zurück, wenn es keinen gibt,
+## er schon steht oder der Spieler im Rückewagen sitzt.
+func park_sled(at: Vector3, turn: float) -> bool:
+	if not has_sled() or sled_parked or driving:
+		return false
+	sled_parked = true
+	sled_load = carrying
+	sled_boards = carrying_boards
+	carrying = 0
+	carrying_boards = 0
+	sled_position = at
+	sled_rotation = turn
+	changed.emit()
+	return true
+
+
+## Nimmt den abgestellten Schlitten wieder ans Seil. Vorher kommt drauf, was der Spieler in den
+## Händen trägt. Passt nicht alles, bleibt der Rest in den Händen und der Schlitten bleibt stehen.
+## Ob der Spieler nah genug steht, prüft die Ansicht.
+func take_sled() -> bool:
+	if not sled_parked:
+		return false
+	var count := mini(carrying, sled_capacity() - sled_used())
+	carrying -= count
+	sled_load += count
+	var free_boards := (sled_capacity() - sled_load) * Balance.BOARDS_PER_SLOT - sled_boards
+	var boards := mini(carrying_boards, maxi(0, free_boards))
+	carrying_boards -= boards
+	sled_boards += boards
+	if carrying > 0 or carrying_boards > 0:
+		toast.emit(tr("TOAST_SLED_FULL"))
+		changed.emit()
+		return false
+	carrying = sled_load
+	carrying_boards = sled_boards
+	sled_load = 0
+	sled_boards = 0
+	sled_parked = false
+	near_sled = false
+	changed.emit()
+	return true
 
 
 func next_tool() -> Dictionary:
@@ -365,6 +437,10 @@ func new_game() -> void:
 	near_vehicle = false
 	carrying_boards = 0
 	vehicle_boards = 0
+	sled_parked = false
+	sled_load = 0
+	sled_boards = 0
+	near_sled = false
 	buildings.clear()
 	building_hint = ""
 	build_mode = false
@@ -395,6 +471,10 @@ func save_game() -> void:
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
+		"sled_parked": sled_parked,
+		"sled_load": sled_load,
+		"sled_boards": sled_boards,
+		"sled": [sled_position.x, sled_position.y, sled_position.z, sled_rotation],
 	})
 
 
@@ -409,6 +489,12 @@ func load_game() -> bool:
 	money = int(data.get("money", 0))
 	tool_level = clampi(int(data.get("tool_level", 0)), 0, Balance.TOOLS.size() - 1)
 	carry_level = clampi(int(data.get("carry_level", 0)), 0, Balance.CARRY.size() - 1)
+	# Steht vor "carrying", weil ein abgestellter Schlitten die Kapazität auf bloße Hände senkt.
+	sled_parked = bool(data.get("sled_parked", false)) and has_sled()
+	sled_load = clampi(int(data.get("sled_load", 0)), 0, sled_capacity()) if sled_parked else 0
+	var board_room := (sled_capacity() - sled_load) * Balance.BOARDS_PER_SLOT
+	sled_boards = clampi(int(data.get("sled_boards", 0)), 0, board_room) if sled_parked else 0
+	near_sled = false
 	carrying = clampi(int(data.get("carrying", 0)), 0, capacity())
 	world_seed = int(data.get("world_seed", 0))
 	felled.clear()
@@ -416,6 +502,10 @@ func load_game() -> bool:
 		felled.append(int(index))
 	var spot: Array = data.get("player", [])
 	player_position = Vector3(spot[0], spot[1], spot[2]) if spot.size() == 3 else START_POSITION
+	# Fehlt der Ort des abgestellten Schlittens, steht er beim Spieler, damit er nicht verloren geht.
+	var stand: Array = data.get("sled", [])
+	sled_position = Vector3(stand[0], stand[1], stand[2]) if stand.size() == 4 else Vector3(player_position.x, 0.0, player_position.z)
+	sled_rotation = float(stand[3]) if stand.size() == 4 else 0.0
 	has_vehicle = bool(data.get("has_vehicle", false))
 	vehicle_load = clampi(int(data.get("vehicle_load", 0)), 0, Balance.VEHICLE["capacity"]) if has_vehicle else 0
 	var parked: Array = data.get("vehicle", [])

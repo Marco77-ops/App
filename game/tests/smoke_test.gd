@@ -217,6 +217,44 @@ func _ready() -> void:
 	_check(shop.visible, "Laden zeigt die Ausbaustufen ohne Fehler")
 	shop.close()
 
+	# Schlitten abstellen: Er bleibt mit Ladung stehen, die Hände sind frei, aus der Nähe nimmt man ihn wieder.
+	driver.global_position = Vector3(0.0, 0.1, 11.0)
+	driver.rotation.y = 0.0
+	# Erst aus dem Ring heraus sein, sonst wird die Ladung sofort verkauft.
+	await _frames(5)
+	GameState.carry_level = 1
+	GameState.carrying = 4
+	GameState.changed.emit()
+	await _frames(3)
+	var carry_view: Node3D = driver.carry_view
+	var sled_node: Node3D = carry_view.get("_sled")
+	# Einmal über die echte Taste, damit auch die Tastenbelegung geprüft ist.
+	var sled_key := InputEventKey.new()
+	sled_key.physical_keycode = InputSetup.KEYS[&"sled"]
+	sled_key.pressed = true
+	Input.parse_input_event(sled_key)
+	await _frames(3)
+	var parked_at := sled_node.global_position
+	_check(GameState.sled_parked and GameState.sled_load == 4 and GameState.carrying == 0
+			and GameState.capacity() == Balance.CARRY[0]["capacity"],
+			"Schlitten abgestellt, die Ladung bleibt drauf, die Hände sind frei")
+	driver.global_position = Vector3(9.0, 0.1, 9.0)
+	await _frames(5)
+	_check(sled_node.visible and sled_node.global_position.distance_to(parked_at) < 0.01 and not GameState.near_sled,
+			"Abgestellter Schlitten bleibt stehen, wenn man weggeht")
+	carry_view.call(&"toggle_sled")
+	_check(GameState.sled_parked, "Aus der Ferne lässt sich der Schlitten nicht nehmen")
+	driver.global_position = parked_at + Vector3(1.5, 0.1, 0.0)
+	await _frames(3)
+	_check(GameState.near_sled, "Am abgestellten Schlitten erkennt das Spiel die Nähe")
+	carry_view.call(&"toggle_sled")
+	await _frames(3)
+	_check(not GameState.sled_parked and GameState.carrying == 4 and GameState.capacity() == Balance.CARRY[1]["capacity"],
+			"Schlitten wieder genommen, die Ladung ist noch da")
+	GameState.carry_level = 0
+	GameState.carrying = 0
+	GameState.changed.emit()
+
 	# Goldene Tanne: steht im Wald, bringt beim Fällen den Bonus und zählt mit.
 	var golden_tree: Node3D = null
 	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):

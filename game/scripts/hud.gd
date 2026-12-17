@@ -83,14 +83,17 @@ func _refresh() -> void:
 	var shown_money := maxi(0, GameState.money - _payout.pending())
 	_stats.text = tr("HUD_STATS") % [
 		shown_money,
-		GameState.carry_used(), GameState.capacity(), tr(Balance.CARRY[GameState.carry_level]["name"]),
+		GameState.carry_used(), GameState.capacity(), tr(Balance.CARRY[GameState.carry_index()]["name"]),
 		tr(GameState.current_tool()["name"]),
 		GameState.trees_left, GameState.trees_total,
 	]
 	if GameState.has_vehicle:
 		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_used(), Balance.VEHICLE["capacity"]]
-	if GameState.carrying_boards > 0 or GameState.vehicle_boards > 0:
-		_stats.text += "\n" + tr("HUD_BOARDS") % (GameState.carrying_boards + GameState.vehicle_boards)
+	if GameState.sled_parked:
+		_stats.text += "\n" + tr("HUD_SLED_PARKED") % [GameState.sled_used(), GameState.sled_capacity()]
+	var boards := GameState.carrying_boards + GameState.vehicle_boards + GameState.sled_boards
+	if boards > 0:
+		_stats.text += "\n" + tr("HUD_BOARDS") % boards
 	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
 	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)
 	_goal.show_money(shown_money)
@@ -114,10 +117,18 @@ func _hint_text(aiming_at_tree: bool) -> String:
 		if GameState.carry_used() > 0 and GameState.vehicle_used() < Balance.VEHICLE["capacity"]:
 			return tr("HUD_HINT_LOAD")
 		return tr("HUD_HINT_ENTER")
+	if GameState.near_sled:
+		# Steht der Schlitten im Ring, gelten beide Tasten. Dann stehen beide Hinweise da.
+		var take := tr("HUD_HINT_SLED_TAKE")
+		return take + "\n" + tr("HUD_HINT_SHOP") if GameState.near_hut else take
 	if GameState.near_hut:
 		return tr("HUD_HINT_SHOP")
 	if GameState.carry_used() >= GameState.capacity():
 		return tr("HUD_HINT_FULL")
 	if aiming_at_tree:
 		return tr("HUD_HINT_CHOP")
+	# Steht nur da, wenn sonst nichts zu sagen ist: Wer einen Schlitten zieht, soll wissen,
+	# wie er ihn loswird (docs/specs/schlitten.md).
+	if GameState.has_sled() and not GameState.sled_parked:
+		return tr("HUD_HINT_SLED_PARK")
 	return ""

@@ -133,14 +133,14 @@ func drop_logs() -> void:
 		Sfx.play(&"thud", -14.0, 0.2)
 
 
-## Im Fahrzeug steht die Figur still, stößt nirgends an und zeigt weder Werkzeug noch Schlitten.
+## Im Fahrzeug steht die Figur still, stößt nirgends an und zeigt kein Werkzeug. Den gezogenen
+## Schlitten blendet carry_view.gd selbst aus, ein abgestellter bleibt in der Welt stehen.
 ## Sie bleibt im Baum, weil Schnee und Spielstand an ihrem Ort hängen.
 func set_driving(driving: bool) -> void:
 	set_physics_process(not driving)
 	set_process_unhandled_input(not driving)
 	collision.disabled = driving
 	tool_view.visible = not driving
-	carry_view.visible = not driving
 	velocity = Vector3.ZERO
 	if driving:
 		target = null
