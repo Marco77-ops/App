@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Variante B: Zahltag</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif}
+.hud{color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000}
+.try{height:44px;padding:0 18px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.try:disabled{opacity:.45;cursor:default}
+@keyframes rise{from{transform:translateY(0);opacity:1}70%{opacity:1}to{transform:translateY(-150px);opacity:0}}
+@keyframes pop{from{transform:scale(1.7)}to{transform:scale(1)}}
+@keyframes bump{from{transform:scale(1.18)}to{transform:scale(1)}}
+@keyframes bump2{from{transform:scale(1.18)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.chip,.sum,.cash{animation:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f0c58c">
+<svg aria-hidden="true" viewBox="0 0 960 540" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<circle cx="700" cy="236" r="46" fill="#fbe6b4"/>
+<path d="M0 300 L140 214 L260 282 L420 196 L560 290 L720 226 L960 300 V540 H0Z" fill="#cfae93"/>
+<path d="M0 322 H960 V540 H0Z" fill="#f6efe4"/>
+<g fill="#2f5d4a"><path d="M110 200 L152 300 H132 L166 382 H54 L88 300 H68Z"/><path d="M850 210 L890 306 H871 L904 384 H796 L829 306 H810Z"/></g>
+<g fill="#ffffff"><path d="M110 200 L125 236 H95Z"/><path d="M850 210 L864 244 H836Z"/></g>
+<path d="M360 250 L480 180 L600 250 V390 H360Z" fill="#8a5a3c"/><path d="M340 256 L480 172 L620 256 L604 270 L480 196 L356 270Z" fill="#fdfaf4"/><rect x="455" y="310" width="50" height="80" fill="#5d3a26"/>
+<ellipse cx="480" cy="440" rx="150" ry="26" fill="none" stroke="#e3b23c" stroke-width="5"/>
+</svg>
+<div class="hud cash" style="position: absolute; left: 20px; top: 14px; font-size: 30px; font-weight: 700; transform-origin: left center; animation: {{cashAnim}}">{{money}}</div>
+<sc-for list="{{ chips }}" as="chip" hint-placeholder-count="0">
+<div class="hud chip" style="position: absolute; left: {{ chip.left }}; top: 330px; font-size: 22px; font-weight: 700; color: #F2C24F; opacity: 0; animation: rise .9s ease-out">+5 €</div>
+</sc-for>
+<sc-if value="{{ showSum }}" hint-placeholder-val="{{ false }}">
+<div class="hud sum" style="position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-size: 54px; font-weight: 800; color: #F2C24F; animation: pop .25s ease-out">{{sum}}</div>
+</sc-if>
+<div style="position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: #1a1a1a"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px; background: rgba(29,29,29,0.82); display: flex; align-items: center; gap: 12px">
+<span style="color: #f4f1ea; font-size: 14px; margin-right: 6px">Zum Ausprobieren:</span>
+<button class="try" disabled="{{ busy }}" onClick="{{ sellSmall }}">3 Stämme verkaufen</button>
+<button class="try" disabled="{{ busy }}" onClick="{{ sellBig }}">10 Stämme verkaufen</button>
+<button class="try" disabled="{{ busy }}" onClick="{{ sellHuge }}">30 Stämme verkaufen</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { money: 40, sold: 0, total: 0, run: 0, busy: false, done: false };
+componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.hide); }
+start(count) {
+if (this.state.busy) return;
+clearTimeout(this.hide);
+const run = this.state.run + 1;
+this.setState({ sold: 0, total: count, run: run, busy: true, done: false });
+// Große Fuhren ticken schneller, damit auch 30 Stämme nach gut zwei Sekunden abgerechnet sind.
+const step = Math.max(60, Math.min(160, 2200 / count));
+this.timer = setInterval(() => {
+const sold = this.state.sold + 1;
+const last = sold >= count;
+this.setState({ sold: sold, money: this.state.money + 5, busy: !last, done: last });
+if (last) { clearInterval(this.timer); this.hide = setTimeout(() => this.setState({ done: false, sold: 0 }), 1800); }
+}, step);
+}
+renderVals() {
+const s = this.state;
+const chips = [];
+for (let i = 0; i < s.sold; i++) chips.push({ left: (430 + (i * 37) % 110) + 'px' });
+return {
+money: s.money + ' €',
+cashAnim: s.sold > 0 && !s.done ? (s.sold % 2 ? "bump" : "bump2") + " .12s ease-out" : "none",
+chips: chips,
+showSum: s.done,
+sum: '+' + s.total * 5 + ' €',
+busy: s.busy,
+sellSmall: () => this.start(3),
+sellBig: () => this.start(10),
+sellHuge: () => this.start(30),
+};
+}
+}
+</script>
+</body>
+</html>

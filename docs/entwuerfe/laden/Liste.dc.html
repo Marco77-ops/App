@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Laden B: Liste mit Vorschau</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;border:0}
+.buy:hover{background:#ffd774 !important}
+.buy:active{transform:scale(.96)}
+.ghost:hover{background:#2b3a4c !important}
+@keyframes pop{from{transform:translate(-50%,-12px) scale(.9);opacity:0}}
+.toast{animation:pop .28s ease-out}
+@media (prefers-reduced-motion: reduce){.toast{animation:none}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #f2c3a0">
+<svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<polygon points="-40,470 240,200 520,470" fill="#d9a79a"></polygon><polygon points="380,470 700,150 1010,470" fill="#cf9d96"></polygon><polygon points="860,470 1120,230 1340,470" fill="#d9a79a"></polygon>
+<rect y="450" width="1280" height="270" fill="#8f86b8"></rect>
+<polygon points="0,520 1280,450 1280,720 0,720" fill="#a79bc6"></polygon>
+<rect x="60" y="330" width="250" height="190" fill="#8c3a3c"></rect><polygon points="40,335 185,240 330,335" fill="#c9c3e0"></polygon>
+</svg>
+<div style="position: absolute; inset: 0; background: rgba(23,32,43,.45)"></div>
+<div style="position: absolute; left: 190px; top: 40px; width: 900px; height: 640px; box-sizing: border-box; background: #17202b; border-radius: 22px; padding: 26px 30px 20px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.4)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; color: #f3f1ea">Laden</h1>
+<div style="display: flex; align-items: center; gap: 10px; background: #17202b; border: 2px solid #eebc4e; border-radius: 999px; padding: 6px 18px 6px 8px">
+<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#eebc4e"></circle><path d="M15 8.5a4 4 0 1 0 0 7M7.5 11h5M7.5 13.5h5" fill="none" stroke="#17202b" stroke-width="1.8" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px; color: #eebc4e; line-height: 1">{{ money }}</span>
+</div>
+</div>
+<div style="flex: 1; display: flex; gap: 22px; min-height: 0">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{ all }}" as="it" hint-placeholder-count="10">
+<button onClick="{{ it.pick }}" style="display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 14px; border-radius: 10px; background: {{ it.rowBg }}; text-align: left; opacity: {{ it.fade }}">
+<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="{{ it.ink }}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.icon }}"></path></svg>
+<span style="flex: 1; font-size: 17px; font-weight: 500; color: #f3f1ea">{{ it.name }}</span>
+<sc-if value="{{ it.isBuy }}" hint-placeholder-val="{{ true }}"><span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; color: #eebc4e">{{ it.price }}</span></sc-if>
+<sc-if value="{{ it.isPoor }}" hint-placeholder-val="{{ false }}"><span style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 20px; color: #ffa594">{{ it.price }}</span></sc-if>
+<sc-if value="{{ it.isLocked }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#a9b4c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"></path></svg></sc-if>
+<sc-if value="{{ it.isOwned }}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8fd69a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+<div style="width: 320px; box-sizing: border-box; background: #202c3a; border-radius: 18px; padding: 26px 22px 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; border: 2px solid {{ sel.ring }}">
+<svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="{{ sel.ink }}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ sel.icon }}"></path></svg>
+<div style="font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1; color: #f3f1ea; text-align: center">{{ sel.name }}</div>
+<div style="font-size: 17px; color: #c3ccd8; text-align: center">{{ sel.info }}</div>
+<div style="flex: 1"></div>
+<sc-if value="{{ sel.isBuy }}" hint-placeholder-val="{{ true }}"><button class="buy" onClick="{{ sel.buy }}" style="width: 100%; min-height: 64px; border-radius: 14px; background: #eebc4e; color: #17202b; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 26px">Kaufen · {{ sel.price }}</button></sc-if>
+<sc-if value="{{ sel.isPoor }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; min-height: 64px; box-sizing: border-box; border-radius: 14px; border: 2px solid #33445a; color: #ffa594; font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-align: center">{{ sel.missing }}</div></sc-if>
+<sc-if value="{{ sel.isLocked }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #a9b4c2; font-size: 18px; font-weight: 600; text-align: center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#a9b4c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"></path></svg><span>{{ sel.need }}</span></div></sc-if>
+<sc-if value="{{ sel.isOwned }}" hint-placeholder-val="{{ false }}"><div style="width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #8fd69a; font-size: 20px; font-weight: 600"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8fd69a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>gekauft</span></div></sc-if>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button class="ghost" onClick="{{ reset }}" style="background: transparent; color: #a9b4c2; font-size: 14px; padding: 12px 14px; border-radius: 10px">Entwurf zurücksetzen</button>
+<button class="ghost" style="background: #202c3a; color: #f3f1ea; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; min-height: 44px">Schließen</button>
+</div>
+</div>
+<sc-if value="{{ showToast }}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status" style="position: absolute; left: 50%; top: 22px; transform: translateX(-50%); background: #eebc4e; color: #17202b; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 24px; padding: 6px 26px; border-radius: 999px; display: flex; align-items: center; gap: 10px">
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#17202b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+<span>{{ toast }}</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+const START = { money: 1240, owned: { feile: 1, saege: 1, haende: 1, z1: 1 }, tab: 'werkzeug', sel: 'axt', toast: '' };
+const ROWS = [
+{ id: 'werkzeug', title: 'Werkzeug', steps: [
+{ id: 'feile', name: 'Nagelfeile', cost: 0, info: 'Damit fängt alles an', icon: 'M6 18l10-10a2.1 2.1 0 0 1 3 3L9 21zM9 15l3 3' },
+{ id: 'saege', name: 'Handsäge', cost: 60, info: 'Fällt schneller', icon: 'M3 15l12-8 3 4-9 7zM15 7l4-2 2 3-3 3M6 17l1 2M9 16l1 2M12 14l1 2' },
+{ id: 'axt', name: 'Axt', cost: 350, info: 'Fällt viel schneller', icon: 'M5 21L15 7M13 5l4-2c2 1 4 3 4 6l-3 3z' },
+{ id: 'kette', name: 'Kettensäge', cost: 1500, info: 'Fällt am schnellsten', icon: 'M3 10h8v6H3zM11 11h9a2 2 0 0 1 0 4h-9M5 10V7h4v3' } ] },
+{ id: 'transport', title: 'Transport', steps: [
+{ id: 'haende', name: 'Bloße Hände', cost: 0, info: 'Trägt 3 Stämme', icon: 'M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v8c0 4-2 6-5 6s-4-1-6-5l-1-3a1.5 1.5 0 0 1 3-1' },
+{ id: 'rodel', name: 'Rodelschlitten', cost: 120, info: 'Trägt 10 Stämme', icon: 'M3 18h15a3 3 0 0 0 3-3M5 18v-4h11v4M5 14l-1-3M10 14v-2' },
+{ id: 'gross', name: 'Großer Schlitten', cost: 700, info: 'Trägt 30 Stämme', icon: 'M2 19h17a3 3 0 0 0 3-3M4 19v-4h13v4M5 15v-5h4v5M9 15v-5h4v5M13 15v-5h4v5' } ] },
+{ id: 'fahrzeug', title: 'Fahrzeuge', steps: [
+{ id: 'wagen', name: 'Rückewagen', cost: 2500, info: 'Lädt 60 Stämme', icon: 'M2 16V9h6l3 4h10v3zM4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M13 13V6l6-2' } ] },
+{ id: 'saegewerk', title: 'Sägewerk', steps: [
+{ id: 's1', name: 'Sägewerk', short: 'Bauen', cost: 800, info: 'Macht aus Stämmen Bretter', icon: 'M3 20V10l9-6 9 6v10zM9 20v-6h6v6M16 6V3' },
+{ id: 's2', name: 'Sägewerk Stufe 2', short: 'Stufe 2', cost: 600, info: 'Sägt schneller', icon: 'M3 20V10l9-6 9 6v10zM9 20v-6h6v6M16 6V3' },
+{ id: 's3', name: 'Sägewerk Stufe 3', short: 'Stufe 3', cost: 2500, info: 'Sägt noch schneller', icon: 'M3 20V10l9-6 9 6v10zM9 20v-6h6v6M16 6V3' } ] },
+{ id: 'zentrale', title: 'Zentrale', steps: [
+{ id: 'z1', name: 'Zentrale', short: 'Stufe 1', cost: 0, info: 'Hier wird verkauft', icon: 'M4 20V9l8-5 8 5v11zM10 20v-5h4v5M12 4V1l4 1.5L12 4' },
+{ id: 'z2', name: 'Zentrale Stufe 2', short: 'Stufe 2', cost: 500, info: 'Verkauft 20 % teurer', icon: 'M4 20V9l8-5 8 5v11zM10 20v-5h4v5M12 4V1l4 1.5L12 4' },
+{ id: 'z3', name: 'Zentrale Stufe 3', short: 'Stufe 3', cost: 2000, info: 'Verkauft 50 % teurer', icon: 'M4 20V9l8-5 8 5v11zM10 20v-5h4v5M12 4V1l4 1.5L12 4' },
+{ id: 'z4', name: 'Zentrale Stufe 4', short: 'Stufe 4', cost: 6000, info: 'Verkauft doppelt so teuer', icon: 'M4 20V9l8-5 8 5v11zM10 20v-5h4v5M12 4V1l4 1.5L12 4' } ] }
+];
+const TABS = [['werkzeug', 'Werkzeug'], ['transport', 'Transport'], ['fahrzeug', 'Fahrzeuge'], ['gebaeude', 'Gebäude']];
+class Component extends DCLogic {
+state = JSON.parse(JSON.stringify(START));
+euro(n) { return n.toLocaleString('de-DE') + ' €'; }
+step(row, st, i) {
+const s = this.state;
+const owned = !!s.owned[st.id];
+const prev = i === 0 || !!s.owned[row.steps[i - 1].id];
+const isLocked = !owned && !prev;
+const isPoor = !owned && prev && s.money < st.cost;
+const isBuy = !owned && prev && s.money >= st.cost;
+const selected = s.sel === st.id;
+return {
+id: st.id, name: st.name, short: st.short || st.name, info: st.info, icon: st.icon,
+price: this.euro(st.cost), isOwned: owned, isLocked: isLocked, isPoor: isPoor, isBuy: isBuy,
+notFirst: i > 0,
+need: isLocked ? 'Erst ' + row.steps[i - 1].name : '',
+missing: isPoor ? 'Es fehlen ' + this.euro(st.cost - s.money) : '',
+ink: owned ? '#8fd69a' : isBuy ? '#eebc4e' : isPoor ? '#f3f1ea' : '#7d8998',
+ring: owned ? '#3f7a4d' : isBuy ? '#eebc4e' : '#33445a',
+line: owned ? '#3f7a4d' : '#33445a',
+rowBg: selected ? '#2b3a4c' : 'transparent',
+fade: isLocked ? 0.55 : 1,
+pick: () => this.setState({ sel: st.id }),
+buy: () => { if (!isBuy) return; const o = Object.assign({}, s.owned); o[st.id] = 1; this.setState({ money: s.money - st.cost, owned: o, toast: st.name + ' gekauft' }); }
+};
+}
+renderVals() {
+const s = this.state;
+const rows = ROWS.map((r) => ({ title: r.title, id: r.id, steps: r.steps.map((st, i) => this.step(r, st, i)) }));
+// Gebäude zeigen im Laden nur die nächste Stufe, damit die Liste kurz bleibt.
+const next = (r) => { const open = r.steps.filter((x) => !x.isOwned); return [open.length ? open[0] : r.steps[r.steps.length - 1]]; };
+const flat = { werkzeug: rows[0].steps, transport: rows[1].steps, fahrzeug: rows[2].steps, gebaeude: next(rows[3]).concat(next(rows[4])) };
+const all = flat.werkzeug.concat(flat.transport, flat.fahrzeug, flat.gebaeude);
+const sel = all.find((x) => x.id === s.sel) || all[0];
+return {
+money: this.euro(s.money), toast: s.toast, showToast: s.toast !== '',
+rows: rows, tiles: flat[s.tab], all: all, sel: sel,
+tabs: TABS.map((t) => ({ label: t[1], pick: () => this.setState({ tab: t[0] }), bg: s.tab === t[0] ? '#eebc4e' : '#202c3a', fg: s.tab === t[0] ? '#17202b' : '#f3f1ea', pressed: s.tab === t[0] ? 'true' : 'false' })),
+reset: () => this.setState(JSON.parse(JSON.stringify(START)))
+};
+}
+}
+</script>
+</body>
+</html>

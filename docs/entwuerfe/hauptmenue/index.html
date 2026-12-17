@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hauptmenü: drei Varianten</title>
+<style>
+body{margin:0;padding:32px;font-family:system-ui,"Segoe UI",sans-serif;background:#f4f1ea;color:#1d1d1d;line-height:1.5}
+h1{margin:0 0 4px;font-size:28px}
+h2{margin:0 0 8px;font-size:18px}
+p.lead{margin:0 0 28px;max-width:70ch}
+.boards{display:flex;flex-wrap:wrap;gap:28px}
+.board iframe{display:block;border:1px solid #cfc9bd;border-radius:6px;background:#fff;zoom:.6}
+.board a{font-size:14px;color:#1d5fa8}
+.notes{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
+.note{max-width:60ch;padding:14px 16px;border-radius:6px;white-space:pre-line;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Hauptmenü: drei Varianten</h1>
+<p class="lead">Entwürfe zum Ausprobieren für Aufgabe P2-06. Gewählt: A, Menü über der lebenden Welt (Alexandros, 16.12.2026). Die Vorschauen sind verkleinert, über den Link darunter öffnet sich jede in voller Größe. Übernommen aus Claudes Design-Fläche, die Dateien <code>*.dc.html</code> sind unverändert.</p>
+<div class="boards">
+<div class="board">
+<h2>A: Menü über der lebenden Welt (Empfehlung)</h2>
+<iframe src="Main.dc.html" width="1280" height="720" title="A: Menü über der lebenden Welt (Empfehlung)"></iframe>
+<a href="Main.dc.html">In voller Größe öffnen</a>
+</div>
+<div class="board">
+<h2>B: Schlichtes Menü</h2>
+<iframe src="VarianteB.dc.html" width="1280" height="720" title="B: Schlichtes Menü"></iframe>
+<a href="VarianteB.dc.html">In voller Größe öffnen</a>
+</div>
+<div class="board">
+<h2>C: Kein Hauptmenü, Pause auf Esc</h2>
+<iframe src="VarianteC.dc.html" width="1280" height="720" title="C: Kein Hauptmenü, Pause auf Esc"></iframe>
+<a href="VarianteC.dc.html">In voller Größe öffnen</a>
+</div>
+<div class="board">
+<h2>Einstellungen (bei allen Varianten gleich)</h2>
+<iframe src="Einstellungen.dc.html" width="1280" height="720" title="Einstellungen (bei allen Varianten gleich)"></iframe>
+<a href="Einstellungen.dc.html">In voller Größe öffnen</a>
+</div>
+</div>
+<div class="notes">
+<div class="note" style="background:#fdebd0">So gibst du Rückmeldung: Klick auf eine Variante und schreib einen Kommentar dazu, oder ändere Texte direkt per Doppelklick. Sag mir dann im Chat A, B oder C.</div>
+<div class="note" style="background:#dbe9f8">Woran sich die Entwürfe halten (recherchiert):
+
+1. Die wichtigste Aktion ist der auffälligste Knopf. Für Rückkehrer ist das Weiterspielen, deshalb steht es oben und ist gelb.
+2. Das Menü trägt die Stimmung des Spiels, ein nacktes Menü wirkt unfertig. Das spricht für A.
+3. Wenige Klicks bis ins Spiel, Einstellungen gebündelt unter einem Punkt.
+4. Text gut lesbar: Kontrast mindestens 4,5 zu 1, keine winzige Schrift. Steam verlangt für das Steam Deck mindestens 9 Pixel hohe Schrift bei 1280x800 und empfiehlt 12.
+5. Jeder Knopf zeigt deutlich, dass er ausgewählt ist, und alles geht später auch mit Controller.
+6. Einstellungen werden gespeichert.</div>
+</div>
+</body>
+</html>

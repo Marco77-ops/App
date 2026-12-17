@@ -1,0 +1,56 @@
+# Entwürfe
+
+Hier liegen die Vorschläge mit Varianten, die im Chat mit Claude entstanden sind, als Kopie im Repo.
+Die Originale liegen als Artefakte bei claude.ai. Die Links dorthin öffnen sich nur für Alexandros,
+deshalb liegt hier alles, was das Team zum Ansehen braucht.
+
+Was entschieden wurde, steht nicht hier, sondern in `docs/ENTSCHEIDUNGEN.md`. Diese Seite sagt nur,
+was wo liegt und welche Variante gewählt wurde.
+
+## Zum Durchklicken
+
+Ordner öffnen und `index.html` doppelt anklicken. Die Übersicht zeigt alle Varianten verkleinert
+nebeneinander, mit den Notizen aus dem Original. Über "In voller Größe öffnen" kommt man zur einzelnen
+Variante und kann sie ausprobieren. Es braucht kein Internet und keinen Server.
+
+| Ordner | Worum es geht | Varianten | Gewählt | Original |
+|--------|---------------|-----------|---------|----------|
+| `hauptmenue/` | Hauptmenü, Pause und Einstellungen (`P2-06`) | A Menü über der lebenden Welt, B Schlichtes Menü, C Kein Hauptmenü, dazu die Einstellungen | A | https://claude.ai/artifact/3TfqysvJep9ZuJ465Zo3SR |
+| `laden/` | Laden neu gestalten (`P3-15`) | A Kacheln mit Reitern, B Liste mit Vorschau, C Stufenleiter | C (E22) | https://claude.ai/artifact/TkdMXJ2C8BTKU3QRtzxPcf |
+| `belohnung/` | Belohnungsmomente (`P3-10`) | A Nächstes Ziel, B Zahltag, C Prämien | A und B zusammen (E23) | https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS |
+| `vier-weichen.html` | Vier Weichen für das Konzept, eine einzelne Seite | je Weiche mehrere | noch offen (O12 bis O16) | liegt nur hier |
+
+## Zum Lesen
+
+| Datei | Was es ist | Original |
+|-------|------------|----------|
+| `vier-weichen.md` | Die vier Weichen als Text | liegt nur hier |
+| `optik-und-assets.md` | Vorschlag zu Optik und Asset-Packs | liegt nur hier |
+| `roadmap-technik-story.md` | Erster Wurf vom 16.12.2026: Three.js oder Godot, Spielkonzept, zehn Story-Ideen, Roadmap in acht Phasen | https://claude.ai/artifact/PYeXAF4fip6Lzu6daTtXSj |
+| `best-practices-ki.md` | Abgleich des Repos mit Best Practices für Spieleentwicklung mit KI, mit Änderungspaketen A, B und C | https://claude.ai/artifact/BLCViwaZcWB7ajEQVqdGm9 |
+
+Die beiden letzten sind ein Stand vom 16.12.2026 und werden hier nicht gepflegt. Was daraus geworden
+ist, steht in `docs/PLAN.md`, `docs/TECHNIK.md`, `docs/KONZEPT.md` und `docs/ENTSCHEIDUNGEN.md`. Bei
+einem Widerspruch gelten diese vier.
+
+## Wie die Ordner aufgebaut sind
+
+- `*.dc.html` und `canvas.json` sind unverändert aus dem Artefakt übernommen. Jede `*.dc.html` ist eine
+  Variante, `Main.dc.html` ist die, die im Original als erste stand. `canvas.json` beschreibt die
+  Zeichenfläche: Titel, Reihenfolge und Notizen.
+- `index.html` ist die Übersicht. Sie ist hier neu entstanden, aus den Angaben in `canvas.json`.
+- `support.js` lädt nur `../dc-shim.js`. Im Original steht an dieser Stelle die Laufzeit von Claudes
+  Design-Fläche, die nicht ins Repo gehört.
+- `dc-shim.js` ist ein kleiner eigener Ersatz für diese Laufzeit. Er kann genau das, was die Entwürfe
+  benutzen: Werte einsetzen, Bedingungen, Listen, Klicks. Bewegen, Zoomen und Kommentieren der
+  Zeichenfläche gibt es hier nicht.
+
+## Einen neuen Entwurf dazulegen
+
+1. Ordner mit kurzem Namen anlegen und die eigenen Dateien des Artefakts hineinlegen (`*.dc.html`,
+   `canvas.json`). Die Laufzeit-Dateien des Artefakts nicht mitkopieren.
+2. `support.js` aus einem Nachbarordner kopieren.
+3. `index.html` aus einem Nachbarordner kopieren und Titel, Text und Varianten anpassen.
+4. Hier in der Tabelle eintragen, sobald gewählt wurde auch die Wahl.
+
+Zeigt eine Variante rohe Platzhalter wie `{{ name }}`, benutzt sie etwas, das `dc-shim.js` noch nicht kann.

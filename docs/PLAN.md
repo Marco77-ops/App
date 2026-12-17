@@ -69,7 +69,8 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
 - [x] `P2-04` Laden an der Zentrale als richtiges Menü statt Tasten E und F
 - [x] `P2-05` Speichern und Laden des Spielstands (automatisch; am Boden liegende Stämme werden noch nicht gespeichert)
 - [x] `P2-06` Hauptmenü, Pause, Einstellungen
-  - Entwurf: Variante A "Menü über der lebenden Welt", gewählt von Alexandros am 16.12.2026
+  - Entwurf: Variante A "Menü über der lebenden Welt", gewählt von Alexandros am 16.12.2026.
+    Alle Varianten zum Durchklicken: `docs/entwuerfe/hauptmenue/index.html`
   - Fertig, wenn: Das Spiel startet im Hauptmenü, die Kamera kreist um die Zentrale. Mit Spielstand
     gibt es Weiterspielen und Neues Spiel (mit Rückfrage), ohne Spielstand Spiel starten.
     Esc hält das Spiel an und zeigt Weiter, Einstellungen, Zum Hauptmenü, Beenden.
@@ -115,7 +116,7 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   Lizenz ersetzen (hängt an O17).
 - [x] `P3-15` Laden neu gestalten: schöner, mit Icons, und so, dass man merkt, dass man etwas kauft.
   Schlicht und textarm bleibt er trotzdem (Alexandros, 16.12.2026). Gewählt aus drei Entwürfen
-  (https://claude.ai/artifact/TkdMXJ2C8BTKU3QRtzxPcf): die Stufenleiter (E22). Fünf Reihen (Werkzeuge,
+  (`docs/entwuerfe/laden/index.html`, Original https://claude.ai/artifact/TkdMXJ2C8BTKU3QRtzxPcf): die Stufenleiter (E22). Fünf Reihen (Werkzeuge,
   Transport, Fahrzeuge, Sägewerk, Zentrale), je Stufe ein Kreis mit Icon. Gekauft ist grün mit Haken,
   die nächste Stufe hat einen goldenen Kaufknopf mit Preis, zu teuer zeigt den Preis rot, alles dahinter
   ist gesperrt mit Schloss. Stufen lassen sich nicht überspringen. Regeln in `game/scripts/shop_model.gd`,
@@ -129,7 +130,7 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.
 - [x] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
   (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Gewählt aus drei Entwürfen
-  (https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS): A und B zusammen (E23). Spec mit Zahlen, Regeln und
+  (`docs/entwuerfe/belohnung/index.html`, Original https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS): A und B zusammen (E23). Spec mit Zahlen, Regeln und
   allem, was ohne Rückfrage entschieden wurde: `docs/specs/belohnung.md`.
   - **Gebaut, A Nächstes Ziel:** Unter der Anzeige oben links steht die günstigste nächste Stufe aus dem
     Laden mit Icon, Balken und "45 / 60 €". Reicht das Geld, wird sie gold, pulsiert dreimal und klingelt.

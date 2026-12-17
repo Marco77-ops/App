@@ -1,0 +1,82 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Kacheln.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "A: Kacheln mit Reitern",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Liste.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "B: Liste mit Vorschau",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 720,
+      "is_interactive": true,
+      "title": "C: Stufenleiter (Empfehlung)",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-16T21:50:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titel",
+    "hinweis",
+    "regeln",
+    "unterschied"
+  ],
+  "notes": {
+    "hinweis": {
+      "fill": "orange",
+      "text": "So probierst du es aus: Auf Play an einer Variante klicken und etwas kaufen. Du startest mit 1.240 €. Unten links setzt du den Entwurf zurück. Sag mir dann im Chat A, B oder C, oder schreib einen Kommentar an das, was dich stört.",
+      "w": 420,
+      "x": 0,
+      "y": 840
+    },
+    "regeln": {
+      "fill": "blue",
+      "text": "Woran sich die Entwürfe halten:\n\n1. Bild statt Text. Jedes Ding hat ein Icon, dazu nur Name und Preis.\n2. Vier Zustände, auf einen Blick: gelb heißt kaufbar, rötlicher Preis heißt zu teuer, Schloss heißt erst das Vorige kaufen, grüner Haken heißt gekauft.\n3. Kaufen fühlt sich nach Kaufen an: gelber Knopf, das Geld oben zählt runter, oben erscheint kurz 'gekauft'. Im Spiel kommt ein Kassen-Ton dazu.\n4. Die Icons hier sind Platzhalter. Im Spiel würde ich die echten Modelle als kleine Bilder zeigen.",
+      "w": 560,
+      "x": 500,
+      "y": 840
+    },
+    "titel": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Laden: Welche Variante?",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "unterschied": {
+      "fill": "green",
+      "text": "Der Unterschied:\n\nC zeigt alles auf einer Seite als Weg von links nach rechts. Man sieht sofort, was als Nächstes kommt und wie weit man ist. Braucht am wenigsten Text.\n\nA ist der klassische Laden mit großen Kacheln, aber man muss zwischen vier Reitern wechseln.\n\nB hat eine große Vorschau mit einer Zeile, was das Ding bringt, und einem großen Kaufen-Knopf. Dafür ein Klick mehr pro Kauf.",
+      "w": 560,
+      "x": 1140,
+      "y": 840
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Kacheln.dc.html",
+    "Liste.dc.html"
+  ],
+  "pages": [],
+  "title": "Laden: drei Varianten"
+}

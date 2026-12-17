@@ -8,7 +8,8 @@ Nach dem Spieltest von Phase 2 wünschte sich Alexandros, öfter zu spüren, wof
 Zwei Dinge lösen das, ohne an der Balance zu drehen: Man sieht immer das nächste Ziel, und der
 Verkauf selbst wird zum Moment.
 
-Gezeigt wurden drei Entwürfe zum Durchklicken (https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS):
+Gezeigt wurden drei Entwürfe zum Durchklicken (`docs/entwuerfe/belohnung/index.html`, Original
+https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS):
 A Nächstes Ziel, B Zahltag, C Prämien. Gewählt: A und B zusammen ("mach einfach" auf die Empfehlung,
 Alexandros, 17.12.2026). C ist bewusst nicht gebaut, siehe unten.
 

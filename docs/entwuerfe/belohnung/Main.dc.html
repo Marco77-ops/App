@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Variante A: Nächstes Ziel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif}
+.hud{color:#fff;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1px -1px #000,1px 1px #000,-1px 1px #000,1px -1px #000}
+.try{height:44px;padding:0 18px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.try:disabled{opacity:.45;cursor:default}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion: reduce){.goal{animation:none!important}.fill{transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f0c58c">
+<svg aria-hidden="true" viewBox="0 0 960 540" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<circle cx="700" cy="236" r="46" fill="#fbe6b4"/>
+<path d="M0 300 L140 214 L260 282 L420 196 L560 290 L720 226 L960 300 V540 H0Z" fill="#cfae93"/>
+<path d="M0 322 H960 V540 H0Z" fill="#f6efe4"/>
+<g fill="#2f5d4a"><path d="M150 190 L196 300 H174 L212 390 H88 L126 300 H104Z"/><path d="M350 230 L384 312 H368 L396 380 H304 L332 312 H316Z"/><path d="M560 170 L614 300 H588 L632 404 H488 L532 300 H506Z"/><path d="M800 220 L838 310 H820 L852 386 H748 L780 310 H762Z"/></g>
+<g fill="#ffffff"><path d="M150 190 L166 228 H134Z"/><path d="M350 230 L362 259 H338Z"/><path d="M560 170 L579 215 H541Z"/><path d="M800 220 L813 251 H787Z"/></g>
+</svg>
+<div class="hud" style="position: absolute; left: 20px; top: 14px; font-size: 30px; font-weight: 700">{{money}}</div>
+<div style="position: absolute; left: 20px; top: 62px; display: flex; align-items: center; gap: 10px">
+<div class="goal" style="width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box; border: 3px solid {{ringColor}}; background: #2b2f36; display: flex; align-items: center; justify-content: center; animation: {{chipAnim}}">
+<sc-if value="{{isSaw}}" hint-placeholder-val="{{ true }}"><svg role="img" aria-label="Handsäge" viewBox="0 0 64 64" width="30" height="30"><g transform="rotate(-12 32 32)"><path d="M5 31 L40 19 V40 L37 45 L34 40 L31 45 L28 40 L25 45 L22 40 L19 45 L16 40 L13 45 L10 40 L7 45 L5 40 Z" fill="#e8eef4"/><path d="M5 36 H40 V40 L37 45 L34 40 L31 45 L28 40 L25 45 L22 40 L19 45 L16 40 L13 45 L10 40 L7 45 L5 40 Z" fill="#b7c4d2"/><path fill-rule="evenodd" d="M39 15 H54 L60 21 V43 L54 49 H44 L39 44 Z M46 24 V38 H53 V24 Z" fill="#d9a05b"/><path d="M39 38 H60 V43 L54 49 H44 L39 44 Z" fill="#a8703a"/></g></svg></sc-if>
+<sc-if value="{{isSled}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Rodelschlitten" viewBox="0 0 64 64" width="30" height="30"><path d="M56 46 H17 C9 46 6 39 9 32 L12 26" fill="none" stroke="#a8703a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="29" width="4.5" height="16" fill="#a8703a"/><rect x="43" y="29" width="4.5" height="16" fill="#a8703a"/><rect x="10" y="24" width="44" height="6" rx="2" fill="#d9a05b"/><path d="M11 26 Q3 22 7 14" fill="none" stroke="#d94f3d" stroke-width="2.5" stroke-linecap="round"/></svg></sc-if>
+<sc-if value="{{isAxe}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Axt" viewBox="0 0 64 64" width="30" height="30"><g transform="translate(4 0) rotate(35 32 32)"><rect x="29" y="12" width="6" height="48" rx="2" fill="#d9a05b"/><path d="M32 12 h1 a2 2 0 0 1 2 2 v44 a2 2 0 0 1 -2 2 h-1 Z" fill="#a8703a"/><path d="M38 12 H27 L16 6 V32 L27 26 H38 Z" fill="#d94f3d"/><path d="M38 19 H16 V32 L27 26 H38 Z" fill="#b53c2e"/><path d="M16 6 L10 19 L16 32 Z" fill="#e8eef4"/><path d="M10 19 L16 32 V19 Z" fill="#b7c4d2"/></g></svg></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="width: 170px; height: 10px; border-radius: 5px; background: rgba(0,0,0,0.55); overflow: hidden"><div class="fill" style="height: 100%; width: {{barWidth}}; background: {{barColor}}; transition: width .5s ease-out"></div></div>
+<div class="hud" style="font-size: 16px; font-weight: 600; color: {{labelColor}}">{{label}}</div>
+</div>
+</div>
+<div style="position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: #1a1a1a"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px; background: rgba(29,29,29,0.82); display: flex; align-items: center; gap: 12px">
+<span style="color: #f4f1ea; font-size: 14px; margin-right: 6px">Zum Ausprobieren:</span>
+<button class="try" onClick="{{ sell }}">3 Stämme verkaufen</button>
+<button class="try" disabled="{{ buyDisabled }}" onClick="{{ buy }}">Im Laden kaufen</button>
+<button class="try" onClick="{{ reset }}">Zurück auf Anfang</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { money: 30, goal: 0 };
+renderVals() {
+const goals = [{ name: 'Handsäge', cost: 60 }, { name: 'Rodelschlitten', cost: 120 }, { name: 'Axt', cost: 350 }];
+const money = this.state.money, goal = this.state.goal, g = goals[goal];
+const ready = money >= g.cost;
+return {
+money: money + ' €',
+label: ready ? g.name + ' kaufbar' : money + ' / ' + g.cost + ' €',
+labelColor: ready ? '#F2C24F' : '#ffffff',
+barWidth: Math.min(100, Math.round(money / g.cost * 100)) + '%',
+barColor: ready ? '#F2C24F' : '#ffffff',
+ringColor: ready ? '#F2C24F' : '#8d939c',
+chipAnim: ready ? 'pulse 1s ease-in-out infinite' : 'none',
+isSaw: goal === 0, isSled: goal === 1, isAxe: goal === 2,
+buyDisabled: !ready,
+sell: () => this.setState({ money: money + 15 }),
+buy: () => { if (ready) this.setState({ money: money - g.cost, goal: Math.min(goal + 1, 2) }); },
+reset: () => this.setState({ money: 30, goal: 0 }),
+};
+}
+}
+</script>
+</body>
+</html>
