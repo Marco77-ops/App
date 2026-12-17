@@ -81,10 +81,18 @@ func _ready() -> void:
 	await _frames(6)
 	_check(GameState.money == 3 * Balance.LOG_PRICE, "Stämme an der Zentrale verkauft")
 	_check(GameState.near_hut, "Verkaufszone erkannt")
+	# Zahltag: Die Anzeige rechnet den Verkauf in Schritten ab und zeigt am Ende die Summe.
+	var payout: PayoutView = main.get_node("HUD").get("_payout")
+	await get_tree().create_timer(3 * Balance.PAYOUT_STEP_SECONDS + 0.3).timeout
+	var payout_sum: Label = payout.get("_sum")
+	_check(payout.pending() == 0 and payout_sum.visible and payout_sum.text == tr("TOAST_EARNED") % (3 * Balance.LOG_PRICE),
+			"Zahltag rechnet den Verkauf ab und zeigt die Summe")
 
 	GameState.money = 100
 	GameState.buy_tool()
 	_check(GameState.tool_level == 1 and GameState.money == 100 - Balance.TOOLS[1]["cost"], "Handsäge gekauft")
+	var goal: GoalView = main.get_node("HUD").get("_goal")
+	_check(goal.visible and goal.get("_goal").get("name") == "CARRY_SLED", "Nächstes Ziel ist nach der Säge der Rodelschlitten")
 
 	var menu: GameMenu = main.get_node("Menue")
 	_check(menu.page == GameMenu.Page.NONE and not GameState.menu_open, "Im Spiel ist kein Menü offen")

@@ -8,6 +8,9 @@ signal changed
 signal toast(text: String)
 signal log_picked
 signal sold(amount: int)
+## Ein Verkauf mit Erlös und Stückzahl (Stämme plus Bretter). Die Anzeige rechnet ihn als
+## Zahltag Schritt für Schritt ab, das Geld ist hier aber sofort gebucht.
+signal payout(amount: int, items: int)
 signal bought(item_name: String)
 ## Etwas Schweres ist aufgeschlagen (z. B. ein Baum). Der Spieler wackelt je nach Entfernung.
 signal impact(position: Vector3, strength: float)
@@ -154,11 +157,12 @@ func sell_carried() -> void:
 	if carrying == 0 and carrying_boards == 0:
 		return
 	var earned := roundi((carrying * Balance.LOG_PRICE + carrying_boards * Balance.BOARD_PRICE) * price_factor())
+	var items := carrying + carrying_boards
 	money += earned
 	carrying = 0
 	carrying_boards = 0
-	toast.emit(tr("TOAST_EARNED") % earned)
 	sold.emit(earned)
+	payout.emit(earned, items)
 	changed.emit()
 
 
@@ -219,11 +223,12 @@ func sell_vehicle_load() -> void:
 	if vehicle_load == 0 and vehicle_boards == 0:
 		return
 	var earned := roundi((vehicle_load * Balance.LOG_PRICE + vehicle_boards * Balance.BOARD_PRICE) * price_factor())
+	var items := vehicle_load + vehicle_boards
 	money += earned
 	vehicle_load = 0
 	vehicle_boards = 0
-	toast.emit(tr("TOAST_EARNED") % earned)
 	sold.emit(earned)
+	payout.emit(earned, items)
 	changed.emit()
 
 

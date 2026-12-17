@@ -31,6 +31,10 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "start_zentrale", "setup": &"_shot_start"},
 	{"name": "wald", "setup": &"_shot_forest"},
 	{"name": "tragen", "setup": &"_shot_carrying"},
+	{"name": "ziel", "setup": &"_shot_goal"},
+	{"name": "ziel_kaufbar", "setup": &"_shot_goal_ready"},
+	{"name": "zahltag_summe", "setup": &"_shot_payout_sum"},
+	{"name": "zahltag", "setup": &"_shot_payout"},
 	{"name": "laden", "setup": &"_shot_shop"},
 	{"name": "laden_kauf", "setup": &"_shot_shop_bought"},
 	{"name": "pause", "setup": &"_shot_pause"},
@@ -139,6 +143,7 @@ func _reset_game() -> void:
 	GameState.carry_level = 0
 	GameState.hut_level = 0
 	GameState.carrying = 0
+	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
 
 
@@ -317,6 +322,39 @@ func _shot_carrying() -> bool:
 	GameState.carry_level = 1
 	GameState.carrying = 6
 	GameState.changed.emit()
+	return true
+
+
+## Nächstes Ziel unter dem Kontostand: Die Säge ist zu drei Vierteln erspart.
+func _shot_goal() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	GameState.money = 45
+	GameState.changed.emit()
+	return true
+
+
+## Das Ziel wird gerade bezahlbar: gold und pulsierend.
+func _shot_goal_ready() -> bool:
+	_shot_goal()
+	GameState.money = Balance.TOOLS[1]["cost"]
+	GameState.changed.emit()
+	return true
+
+
+## Zahltag am Ende: Die Summe steht groß oben in der Mitte.
+func _shot_payout_sum() -> bool:
+	_place_player(Vector3(0.0, 0.1, 9.0), Vector3.ZERO)
+	GameState.carrying = 3
+	GameState.sell_carried()
+	return true
+
+
+## Zahltag mittendrin: Eine große Fuhre wird in zwölf Schritten abgerechnet.
+func _shot_payout() -> bool:
+	_place_player(Vector3(0.0, 0.1, 9.0), Vector3.ZERO)
+	GameState.carry_level = 2
+	GameState.carrying = 30
+	GameState.sell_carried()
 	return true
 
 

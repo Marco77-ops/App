@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise.
+## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise,
+## dazu das nächste Ziel (goal_view.gd) und der Zahltag beim Verkauf (payout_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
 var _stats: Label
@@ -7,6 +8,8 @@ var _hint: Label
 var _toast: Label
 var _tree_bar: ProgressBar
 var _toast_time := 0.0
+var _goal: GoalView
+var _payout: PayoutView
 
 @onready var _player: Node = get_tree().get_first_node_in_group("player")
 
@@ -42,6 +45,12 @@ func _ready() -> void:
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.position.y += 20
 
+	_goal = GoalView.new()
+	add_child(_goal)
+	_payout = PayoutView.new()
+	add_child(_payout)
+	_payout.ticked.connect(_refresh)
+
 	GameState.changed.connect(_refresh)
 	GameState.toast.connect(_show_toast)
 	_refresh()
@@ -70,8 +79,10 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	visible = not GameState.in_main_menu
+	# Beim Zahltag zählt die Anzeige erst nach und nach hoch, obwohl das Geld schon gebucht ist.
+	var shown_money := maxi(0, GameState.money - _payout.pending())
 	_stats.text = tr("HUD_STATS") % [
-		GameState.money,
+		shown_money,
 		GameState.carry_used(), GameState.capacity(), tr(Balance.CARRY[GameState.carry_level]["name"]),
 		tr(GameState.current_tool()["name"]),
 		GameState.trees_left, GameState.trees_total,
@@ -80,6 +91,9 @@ func _refresh() -> void:
 		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_used(), Balance.VEHICLE["capacity"]]
 	if GameState.carrying_boards > 0 or GameState.vehicle_boards > 0:
 		_stats.text += "\n" + tr("HUD_BOARDS") % (GameState.carrying_boards + GameState.vehicle_boards)
+	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
+	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)
+	_goal.show_money(shown_money)
 
 
 func _show_toast(text: String) -> void:

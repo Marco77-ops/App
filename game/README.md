@@ -121,6 +121,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 | `scripts/save_file.gd` | Liest und schreibt JSON-Dateien für Spielstand und Einstellungen |
 | `scripts/input_setup.gd` | Tastenbelegung |
 | `scripts/hud.gd` | Anzeige |
+| `scripts/goal_model.gd`, `scripts/goal_view.gd` | Nächstes Ziel unter dem Kontostand: was es ist und wie es aussieht |
+| `scripts/payout.gd`, `scripts/payout_view.gd` | Zahltag beim Verkauf: Schritte ausrechnen und anzeigen |
 | `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
 | `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird |

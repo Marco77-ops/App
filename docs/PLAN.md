@@ -127,9 +127,31 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
 - [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Bleibt bewusst
   offen, die Idee soll nicht verloren gehen. Drei Vorschläge: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
   Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.
-- [ ] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
-  (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Ideen sammeln, als Entwürfe zeigen,
-  dann bauen. Hängt mit O12 (wofür das Holz) und O14 (Führung des Spielers) zusammen.
+- [x] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
+  (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Gewählt aus drei Entwürfen
+  (https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS): A und B zusammen (E23). Spec mit Zahlen, Regeln und
+  allem, was ohne Rückfrage entschieden wurde: `docs/specs/belohnung.md`.
+  - **Gebaut, A Nächstes Ziel:** Unter der Anzeige oben links steht die günstigste nächste Stufe aus dem
+    Laden mit Icon, Balken und "45 / 60 €". Reicht das Geld, wird sie gold, pulsiert dreimal und klingelt.
+    Regeln in `game/scripts/goal_model.gd`, Anzeige in `game/scripts/goal_view.gd`.
+  - **Gebaut, B Zahltag:** Beim Verkauf tickt der Erlös in bis zu 12 Schritten aufs Konto, je Schritt steigt
+    ein "+5 €" auf und der Ton wird höher, am Ende steht die Summe groß da. Regeln in
+    `game/scripts/payout.gd`, Anzeige in `game/scripts/payout_view.gd`, Zahlen in `Balance.PAYOUT_*`.
+  - **Bewusst ausgelassen:** C Prämien für Zwischenziele beim Fällen (greift O14 vor und bringt zusätzliches
+    Geld ins Spiel), Ziele außerhalb des Ladens (O12, O14), fliegende Münzen in der Welt, echte Töne (P3-14).
+  - **Weggefallen:** der kleine Text "+15 €" oben beim Verkauf, die Summe am Ende ersetzt ihn.
+  - Geändert: `game_state.gd` (neues Signal `payout`, der Verkauf meldet Erlös und Stückzahl; am Geld und
+    am Spielstand ändert sich nichts), `hud.gd`, `sfx.gd` (Töne `coin` und `goal`, Platzhalter aus dem Code).
+  - **Zurücknehmen:** Der Commit und der Befehl stehen in `docs/AENDERUNGEN.md`. Einzeln abschalten geht auch,
+    siehe "Zurücknehmen" in der Spec.
+  - Fertig, wenn:
+    - [x] Unit-Tests für alle Regeln sind grün (`test_goal_model.gd`, `test_payout.gd`), der Rauchtest prüft beides
+    - [x] Bilder `ziel`, `ziel_kaufbar`, `zahltag_summe` und `zahltag` aus dem Bildschirmfoto-Werkzeug angesehen
+    - [ ] Selberspielen (Alexandros): Man sieht, worauf man spart, "kaufbar" fällt auf, ohne zu nerven,
+      und eine große Fuhre fühlt sich nach mehr an als drei Stämme
+- [ ] `P3-16` Schlitten abstellen (Vorschlag, noch nicht bestätigt): Der Rodelschlitten läuft dem Spieler
+  nach dem Kauf dauerhaft hinterher und lässt sich nicht abstellen. Vermutlich war das der "Schubkarren",
+  der im Video-Feedback vom 16.12.2026 "an ihm klebt". Erst bei Alexandros nachfragen, ob er das meinte.
 - [x] `P3-02` Erstes fahrbares Fahrzeug: Rückewagen mit Kran (E20). Kaufen im Laden, mit E einsteigen,
   fahren, Stämme von Hand aufladen, im Ring verkaufen. Spec in `docs/specs/fahrzeug.md`.
   Geändert: `game_state.gd` (Fahrzeug-Zustand, Spielstand bleibt Version 1). Noch offen und als

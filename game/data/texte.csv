@@ -64,3 +64,5 @@ SHOP_BUILD,Bauen
 SHOP_STEP,Stufe %d
 SHOP_BOUGHT,%s gekauft
 SHOP_SPENT,-%s €
+HUD_GOAL_PROGRESS,%s / %s €
+HUD_GOAL_READY,%s kaufbar

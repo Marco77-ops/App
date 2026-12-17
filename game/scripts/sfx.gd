@@ -34,17 +34,23 @@ func _ready() -> void:
 		return sin(t * TAU * 520.0) * exp(-t * 40.0) * 0.5)
 	_streams[&"sell"] = _make(0.3, func(t: float) -> float:
 		return sin(t * TAU * (880.0 if t < 0.1 else 1320.0)) * exp(-t * 8.0) * 0.5)
+	# Zahltag: ein kurzer Ton je Schritt, und ein Dreiklang, wenn das nächste Ziel bezahlbar ist.
+	_streams[&"coin"] = _make(0.09, func(t: float) -> float:
+		return sin(t * TAU * 1046.0) * exp(-t * 32.0) * 0.45)
+	_streams[&"goal"] = _make(0.5, func(t: float) -> float:
+		var tone := 784.0 if t < 0.1 else (988.0 if t < 0.2 else 1175.0)
+		return sin(t * TAU * tone) * exp(-maxf(0.0, t - 0.2) * 9.0) * 0.45)
 	_streams[&"buy"] = _make(0.35, func(t: float) -> float:
 		return sin(t * TAU * (660.0 if t < 0.12 else 990.0)) * exp(-t * 6.0) * 0.5)
 
 	GameState.log_picked.connect(func() -> void: play(&"pickup"))
-	GameState.sold.connect(func(_amount: int) -> void: play(&"sell"))
+	# Den Verkaufston spielt payout_view.gd am Ende der Abrechnung.
 	GameState.bought.connect(func(_item: String) -> void: play(&"buy"))
 	GameState.impact.connect(func(_position: Vector3, strength: float) -> void:
 		play(&"thud", lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
 
 
-func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08) -> void:
+func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08, pitch := 1.0) -> void:
 	if not _streams.has(sound):
 		push_warning("Unbekannter Ton: %s" % sound)
 		return
@@ -52,7 +58,7 @@ func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08) -> voi
 	_next = (_next + 1) % _players.size()
 	player.stream = _streams[sound]
 	player.volume_db = volume_db
-	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
+	player.pitch_scale = pitch + randf_range(-pitch_variation, pitch_variation)
 	player.play()
 
 

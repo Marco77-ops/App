@@ -71,6 +71,14 @@ const BUILD_DISTANCE_HUT := 14.0
 const GOLD_TREE_CHANCE := 0.03
 const GOLD_TREE_BONUS := 50
 
+## Zahltag: Beim Verkauf tickt der Erlös in Schritten aufs Konto (docs/specs/belohnung.md).
+## Höchstens so viele Schritte je Verkauf, so viele Sekunden dazwischen, und je Schritt wird der
+## Ton um diesen Anteil höher, bis zur Obergrenze. Mit PAYOUT_MAX_STEPS = 1 ist der Zahltag aus.
+const PAYOUT_MAX_STEPS := 12
+const PAYOUT_STEP_SECONDS := 0.1
+const PAYOUT_PITCH_STEP := 0.06
+const PAYOUT_PITCH_MAX := 2.0
+
 ## Ausbaustufen der Zentrale: Jede Stufe zahlt beim Verkauf mehr für Stämme und Bretter.
 const HUT_LEVELS: Array[Dictionary] = [
 	{"cost": 0, "price_factor": 1.0},
