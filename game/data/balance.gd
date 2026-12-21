@@ -53,6 +53,7 @@ const BOARDS_PER_SLOT := 4
 
 ## Gebäude als Rezepte: Stämme rein, Bretter raus, Dauer pro Durchgang in Sekunden.
 ## Ein Stamm (5 €) wird im Sägewerk zu 4 Brettern (12 €).
+## Ohne "logs_in" ist es ein Lager: Stämme liegen nur darin (Polter, docs/specs/lager.md).
 const BUILDINGS := {
 	"sawmill": {
 		"name": "BUILDING_SAWMILL", "cost": 800,
@@ -60,6 +61,12 @@ const BUILDINGS := {
 		"input_storage": 60, "output_storage": 240,
 		# Ausbaustufen: Jede sägt schneller als die davor.
 		"levels": [{"cost": 600, "seconds": 2.5}, {"cost": 2500, "seconds": 1.5}],
+	},
+	"storage": {
+		"name": "BUILDING_STORAGE", "cost": 600,
+		"input_storage": 120, "output_storage": 0,
+		# Ausbaustufen: Jede hat mehr Plätze als die davor.
+		"levels": [{"cost": 400, "input_storage": 240}, {"cost": 1500, "input_storage": 480}],
 	},
 }
 ## Mindestabstände eines Bauplatzes in Metern: zu stehenden Bäumen, zu anderen Gebäuden

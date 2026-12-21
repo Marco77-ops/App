@@ -35,13 +35,14 @@ func _build_mill() -> void:
 	GameState.place_building("sawmill", Vector3(30, 0, 30), 0.0)
 
 
-func test_five_rows_with_one_step_per_balance_entry() -> void:
+func test_six_rows_with_one_step_per_balance_entry() -> void:
 	var rows := ShopModel.rows()
-	assert_eq(rows.size(), 5)
+	assert_eq(rows.size(), 6)
 	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size())
 	assert_eq(rows[ShopModel.ROW_CARRY]["steps"].size(), Balance.CARRY.size())
 	assert_eq(rows[ShopModel.ROW_VEHICLE]["steps"].size(), 1)
 	assert_eq(rows[ShopModel.ROW_SAWMILL]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size())
+	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_HUT]["steps"].size(), Balance.HUT_LEVELS.size())
 
 

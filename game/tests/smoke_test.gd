@@ -234,6 +234,8 @@ func _ready() -> void:
 	_check(GameState.money == 2 * mill["boards_out"] * Balance.BOARD_PRICE and GameState.carrying_boards == 0,
 			"Bretter im Ring verkauft")
 
+	await _check_storage(reloaded, driver, vehicle)
+
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
 	_check(GameState.upgrade_building(0) and GameState.buildings[0]["level"] == 1, "Sägewerk auf Stufe 2 ausgebaut")
@@ -302,6 +304,93 @@ func _ready() -> void:
 
 	print("RAUCHTEST: ", "FEHLGESCHLAGEN" if _failed else "BESTANDEN")
 	get_tree().quit(1 if _failed else 0)
+
+
+## Polter (docs/specs/lager.md): bauen, ablegen, holen, voll machen, ausbauen. Das Sägewerk steht
+## 12,5 m daneben, damit auch geprüft ist, welches Gebäude und wann der Rückewagen die Taste E bekommt.
+func _check_storage(main: Node, driver: Player, vehicle: Vehicle) -> void:
+	var recipe: Dictionary = Balance.BUILDINGS["storage"]
+	var spot := Vector3(-35.0, 0.0, 27.5)
+	var vehicle_before := vehicle.global_position
+	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree_node.global_position.distance_to(spot) < 14.0:
+			tree_node.remove_from_group("tree")
+			tree_node.queue_free()
+	driver.global_position = spot + Vector3(10.0, 0.1, 0.0)
+	driver.rotation.y = PI / 2.0
+	GameState.money = recipe["cost"]
+	GameState.build_requested.emit("storage")
+	await _frames(3)
+	var build: BuildMode = main.get_node_or_null("Bauplatz")
+	_check(build != null and build.spot_free, "Bauplatz für das Polter ist frei")
+	if build == null:
+		return
+	build.confirm()
+	await _frames(3)
+	var storage: Storage = null
+	for node: Node in get_tree().get_nodes_in_group("building"):
+		if node is Storage:
+			storage = node
+	_check(storage != null and GameState.money == 0, "Polter steht und ist bezahlt")
+	if storage == null:
+		return
+	var stored: Dictionary = GameState.buildings[storage.index]
+
+	driver.global_position = Vector3(-32.5, 0.1, 33.5)
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_STORAGE_EMPTY", "Zwischen zwei Gebäuden gilt das nähere, hier das Polter")
+	driver.global_position.z = 34.0
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_SAWMILL_EMPTY", "Einen Schritt weiter gilt das Sägewerk")
+
+	driver.global_position = Vector3(-32.0, 0.1, 32.0)
+	driver.look_at(Vector3(spot.x, 0.1, spot.z))
+	GameState.carrying = 3
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_STORE", "Am Polter steht der Hinweis zum Ablegen")
+	await _press_interact()
+	_check(stored["input"] == 3 and GameState.carrying == 0, "Drei Stämme ins Polter gelegt")
+	await _press_interact()
+	_check(stored["input"] == 0 and GameState.carrying == 3, "Drei Stämme wieder mitgenommen")
+
+	vehicle.speed = 0.0
+	vehicle.global_position = Vector3(-28.5, 0.0, 31.0)
+	stored["input"] = recipe["input_storage"] - 10
+	GameState.vehicle_load = 20
+	await _frames(3)
+	await _press_interact()
+	var stack: MultiMesh = storage.get("_stack")
+	_check(stored["input"] == recipe["input_storage"] and GameState.carrying + GameState.vehicle_load == 13
+			and stack.visible_instance_count == ceili(float(recipe["input_storage"]) / Storage.LOGS_PER_PIECE),
+			"Volles Polter nimmt nur, was hineinpasst, der Rest bleibt auf dem Rückewagen")
+	await _press_interact()
+	_check(GameState.vehicle_load == Balance.VEHICLE["capacity"] and stored["input"] == recipe["input_storage"] - 47,
+			"Rückewagen am Polter voll beladen")
+	driver.look_at(vehicle.global_position + Vector3.UP * 0.1)
+	await _frames(3)
+	_check(GameState.near_vehicle and GameState.building_hint == "", "Wer den Rückewagen ansieht, meint nicht das Polter")
+	await _press_interact()
+	_check(GameState.driving and stored["input"] == recipe["input_storage"] - 47, "Neben dem Polter in den Rückewagen eingestiegen")
+	vehicle.leave()
+	GameState.money = recipe["levels"][0]["cost"]
+	_check(GameState.upgrade_building(storage.index)
+			and FactorySim.input_capacity(stored) == recipe["levels"][0]["input_storage"], "Polter ausgebaut")
+
+	GameState.vehicle_load = 0
+	GameState.carrying = 0
+	vehicle.global_position = vehicle_before
+	driver.global_position = Vector3(0.0, 0.1, 15.0)
+	await _frames(3)
+
+
+## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.
+func _press_interact() -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.physical_keycode = InputSetup.KEYS[&"interact"]
+		key.pressed = down
+		Input.parse_input_event(key)
+		await _frames(2)
 
 
 ## Abkürzungen zum Testen (docs/specs/testabkuerzungen.md): ohne Testmodus tut keine Taste etwas,

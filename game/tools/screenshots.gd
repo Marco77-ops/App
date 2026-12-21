@@ -46,6 +46,9 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "fahren", "setup": &"_shot_driving"},
 	{"name": "bauplatz", "setup": &"_shot_build"},
 	{"name": "saegewerk", "setup": &"_shot_sawmill"},
+	{"name": "polter_bauplatz", "setup": &"_shot_storage_build"},
+	{"name": "polter", "setup": &"_shot_storage"},
+	{"name": "polter_voll", "setup": &"_shot_storage_full"},
 	{"name": "zentrale_ausgebaut", "setup": &"_shot_hut_level"},
 	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
@@ -326,6 +329,46 @@ func _shot_sawmill() -> bool:
 	GameState.buildings[0]["output"] = 120
 	GameState.changed.emit()
 	_player().camera.rotation.x = -0.05
+	return true
+
+
+func _shot_storage_build() -> bool:
+	_clear_trees(Vector3(-35.0, 0.0, 10.0), 13.0)
+	_place_player(Vector3(-25.0, 0.1, 10.0), Vector3(-35.0, 0.0, 10.0))
+	_player().camera.rotation.x = -0.12
+	GameState.money = Balance.BUILDINGS["storage"]["cost"]
+	GameState.build_requested.emit("storage")
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	build.rotation.y = PI / 2.0
+	return build.spot_free
+
+
+## Polter auf der ersten Stufe, gut halb voll.
+func _shot_storage() -> bool:
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	GameState.money = Balance.BUILDINGS["storage"]["cost"]
+	build.confirm()
+	await _wait(0.3)
+	_place_player(Vector3(-28.5, 0.1, 9.0), Vector3(-35.0, 0.0, 9.0))
+	GameState.buildings[-1]["input"] = 80
+	GameState.changed.emit()
+	return GameState.has_building("storage")
+
+
+## Volles Polter auf der letzten Stufe: 480 Stämme, rotes Schild.
+func _shot_storage_full() -> bool:
+	if not GameState.has_building("storage"):
+		return false
+	_place_player(Vector3(-28.5, 0.1, 9.0), Vector3(-35.0, 0.0, 9.0))
+	_player().camera.rotation.x = 0.05
+	GameState.buildings[-1]["level"] = 2
+	GameState.buildings[-1]["input"] = 480
+	GameState.changed.emit()
 	return true
 
 

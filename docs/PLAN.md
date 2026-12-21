@@ -277,7 +277,20 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - Alexandros' Meinung zu O12 (21.12.2026): Man baut Hütten für die Elfen, das Bauen allein bringt aber noch
     keinen Elf. Marco und Emre fehlen noch.
 - [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk. Ein Ladeplatz (E26).
-- [ ] `P4-04` Lager als Puffer
+- [x] `P4-04` Lager als Puffer: Polter mit festen Plätzen (E27). Spec mit Zahlen, Regeln und allem, was ohne
+  Rückfrage entschieden wurde: `docs/specs/lager.md`.
+  - **Gebaut:** Im Laden wählbar (600 €), frei platzierbar, 120 Plätze, Ausbau auf 240 und 480. **E** legt
+    Stämme ab oder holt sie, auch vom und auf den Rückewagen. Ein Schild zeigt den Füllstand. Ist es voll,
+    bleibt der Rest beim Spieler.
+  - **Für `P4-01`, `P4-03`, `P4-05`:** `GameState.deliver_logs` und `take_logs` geben zurück, wie viel bewegt
+    wurde, `FactorySim.is_full` meldet den Stau. Neue Gebäude erben von `scripts/building.gd`.
+  - **Achtung, der Laden ist voll:** Mehr als sechs Reihen passen nicht in 720 Pixel Höhe. Wer eine siebte
+    braucht (zum Beispiel die Hütten aus `P4-02`), muss den Laden umbauen.
+  - Geändert: `game_state.gd` (neue Funktion `take_logs`, Laden der Gebäude), `main.gd` (eine Zeile).
+    `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_storage.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P4-05` Übersicht über die Produktion: was stockt wo. Lampen und Meldung mit Wegweiser (E28)
 - [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)

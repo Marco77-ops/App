@@ -14,10 +14,11 @@ const RED_TEXT := Color("ffa594")
 const TEXT := Color("f3f1ea")
 const TEXT_DIM := Color("c3ccd8")
 
-const CIRCLE := 58.0
-const ICON := 40.0
+## Sechs Reihen müssen in 720 Pixel Höhe passen, das ist die kleinste Fenstergröße.
+const CIRCLE := 52.0
+const ICON := 36.0
 const STEP_WIDTH := 140.0
-const TEXT_HEIGHT := 44.0
+const TEXT_HEIGHT := 42.0
 ## Sekunden, die das Band "… gekauft" stehen bleibt.
 const BANNER_TIME := 1.6
 ## Sekunden, in denen der abgezogene Betrag neben dem Kontostand verblasst.
@@ -66,6 +67,7 @@ func _ready() -> void:
 	panel.add_child(box)
 
 	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 16)
 	box.add_child(header)
 	var title := _label(tr("SHOP_TITLE"), 36, TEXT, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -87,12 +89,9 @@ func _ready() -> void:
 	pill_box.add_child(_money)
 
 	_rows = VBoxContainer.new()
-	_rows.add_theme_constant_override("separation", 4)
+	_rows.add_theme_constant_override("separation", 2)
 	box.add_child(_rows)
 
-	var footer := HBoxContainer.new()
-	footer.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(footer)
 	var close_button := Button.new()
 	close_button.text = tr("SHOP_CLOSE")
 	close_button.custom_minimum_size = Vector2(130, 44)
@@ -102,7 +101,7 @@ func _ready() -> void:
 	close_button.add_theme_stylebox_override("pressed", _box(LINE, 10))
 	close_button.add_theme_stylebox_override("focus", _box(Color("2b3a4c"), 10))
 	close_button.pressed.connect(close)
-	footer.add_child(close_button)
+	header.add_child(close_button)
 
 	# Band und Abzug schweben über dem Menü und dürfen keine Klicks abfangen.
 	_overlay = Control.new()

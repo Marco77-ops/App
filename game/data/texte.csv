@@ -71,3 +71,11 @@ HUD_HINT_SLED_TAKE,[R] Schlitten nehmen
 HUD_SLED_PARKED,"Schlitten (abgestellt): %d / %d"
 TOAST_SLED_FULL,Der Schlitten ist voll
 TOAST_SLED_FAR,Der Schlitten steht zu weit weg
+BUILDING_STORAGE,Polter
+BUILDING_STORAGE_SIGN,%d / %d
+BUILDING_STORAGE_SIGN_FULL,Voll: %d / %d
+HUD_HINT_STORE,[E] Stämme ablegen
+HUD_HINT_TAKE_LOGS,[E] Stämme mitnehmen
+HUD_HINT_STORAGE_FULL,Das Polter ist voll
+HUD_HINT_STORAGE_EMPTY,Das Polter ist leer
+TOAST_STORAGE_FULL,Das Polter ist voll

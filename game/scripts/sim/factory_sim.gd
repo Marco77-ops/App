@@ -8,7 +8,8 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 	var finished := 0
 	for building in buildings:
 		var recipe: Dictionary = Balance.BUILDINGS.get(building["type"], {})
-		if recipe.is_empty():
+		# Ein Lager arbeitet nicht, es hat kein Rezept.
+		if not recipe.has("logs_in"):
 			continue
 		var left := seconds
 		while left > 0.0 and _can_work(building, recipe):
@@ -35,6 +36,21 @@ static func seconds_per_run(building: Dictionary) -> float:
 		return recipe["seconds"]
 	var levels: Array = recipe["levels"]
 	return levels[mini(level, levels.size()) - 1]["seconds"]
+
+
+## So viele Stämme passen hinein, je nach Ausbaustufe.
+static func input_capacity(building: Dictionary) -> int:
+	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
+	var level := mini(building["level"], recipe["levels"].size())
+	if level <= 0:
+		return recipe["input_storage"]
+	# Beim Sägewerk ändert der Ausbau nur das Tempo, dort steht in den Stufen kein Lager.
+	return recipe["levels"][level - 1].get("input_storage", recipe["input_storage"])
+
+
+## Ob kein Stamm mehr hineinpasst. Wer Holz bringt, wartet dann.
+static func is_full(building: Dictionary) -> bool:
+	return building["input"] >= input_capacity(building)
 
 
 static func _can_work(building: Dictionary, recipe: Dictionary) -> bool:

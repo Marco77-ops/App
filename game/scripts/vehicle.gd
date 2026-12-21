@@ -79,7 +79,9 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.menu_open:
 		return
-	if event.is_action_pressed("interact") and (GameState.driving or GameState.near_vehicle):
+	# Steht unten der Hinweis eines Gebäudes, gehört E dem Gebäude (building.gd).
+	var reachable := GameState.near_vehicle and GameState.building_hint == ""
+	if event.is_action_pressed("interact") and (GameState.driving or reachable):
 		interact()
 		get_viewport().set_input_as_handled()
 	elif GameState.driving and event is InputEventMouseMotion \

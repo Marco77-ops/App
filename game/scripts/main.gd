@@ -124,7 +124,7 @@ func _show_hut_level() -> void:
 
 func _place_building(index: int) -> void:
 	var building := GameState.buildings[index]
-	var node := Sawmill.new()
+	var node: Building = Storage.new() if building["type"] == "storage" else Sawmill.new()
 	node.index = index
 	node.position = GameState.building_position(index)
 	node.rotation.y = building["rotation"]

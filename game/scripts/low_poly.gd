@@ -65,6 +65,22 @@ static func make_stump(at: Vector3, size: float) -> MeshInstance3D:
 	return instance
 
 
+## Ein Stamm im Stapel, stehend von 0 bis 1 mit Radius 1, damit er sich beliebig strecken lässt.
+## Die Schnittflächen sind heller, daran erkennt man von vorn die einzelnen Stämme.
+static func stacked_log() -> ArrayMesh:
+	if not _cache.has("stacked_log"):
+		var tool := _begin()
+		var bark := Color(0.6, 0.42, 0.23)
+		_frustum(tool, 0.0, 1.0, 1.0, 1.0, 8, bark)
+		_disc(tool, 0.0, 1.0, 8, bark, true)
+		_disc(tool, 1.0, 1.0, 8, bark)
+		# Der Rand aus Rinde bleibt stehen, sonst verschwimmt der Stapel zu einer hellen Fläche.
+		_disc(tool, -0.008, 0.76, 8, WOOD_CUT.lightened(0.15), true)
+		_disc(tool, 1.008, 0.76, 8, WOOD_CUT.lightened(0.15))
+		_cache["stacked_log"] = _finish(tool)
+	return _cache["stacked_log"]
+
+
 static func rock() -> ArrayMesh:
 	if not _cache.has("rock"):
 		var tool := _begin()
@@ -155,9 +171,10 @@ static func _disc(tool: SurfaceTool, y: float, radius: float, sides: int, color:
 		var p0 := Vector3(cos(a0) * radius, y, sin(a0) * radius)
 		var p1 := Vector3(cos(a1) * radius, y, sin(a1) * radius)
 		tool.add_vertex(center)
+		# Godot zeigt nur Flächen, deren Ecken von vorn gesehen im Uhrzeigersinn liegen.
 		if facing_down:
-			tool.add_vertex(p0)
 			tool.add_vertex(p1)
+			tool.add_vertex(p0)
 		else:
-			tool.add_vertex(p1)
 			tool.add_vertex(p0)
+			tool.add_vertex(p1)

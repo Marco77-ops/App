@@ -29,6 +29,9 @@ func _buy_everything() -> void:
 	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
 	GameState.place_building("sawmill", Vector3(30, 0, 30), 0.0)
 	GameState.buildings[0]["level"] = Balance.BUILDINGS["sawmill"]["levels"].size()
+	GameState.money = Balance.BUILDINGS["storage"]["cost"]
+	GameState.place_building("storage", Vector3(-30, 0, 30), 0.0)
+	GameState.buildings[1]["level"] = Balance.BUILDINGS["storage"]["levels"].size()
 
 
 func test_first_goal_is_the_saw() -> void:

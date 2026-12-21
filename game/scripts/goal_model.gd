@@ -8,6 +8,8 @@ class_name GoalModel
 static func current(money: int) -> Dictionary:
 	var best := {}
 	for row: Dictionary in ShopModel.rows():
+		if not row.get("goal", true):
+			continue
 		for step: Dictionary in row["steps"]:
 			if step["state"] == ShopModel.State.OWNED:
 				continue

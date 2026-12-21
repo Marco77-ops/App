@@ -1,5 +1,5 @@
 class_name ShopModel
-## Was der Laden zeigt, ohne Darstellung: fünf Reihen (Stufenleitern) mit ihren Stufen.
+## Was der Laden zeigt, ohne Darstellung: sechs Reihen (Stufenleitern) mit ihren Stufen.
 ## Jede Stufe ist gekauft, kaufbar, zu teuer oder gesperrt. shop.gd malt nur, was hier steht.
 
 enum State { OWNED, BUY, POOR, LOCKED }
@@ -8,7 +8,8 @@ const ROW_TOOLS := 0
 const ROW_CARRY := 1
 const ROW_VEHICLE := 2
 const ROW_SAWMILL := 3
-const ROW_HUT := 4
+const ROW_STORAGE := 4
+const ROW_HUT := 5
 
 ## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
 const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
@@ -22,6 +23,7 @@ static func icon_path(icon: String) -> String:
 ## Die Reihen von oben nach unten. Eine Stufe hat: "icon", "name" (Textschlüssel der Sache),
 ## "label" (Textschlüssel unter dem Kreis), "level" (Zahl für "Stufe %d", sonst 0), "cost",
 ## "state", "buy" (nur bei kaufbaren Stufen gültig) und "closes" (der Laden geht dabei zu).
+## Eine Reihe mit "goal": false schlägt goal_model.gd nicht als nächstes Ziel vor.
 static func rows() -> Array[Dictionary]:
 	var tools: Array[Dictionary] = []
 	for i in Balance.TOOLS.size():
@@ -43,7 +45,9 @@ static func rows() -> Array[Dictionary]:
 		{"title": "SHOP_TOOLS", "steps": tools},
 		{"title": "SHOP_TRANSPORT", "steps": carry},
 		{"title": "SHOP_VEHICLES", "steps": vehicles},
-		{"title": "BUILDING_SAWMILL", "steps": _sawmill_steps()},
+		{"title": "BUILDING_SAWMILL", "steps": _building_steps("sawmill", "saegewerk")},
+		# Ohne Rückewagen bringt das Polter wenig. Kaufen geht, als nächstes Ziel steht es erst danach da.
+		{"title": "BUILDING_STORAGE", "steps": _building_steps("storage", "polter"), "goal": GameState.has_vehicle},
 		{"title": "BUILDING_HUT", "steps": _hut_steps()},
 	]
 
@@ -68,21 +72,21 @@ static func thousands(amount: int) -> String:
 	return ("-" if amount < 0 else "") + digits + text
 
 
-## Das Sägewerk wird draußen gebaut und erst dort bezahlt, deshalb schließt die erste Stufe den Laden.
-static func _sawmill_steps() -> Array[Dictionary]:
-	var mill: Dictionary = Balance.BUILDINGS["sawmill"]
+## Ein Gebäude wird draußen gebaut und erst dort bezahlt, deshalb schließt die erste Stufe den Laden.
+static func _building_steps(type: String, icon: String) -> Array[Dictionary]:
+	var recipe: Dictionary = Balance.BUILDINGS[type]
 	var index := -1
 	for i in GameState.buildings.size():
-		if GameState.buildings[i]["type"] == "sawmill":
+		if GameState.buildings[i]["type"] == type:
 			index = i
 			break
 	var owned_level: int = GameState.buildings[index]["level"] if index >= 0 else -1
-	var steps: Array[Dictionary] = [_step("saegewerk", mill["name"], "SHOP_BUILD", 0, mill["cost"],
-			_ladder_state(0, owned_level, mill["cost"]),
-			GameState.build_requested.emit.bind("sawmill"), true)]
-	var levels: Array = mill["levels"]
+	var steps: Array[Dictionary] = [_step(icon, recipe["name"], "SHOP_BUILD", 0, recipe["cost"],
+			_ladder_state(0, owned_level, recipe["cost"]),
+			GameState.build_requested.emit.bind(type), true)]
+	var levels: Array = recipe["levels"]
 	for i in levels.size():
-		steps.append(_step("saegewerk", mill["name"], "SHOP_STEP", i + 2, levels[i]["cost"],
+		steps.append(_step(icon, recipe["name"], "SHOP_STEP", i + 2, levels[i]["cost"],
 				_ladder_state(i + 1, owned_level, levels[i]["cost"]),
 				GameState.upgrade_building.bind(index)))
 	return steps

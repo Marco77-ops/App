@@ -397,7 +397,7 @@ func deliver_logs(index: int, from_vehicle := false) -> int:
 	if index < 0 or index >= buildings.size():
 		return 0
 	var building := buildings[index]
-	var free: int = Balance.BUILDINGS[building["type"]]["input_storage"] - building["input"]
+	var free: int = FactorySim.input_capacity(building) - building["input"]
 	var count := mini(vehicle_load if from_vehicle else carrying, free)
 	if count <= 0:
 		return 0
@@ -406,6 +406,27 @@ func deliver_logs(index: int, from_vehicle := false) -> int:
 	else:
 		carrying -= count
 	building["input"] += count
+	changed.emit()
+	return count
+
+
+## Holt Stämme aus einem Lager, so viele wie Platz ist. Gibt zurück, wie viele es waren.
+## Was in einem Sägewerk liegt, ist schon zum Sägen eingeplant und bleibt dort.
+func take_logs(index: int, onto_vehicle := false) -> int:
+	if index < 0 or index >= buildings.size() or (onto_vehicle and not has_vehicle):
+		return 0
+	var building := buildings[index]
+	if Balance.BUILDINGS[building["type"]].has("logs_in"):
+		return 0
+	var free: int = Balance.VEHICLE["capacity"] - vehicle_used() if onto_vehicle else capacity() - carry_used()
+	var count := mini(building["input"], free)
+	if count <= 0:
+		return 0
+	building["input"] -= count
+	if onto_vehicle:
+		vehicle_load += count
+	else:
+		carrying += count
 	changed.emit()
 	return count
 
@@ -565,12 +586,15 @@ func _load_buildings(saved: Variant) -> void:
 		if not spot is Array or spot.size() != 3:
 			push_warning("Gebäude ohne Ort im Spielstand wird übersprungen.")
 			continue
-		buildings.append({
+		var building := {
 			"type": String(entry["type"]),
 			"position": [float(spot[0]), float(spot[1]), float(spot[2])],
 			"rotation": float(entry.get("rotation", 0.0)),
-			"input": clampi(int(entry.get("input", 0)), 0, recipe["input_storage"]),
+			"input": 0,
 			"output": clampi(int(entry.get("output", 0)), 0, recipe["output_storage"]),
 			"progress": clampf(float(entry.get("progress", 0.0)), 0.0, 1.0),
 			"level": clampi(int(entry.get("level", 0)), 0, recipe["levels"].size()),
-		})
+		}
+		# Wie viel hineinpasst, hängt an der Stufe, deshalb erst danach.
+		building["input"] = clampi(int(entry.get("input", 0)), 0, FactorySim.input_capacity(building))
+		buildings.append(building)

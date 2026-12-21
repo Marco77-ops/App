@@ -93,7 +93,10 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   Steht der Rückewagen, lädt sein Kran von selbst auf, was im Umkreis von 7 m am Boden liegt.
 - **Sägewerk** (im Laden wählen): Der Umriss zeigt den Bauplatz, grün heißt frei. **Linksklick** baut,
   **Mausrad** dreht, **Rechtsklick** bricht ab. Am Sägewerk gibt **E** Stämme ab oder nimmt Bretter mit.
-- **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller
+- **Polter** (im Laden wählen, bauen wie das Sägewerk): Lager für Stämme. **E** legt ab, was du trägst und was
+  der daneben geparkte Rückewagen geladen hat. Hat niemand Stämme dabei, holt **E** welche heraus
+- **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
+  bekommt mehr Plätze
 - **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
@@ -137,6 +140,8 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
 | `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird oder abgestellt ist |
+| `scripts/building.gd` | Gemeinsames aller Gebäude: Nähe, Hinweis, Taste E, Rückewagen daneben |
+| `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |
 | `assets/icons/` | Icons für den Laden als SVG, selbst gezeichnet (siehe `assets/LIZENZEN.md`) |

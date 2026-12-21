@@ -9,6 +9,7 @@ const TURN_STEP := PI / 12.0
 const FREE_COLOR := Color(0.3, 0.9, 0.4, 0.3)
 const BLOCKED_COLOR := Color(0.95, 0.25, 0.2, 0.35)
 
+## Welches Gebäude gebaut wird, ein Schlüssel aus Balance.BUILDINGS.
 var type := "sawmill"
 var spot_free := false
 
@@ -19,16 +20,21 @@ var _marker: StandardMaterial3D
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
 	GameState.build_mode = true
-	Sawmill.build_model(self)
+	var outline := Sawmill.OUTLINE
+	if type == "storage":
+		outline = Storage.OUTLINE
+		Storage.build_model(self)
+	else:
+		Sawmill.build_model(self)
 	_marker = StandardMaterial3D.new()
 	_marker.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_marker.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(12.0, 5.2, 5.4)
+	mesh.size = outline
 	mesh.material = _marker
 	var box := MeshInstance3D.new()
 	box.mesh = mesh
-	box.position = Vector3(0.0, 2.6, 0.0)
+	box.position = Vector3(0.0, outline.y / 2.0, 0.0)
 	add_child(box)
 	_follow_player()
 
