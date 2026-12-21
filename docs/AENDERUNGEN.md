@@ -10,6 +10,7 @@ Revert lässt sich selbst wieder zurücknehmen.
 
 | Datum | Aufgabe | Commit | Was dazukam | Was bewusst wegblieb | Zurücknehmen |
 |-------|---------|--------|-------------|----------------------|--------------|
+| 21.12.2026 | `P4-03` Holz-LKW mit Ladeplatz | `779bcbf` | Im Laden hinter dem Rückewagen für 3.500 €. Der Kauf stellt das Schild für den Ladeplatz auf, danach fährt der LKW von selbst Ladeplatz, Sägewerk, Zentrale: 60 Stämme je Fuhre, 240 Bretter zurück, 720 €. Er lädt aus dem Polter (bis 18 m) und vom Boden (bis 8 m), fährt um Bäume, Felsen und Gebäude herum und wartet, wenn der Spieler im Weg steht. **E** am Schild versetzt den Ladeplatz gratis. Ohne Sägewerk verkauft er die Stämme. Dazu: Der Rauchtest darf im Prüfbefehl länger laufen. Spec: `docs/specs/holz-lkw.md`, Entscheidung E26. | Elfen, die Holz bringen (`P4-01`). Lampe und Meldung bei Stau (`P4-05`). Fahrplan mit wählbaren Halten. Mehrere LKW, Ausbau, Anhänger, Mitfahren. Echtes Rangieren, er wendet auf der Stelle. | `git revert 779bcbf`. Spielstände bleiben gültig, der LKW samt Ladung ist danach weg. |
 | 21.12.2026 | `P4-04` Lager als Puffer (Polter) | `47ff1cb` | Holzstapel mit festen Plätzen, im Laden für 600 €, frei platzierbar: 120 Plätze, Ausbau auf 240 (400 €) und 480 (1.500 €). **E** legt Stämme ab oder holt sie, auch vom und auf den Rückewagen. Schild mit Füllstand, voll ist rot. Dazu: Der Laden hat sechs Reihen, die Kreise sind etwas kleiner, "Schließen" steht oben. Neben einem Gebäude gilt E jetzt dem Rückewagen, wenn man ihn genauer ansieht. Stümpfe und Felsen haben wieder einen Deckel. Spec: `docs/specs/lager.md`, Entscheidung E27. | Elfen und LKW, die das Polter benutzen. Lampe und Meldung bei Stau (`P4-05`). Mehrere Polter, Versetzen, Abreißen. Bretter im Polter. | `git revert 47ff1cb`. Spielstände bleiben gültig, das Polter und die Stämme darin sind danach weg. |
 | 21.12.2026 | Prüfbefehl (ohne Plan-Nummer) | `0a430ed` | `check.sh` wird jetzt rot, wenn eine Testdatei nicht kompiliert. GUT übersprang sie bisher und meldete trotzdem "bestanden". | | `git revert 0a430ed` |
 | 21.12.2026 | Wahl zur Automation (`P4-01` bis `P4-05`) | `06b87dd` | Alexandros' Wahl aus den Entwürfen steht als E24 bis E28 in `docs/ENTSCHEIDUNGEN.md`, seine Meinung dazu, wie Elfen ins Spiel kommen, bei O12. Am Spiel ändert sich nichts. | O12 bleibt offen, bis Marco und Emre sich eingetragen haben. | `git revert 06b87dd` |
@@ -28,6 +29,10 @@ Revert lässt sich selbst wieder zurücknehmen.
 Entscheidungen, die eine KI getroffen hat, während niemand zum Fragen da war. Jede lässt sich einzeln
 ändern, ohne die Aufgabe zurückzunehmen. Die Liste mit Begründung steht in der jeweiligen Spec.
 
+- `P4-03`: acht Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/holz-lkw.md`
+  (Preis und Platz im Laden, kein eigenes Lager am Ladeplatz, getrennter Platz für Stämme und Bretter, ohne
+  Sägewerk direkt zur Zentrale, Umfahren statt Schneise, Warten auf den Spieler, Versetzen gratis, Wenden auf
+  der Stelle).
 - `P4-04`: sechs Punkte, siehe "Ohne Rückfrage entschieden" in `docs/specs/lager.md`
   (Bauen kostet 600 €, nur ein Polter, nur Stämme, E legt erst ab und holt dann, "Nächstes Ziel" schlägt es erst
   mit dem Rückewagen vor, der Laden ist etwas dichter).
