@@ -70,7 +70,8 @@ log="$LOG_DIR/2_unit.log"
 run_godot "$log" -s addons/gut/gut_cmdln.gd
 code=$?
 ok=1
-{ [ "$code" -ne 0 ] || ! grep -q "All tests passed" "$log"; } && ok=0
+# GUT überspringt Testdateien, die nicht kompilieren, und meldet trotzdem "All tests passed".
+{ [ "$code" -ne 0 ] || ! grep -q "All tests passed" "$log" || grep -q "Failed to load script" "$log"; } && ok=0
 report "Unit-Tests: $(gut_count "Passing Tests" "$log") von $(gut_count "Tests" "$log") bestanden" "$ok" "$log"
 
 echo "Stufe 3 von 3: Rauchtest"
