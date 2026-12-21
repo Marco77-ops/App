@@ -304,7 +304,18 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_storage.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P4-05` Übersicht über die Produktion: was stockt wo. Lampen und Meldung mit Wegweiser (E28)
+- [x] `P4-05` Übersicht über die Produktion: was stockt wo. Lampen und Meldung mit Wegweiser (E28). Spec mit
+  Zahlen, Regeln und allem, was ohne Rückfrage entschieden wurde: `docs/specs/uebersicht.md`.
+  - **Gebaut:** Signalsäule (Grün läuft, Gelb wartet, Rot steht) auf Sägewerk, Polter und Holz-LKW. Steht eine
+    Maschine und braucht den Spieler, kommen nach 3 s links eine kurze Meldung und ein Pfeil mit Entfernung.
+  - **Für `P4-01`, `P4-02`:** Neue Gebäude bekommen die Säule mit `_add_lamp` aus `building.gd`, neue Gründe
+    gehören in `FlowStatus.problem`. Fehlendes Holz und ein volles Polter melden sich bewusst noch nicht, weil
+    nur der Spieler Holz bringt. Mit den Elfen neu ansehen.
+  - Geändert: `hud.gd`, `building.gd`, `truck.gd`. `game_state.gd`, `main.gd`, `main.tscn` und `project.godot`
+    sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_flow_status.gd`, `test_waypoint.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)
 

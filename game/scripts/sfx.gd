@@ -40,6 +40,10 @@ func _ready() -> void:
 	_streams[&"goal"] = _make(0.5, func(t: float) -> float:
 		var tone := 784.0 if t < 0.1 else (988.0 if t < 0.2 else 1175.0)
 		return sin(t * TAU * tone) * exp(-maxf(0.0, t - 0.2) * 9.0) * 0.45)
+	# Etwas steht: zwei weiche, fallende Töne. Soll auffallen, nicht erschrecken.
+	_streams[&"alert"] = _make(0.45, func(t: float) -> float:
+		var start := 0.0 if t < 0.18 else 0.18
+		return sin(t * TAU * (587.0 if t < 0.18 else 440.0)) * exp(-(t - start) * 9.0) * 0.5)
 	_streams[&"buy"] = _make(0.35, func(t: float) -> float:
 		return sin(t * TAU * (660.0 if t < 0.12 else 990.0)) * exp(-t * 6.0) * 0.5)
 

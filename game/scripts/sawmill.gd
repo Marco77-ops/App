@@ -25,6 +25,8 @@ func _build() -> void:
 	build_model(self)
 	_add_collision(Vector3(5.0, 3.2, 4.0))
 	_build_piles()
+	# Vorn auf dem First, größer als an den anderen, weil sie am weitesten weg ist.
+	_add_lamp(Vector3(0.0, 4.95, 1.9), 1.5)
 	GameState.building_worked.connect(_on_worked)
 
 

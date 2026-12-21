@@ -38,7 +38,7 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E25 | Aussehen der Elfen (`P4-01`) | Forst-Elf. (Alexandros, 21.12.2026) | Figur B aus drei Figuren. |
 | E26 | Holz-LKW (`P4-03`) | Ein Ladeplatz: Der Spieler stellt ein Schild auf, der LKW fährt fest Ladeplatz, Sägewerk, Zentrale. (Alexandros, 21.12.2026) | Variante A. Eine einzige Entscheidung, keine freie Wegfindung. Ein Fahrplan kann später dazukommen. |
 | E27 | Lager (`P4-04`) | Polter mit festen Plätzen (120, 240, 480). Ist es voll, wartet, wer Holz bringt, und kein Stamm geht verloren. Der Ausbau ist ein Kaufziel. (Alexandros, 21.12.2026) | Variante B. Das Sägewerk arbeitet schon so, und ein Stau wird verständlich. Spec: [specs/lager.md](specs/lager.md). |
-| E28 | Übersicht (`P4-05`) | Lampen an den Gebäuden (A) und dazu eine Meldung mit Wegweiser, wenn etwas stockt (C). (Alexandros, 21.12.2026) | Kein Menü nötig, und man bekommt einen Stau auch aus der Ferne mit. Die Tafel (B) lohnt erst bei längeren Ketten. |
+| E28 | Übersicht (`P4-05`) | Lampen an den Gebäuden (A) und dazu eine Meldung mit Wegweiser, wenn etwas stockt (C). (Alexandros, 21.12.2026) | Kein Menü nötig, und man bekommt einen Stau auch aus der Ferne mit. Die Tafel (B) lohnt erst bei längeren Ketten. Spec: [specs/uebersicht.md](specs/uebersicht.md). |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei

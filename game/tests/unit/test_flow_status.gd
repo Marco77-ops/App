@@ -1,0 +1,139 @@
+extends GutTest
+## Unit-Tests dafür, was läuft, wartet oder steht (P4-05). Die Regeln stehen in docs/specs/uebersicht.md.
+
+const POST := Vector3(40.0, 0.0, 40.0)
+
+var _mill_recipe: Dictionary = Balance.BUILDINGS["sawmill"]
+var _patience: float = Balance.TRUCK["patience"]
+
+
+func _building(type: String, input := 0, output := 0, at := Vector3.ZERO, level := 0) -> Dictionary:
+	return {
+		"type": type, "position": [at.x, at.y, at.z], "rotation": 0.0,
+		"input": input, "output": output, "progress": 0.0, "level": level,
+	}
+
+
+## LKW, der an einem Halt steht und dort seit "idle" Sekunden nichts tun konnte.
+func _truck_at(stop: TruckSim.Stop, idle := 0.0, logs := 0) -> Dictionary:
+	var truck := TruckSim.create(POST, 0.0)
+	truck["stop"] = stop
+	truck["driving"] = false
+	truck["idle"] = idle
+	truck["logs"] = logs
+	return truck
+
+
+## Polter in dieser Entfernung zum Ladeplatz.
+func _storage(logs: int, distance: float) -> Dictionary:
+	return _building("storage", logs, 0, TruckSim.bay(POST, 0.0) + Vector3(distance, 0.0, 0.0))
+
+
+func _list(items: Array) -> Array[Dictionary]:
+	var typed: Array[Dictionary] = []
+	typed.assign(items)
+	return typed
+
+
+func test_sawmill_runs_while_it_can_saw() -> void:
+	assert_eq(FlowStatus.building_state(_building("sawmill", 5), false), FlowStatus.State.RUNS)
+
+
+func test_sawmill_without_logs_waits() -> void:
+	assert_eq(FlowStatus.building_state(_building("sawmill"), false), FlowStatus.State.WAITS)
+
+
+func test_sawmill_full_of_boards_without_logs_only_waits() -> void:
+	var mill := _building("sawmill", 0, _mill_recipe["output_storage"])
+	assert_eq(FlowStatus.building_state(mill, false), FlowStatus.State.WAITS)
+
+
+func test_sawmill_full_of_boards_is_stuck_without_a_truck() -> void:
+	var mill := _building("sawmill", 5, _mill_recipe["output_storage"])
+	assert_eq(FlowStatus.building_state(mill, false), FlowStatus.State.STUCK)
+
+
+func test_sawmill_full_of_boards_waits_for_the_truck() -> void:
+	var mill := _building("sawmill", 5, _mill_recipe["output_storage"])
+	assert_eq(FlowStatus.building_state(mill, true), FlowStatus.State.WAITS)
+
+
+func test_storage_waits_empty_runs_filled_and_is_stuck_full() -> void:
+	var places: int = Balance.BUILDINGS["storage"]["input_storage"]
+	assert_eq(FlowStatus.building_state(_building("storage"), false), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.building_state(_building("storage", 1), false), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.building_state(_building("storage", places), false), FlowStatus.State.STUCK)
+
+
+func test_storage_has_room_again_after_an_upgrade() -> void:
+	var places: int = Balance.BUILDINGS["storage"]["input_storage"]
+	var storage := _building("storage", places, 0, Vector3.ZERO, 1)
+	assert_eq(FlowStatus.building_state(storage, false), FlowStatus.State.RUNS)
+
+
+func test_truck_runs_while_driving_loading_and_selling() -> void:
+	var driving := TruckSim.create(POST, 0.0)
+	assert_eq(FlowStatus.truck_state(driving, _list([])), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.truck_state(_truck_at(TruckSim.Stop.SIGN), _list([])), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.truck_state(_truck_at(TruckSim.Stop.HUT), _list([])), FlowStatus.State.RUNS)
+
+
+func test_truck_waits_when_there_is_no_wood() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN, _patience * 5.0)
+	assert_eq(FlowStatus.truck_state(truck, _list([])), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.truck_state(truck, _list([_storage(0, 10.0)])), FlowStatus.State.WAITS)
+
+
+func test_truck_waits_when_the_far_storage_is_empty_too() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN, _patience * 5.0)
+	assert_eq(FlowStatus.truck_state(truck, _list([_storage(0, 60.0)])), FlowStatus.State.WAITS)
+
+
+func test_truck_is_stuck_when_the_wood_is_out_of_reach() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN, _patience)
+	assert_eq(FlowStatus.truck_state(truck, _list([_storage(20, 60.0)])), FlowStatus.State.STUCK)
+
+
+func test_truck_is_not_stuck_before_its_patience_ends() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN, _patience - 1.0)
+	assert_eq(FlowStatus.truck_state(truck, _list([_storage(20, 60.0)])), FlowStatus.State.WAITS)
+
+
+func test_truck_waits_at_a_full_sawmill_and_runs_when_there_is_room() -> void:
+	var truck := _truck_at(TruckSim.Stop.MILL, 0.0, 30)
+	var places: int = _mill_recipe["input_storage"]
+	assert_eq(FlowStatus.truck_state(truck, _list([_building("sawmill", places)])), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.truck_state(truck, _list([_building("sawmill", 10)])), FlowStatus.State.RUNS)
+
+
+## Ist ein Platz frei, legt der LKW sofort nach. Ohne diese Regel flackerte seine Lampe im Takt der Säge.
+func test_truck_lamp_does_not_flicker_while_the_sawmill_works() -> void:
+	var truck := _truck_at(TruckSim.Stop.MILL, 0.0, 30)
+	var places: int = _mill_recipe["input_storage"]
+	assert_eq(FlowStatus.truck_state(truck, _list([_building("sawmill", places - 1)])), FlowStatus.State.WAITS)
+
+
+func test_no_problem_without_buildings_and_truck() -> void:
+	assert_true(FlowStatus.problem(_list([]), {}).is_empty())
+
+
+func test_problem_names_the_stuck_sawmill_and_its_place() -> void:
+	var at := Vector3(-30.0, 0.0, 12.0)
+	var mill := _building("sawmill", 5, _mill_recipe["output_storage"], at)
+	var problem := FlowStatus.problem(_list([_building("storage", 3), mill]), {})
+	assert_eq(problem.get("title"), "HUD_ALERT_SAWMILL")
+	assert_eq(problem.get("why"), "HUD_ALERT_SAWMILL_WHY")
+	assert_eq(problem.get("at"), at)
+
+
+func test_problem_names_the_stuck_truck_and_its_place() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN, _patience)
+	var problem := FlowStatus.problem(_list([_storage(20, 60.0)]), truck)
+	assert_eq(problem.get("title"), "HUD_ALERT_TRUCK")
+	assert_eq(problem.get("why"), "HUD_ALERT_TRUCK_WHY")
+	assert_eq(problem.get("at"), truck["position"])
+
+
+func test_waiting_and_a_full_storage_are_no_problem_to_report() -> void:
+	var full := _building("storage", Balance.BUILDINGS["storage"]["input_storage"])
+	assert_true(FlowStatus.problem(_list([_building("sawmill"), full]), {}).is_empty())

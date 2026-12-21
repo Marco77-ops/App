@@ -98,6 +98,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Holz-LKW** (im Laden nach dem Rückewagen): Beim Kauf stellst du das Schild für den Ladeplatz auf, am besten
   neben dem Polter. Der LKW fährt dann von selbst Ladeplatz, Sägewerk, Zentrale. Er lädt aus dem Polter und
   Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz
+- **Lampen** auf Sägewerk, Polter und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
+  dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
   bekommt mehr Plätze
 - **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
@@ -123,7 +125,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -140,6 +142,8 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/hud.gd` | Anzeige |
 | `scripts/goal_model.gd`, `scripts/goal_view.gd` | Nächstes Ziel unter dem Kontostand: was es ist und wie es aussieht |
 | `scripts/payout.gd`, `scripts/payout_view.gd` | Zahltag beim Verkauf: Schritte ausrechnen und anzeigen |
+| `scripts/signal_lamp.gd` | Signalsäule auf Gebäuden und LKW |
+| `scripts/alert_view.gd`, `scripts/waypoint.gd` | Meldung, wenn etwas steht, und wo der Pfeil dazu auf dem Bildschirm sitzt |
 | `scripts/menu.gd` | Hauptmenü über der lebenden Welt, Pause, Einstellungen |
 | `scripts/settings.gd` | Autoload `Settings`: Lautstärke, Maus, Vollbild, Schatten, eigene Datei |
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird oder abgestellt ist |

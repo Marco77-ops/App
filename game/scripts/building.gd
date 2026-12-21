@@ -113,6 +113,21 @@ func _vehicle_parked() -> bool:
 			and vehicle.global_position.distance_to(global_position) < VEHICLE_REACH
 
 
+## Signalsäule, die zeigt, ob es hier läuft, wartet oder steht (docs/specs/uebersicht.md).
+func _add_lamp(at: Vector3, size := 1.0) -> void:
+	var lamp := SignalLamp.new()
+	lamp.position = at
+	lamp.scale = Vector3.ONE * size
+	lamp.state_of = _lamp_state
+	add_child(lamp)
+
+
+func _lamp_state() -> FlowStatus.State:
+	if index < 0 or index >= GameState.buildings.size():
+		return FlowStatus.State.WAITS
+	return FlowStatus.building_state(GameState.buildings[index], GameState.has_truck())
+
+
 func _add_collision(size: Vector3) -> void:
 	var shape := BoxShape3D.new()
 	shape.size = size

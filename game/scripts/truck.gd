@@ -46,6 +46,11 @@ func _ready() -> void:
 	sync_to_physics = false
 	_player = get_tree().get_first_node_in_group("player")
 	_build_model()
+	var lamp := SignalLamp.new()
+	lamp.position = Vector3(0.0, 2.92, -2.7)
+	lamp.scale = Vector3.ONE * 0.9
+	lamp.state_of = _lamp_state
+	add_child(lamp)
 	var shape := BoxShape3D.new()
 	shape.size = SIZE
 	var collision := CollisionShape3D.new()
@@ -95,6 +100,12 @@ func _react(event: TruckSim.Event, lying: Array[RigidBody3D]) -> void:
 				_fly_log(Vector3(spot[0], 1.5, spot[2]))
 		TruckSim.Event.ARRIVED, TruckSim.Event.LEFT:
 			_dodged = false
+
+
+func _lamp_state() -> FlowStatus.State:
+	if not GameState.has_truck():
+		return FlowStatus.State.WAITS
+	return FlowStatus.truck_state(GameState.truck, GameState.buildings)
 
 
 func _follow() -> void:

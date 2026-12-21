@@ -46,6 +46,9 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "fahren", "setup": &"_shot_driving"},
 	{"name": "bauplatz", "setup": &"_shot_build"},
 	{"name": "saegewerk", "setup": &"_shot_sawmill"},
+	# Vor dem LKW, denn mit ihm bleibt ein volles Sägewerk nicht stehen.
+	{"name": "stau_saegewerk", "setup": &"_shot_jam_sawmill"},
+	{"name": "stau_ferne", "setup": &"_shot_jam_far"},
 	{"name": "polter_bauplatz", "setup": &"_shot_storage_build"},
 	{"name": "polter", "setup": &"_shot_storage"},
 	{"name": "polter_voll", "setup": &"_shot_storage_full"},
@@ -58,6 +61,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 	# Steht am Ende, weil danach Stämme neben dem Rückewagen liegen bleiben können.
 	{"name": "kran", "setup": &"_shot_crane"},
+	# Danach steht der Ladeplatz falsch und die Meldung bliebe auf jedem weiteren Bild.
+	{"name": "stau_lkw", "setup": &"_shot_jam_truck"},
 	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
 	{"name": "testmodus", "setup": &"_shot_test_mode"},
 ]
@@ -162,6 +167,9 @@ func _reset_game() -> void:
 	GameState.carrying = 0
 	GameState.sled_parked = false
 	GameState.sled_load = 0
+	# Ein volles Sägewerk würde sich auf allen weiteren Bildern melden.
+	for building in GameState.buildings:
+		building["output"] = 0
 	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
 
@@ -334,6 +342,49 @@ func _shot_sawmill() -> bool:
 	GameState.changed.emit()
 	_player().camera.rotation.x = -0.05
 	return true
+
+
+## Volles Sägewerk aus der Nähe: rote Lampe, Meldung links, Pfeil darüber (docs/specs/uebersicht.md).
+func _shot_jam_sawmill() -> bool:
+	_place_player(Vector3(-24.0, 0.1, 56.0), Vector3(-33.0, 0.0, 42.0))
+	_player().camera.rotation.x = 0.08
+	return await _jam_sawmill()
+
+
+## Dasselbe von der Zentrale aus, das Sägewerk liegt außerhalb des Bildes. Der Pfeil steht am Rand.
+func _shot_jam_far() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	return await _jam_sawmill()
+
+
+func _jam_sawmill() -> bool:
+	if not GameState.has_building("sawmill"):
+		return false
+	var mill := TruckSim.sawmill(GameState.buildings)
+	mill["input"] = 30
+	mill["output"] = Balance.BUILDINGS["sawmill"]["output_storage"]
+	GameState.changed.emit()
+	await _wait(Balance.ALERT_DELAY + 0.5)
+	return true
+
+
+## Der LKW steht, weil der Ladeplatz zu weit vom Polter weg ist.
+func _shot_jam_truck() -> bool:
+	if not GameState.has_truck() or not GameState.has_building("storage"):
+		return false
+	var post := Vector3(0.0, 0.0, 30.0)
+	_clear_trees(post, 16.0)
+	GameState.truck["sign"] = post
+	GameState.truck["turn"] = 0.0
+	# Fertige Bretter würde er trotzdem holen fahren.
+	for building in GameState.buildings:
+		building["input"] = 40 if building["type"] == "storage" else 0
+		building["output"] = 0
+	_put_truck(TruckSim.Stop.SIGN, 2.2, 0, 0)
+	GameState.truck["idle"] = Balance.TRUCK["patience"]
+	_place_player(Vector3(8.0, 0.1, 46.0), Vector3(0.0, 0.0, 33.0))
+	await _wait(Balance.ALERT_DELAY + 0.5)
+	return FlowStatus.truck_state(GameState.truck, GameState.buildings) == FlowStatus.State.STUCK
 
 
 func _shot_storage_build() -> bool:

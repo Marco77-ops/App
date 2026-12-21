@@ -3,7 +3,7 @@ extends GutTest
 ## deutschen Text, und kein Text ist leer.
 
 const CSV_PATH := "res://data/texte.csv"
-const CODE_DIRS: Array[String] = ["res://scripts", "res://data"]
+const CODE_DIRS: Array[String] = ["res://scripts", "res://scripts/sim", "res://data"]
 ## So sehen Textschlüssel aus, zum Beispiel "MENU_CONTINUE".
 const KEY_PATTERN := "\"((?:HUD|SHOP|MENU|SETTINGS|TOAST|TOOL|CARRY|VEHICLE|BUILDING)_[A-Z0-9_]+)\""
 

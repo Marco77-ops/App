@@ -105,6 +105,11 @@ const PAYOUT_STEP_SECONDS := 0.1
 const PAYOUT_PITCH_STEP := 0.06
 const PAYOUT_PITCH_MAX := 2.0
 
+## Übersicht (docs/specs/uebersicht.md): So viele Sekunden muss etwas stehen, bevor eine Meldung kommt, und
+## näher als so viele Meter braucht es keinen Pfeil mehr.
+const ALERT_DELAY := 3.0
+const ALERT_NEAR := 8.0
+
 ## Ausbaustufen der Zentrale: Jede Stufe zahlt beim Verkauf mehr für Stämme und Bretter.
 const HUT_LEVELS: Array[Dictionary] = [
 	{"cost": 0, "price_factor": 1.0},

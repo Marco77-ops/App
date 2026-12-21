@@ -39,6 +39,7 @@ func _build() -> void:
 	_bar_material = _material(BAR_OK)
 	for turn: float in [0.0, PI]:
 		_build_sign_face(turn)
+	_add_lamp(SIGN_AT + Vector3.UP * 0.4)
 
 
 func interact() -> void:

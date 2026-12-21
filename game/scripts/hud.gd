@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise,
-## dazu das nächste Ziel (goal_view.gd) und der Zahltag beim Verkauf (payout_view.gd).
+## dazu das nächste Ziel (goal_view.gd), der Zahltag beim Verkauf (payout_view.gd) und die Meldung,
+## wenn etwas steht (alert_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
 var _stats: Label
@@ -10,6 +11,7 @@ var _tree_bar: ProgressBar
 var _toast_time := 0.0
 var _goal: GoalView
 var _payout: PayoutView
+var _alert: AlertView
 
 @onready var _player: Node = get_tree().get_first_node_in_group("player")
 
@@ -47,6 +49,8 @@ func _ready() -> void:
 
 	_goal = GoalView.new()
 	add_child(_goal)
+	_alert = AlertView.new()
+	add_child(_alert)
 	_payout = PayoutView.new()
 	add_child(_payout)
 	_payout.ticked.connect(_refresh)
@@ -97,6 +101,7 @@ func _refresh() -> void:
 	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
 	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)
 	_goal.show_money(shown_money)
+	_alert.below = _goal.position.y + (_goal.get_combined_minimum_size().y if _goal.visible else 0.0)
 
 
 func _show_toast(text: String) -> void:

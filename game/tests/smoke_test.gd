@@ -236,6 +236,7 @@ func _ready() -> void:
 
 	await _check_storage(reloaded, driver, vehicle)
 	await _check_truck(reloaded, driver, vehicle)
+	await _check_overview(reloaded, sawmill)
 
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
@@ -476,6 +477,35 @@ func _check_truck(main: Node, driver: Player, vehicle: Vehicle) -> void:
 		building["output"] = 0
 	driver.global_position = Vector3(0.0, 0.1, 15.0)
 	await _frames(3)
+
+
+## Übersicht (docs/specs/uebersicht.md): Das Sägewerk läuft voll, Lampe, Meldung und Pfeil zeigen es.
+## Sind die Bretter weg, verschwindet die Meldung von selbst.
+func _check_overview(main: Node, sawmill: Sawmill) -> void:
+	var alert: AlertView = main.get_node("HUD").get("_alert")
+	var lamp: SignalLamp = null
+	for child in sawmill.get_children():
+		if child is SignalLamp:
+			lamp = child
+	_check(lamp != null and not alert.is_showing(), "Sägewerk hat eine Lampe, und ohne Stau gibt es keine Meldung")
+	if lamp == null:
+		return
+	var mill := GameState.buildings[sawmill.index]
+	mill["input"] = 5
+	mill["output"] = Balance.BUILDINGS["sawmill"]["output_storage"]
+	await get_tree().create_timer(1.0).timeout
+	_check(lamp.state == FlowStatus.State.STUCK and not alert.is_showing(), "Lampe ist sofort rot, die Meldung lässt sich Zeit")
+	await get_tree().create_timer(Balance.ALERT_DELAY).timeout
+	var mark: Node2D = alert.get("_mark")
+	# Wo der Pfeil steht, prüft test_waypoint.gd. Ohne Fenster ist das Bild hier nur 64 Pixel groß.
+	_check(alert.is_showing() and mark.visible,
+			"Meldung und Pfeil zeigen, dass das Sägewerk steht")
+	mill["output"] = 0
+	await get_tree().create_timer(0.6).timeout
+	_check(not alert.is_showing() and not mark.visible and lamp.state == FlowStatus.State.RUNS,
+			"Sind die Bretter weg, ist die Lampe grün und die Meldung verschwunden")
+	mill["input"] = 0
+	mill["output"] = 0
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.
