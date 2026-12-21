@@ -41,6 +41,9 @@ func _add_rocks() -> void:
 		var body := StaticBody3D.new()
 		body.position = spot
 		body.rotation.y = _rng.randf() * TAU
+		# Der Holz-LKW fährt um Felsen herum und muss dafür ihre Größe kennen.
+		body.add_to_group("rock")
+		body.set_meta(&"radius", size)
 		var mesh := MeshInstance3D.new()
 		mesh.mesh = LowPoly.rock()
 		mesh.scale = Vector3(size, size * _rng.randf_range(0.7, 1.2), size)

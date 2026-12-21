@@ -276,7 +276,20 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
 - [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen. Wartet auf O12.
   - Alexandros' Meinung zu O12 (21.12.2026): Man baut Hütten für die Elfen, das Bauen allein bringt aber noch
     keinen Elf. Marco und Emre fehlen noch.
-- [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk. Ein Ladeplatz (E26).
+- [x] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk. Ein Ladeplatz (E26). Spec mit
+  Zahlen, Regeln und allem, was ohne Rückfrage entschieden wurde: `docs/specs/holz-lkw.md`.
+  - **Gebaut:** Im Laden hinter dem Rückewagen (3.500 €). Der Kauf stellt das Schild auf, der LKW fährt von
+    selbst Ladeplatz, Sägewerk, Zentrale: 60 Stämme je Fuhre, 240 Bretter, 720 €. Er lädt aus dem Polter bis
+    18 m und vom Boden bis 8 m um den Ladeplatz. **E** am Schild versetzt den Ladeplatz.
+  - **Für `P4-01`, `P4-05`:** Elfen brauchen nur Holz ins Polter oder an den Ladeplatz zu legen.
+    `GameState.truck["idle"]` zählt, wie lange der LKW ohne Arbeit an einem Halt steht. Felsen stehen jetzt in
+    der Gruppe "rock", `TruckRoute.plan` findet Wege um Hindernisse.
+  - Der Laden brauchte keine siebte Reihe. Für die Hütten (`P4-02`) steht der Umbau weiter aus.
+  - Geändert: `game_state.gd` (Zustand, Kauf, Verkauf, Spielstand), `main.gd` (stellt LKW und Schild auf).
+    `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_truck.gd`, `test_truck_route.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [x] `P4-04` Lager als Puffer: Polter mit festen Plätzen (E27). Spec mit Zahlen, Regeln und allem, was ohne
   Rückfrage entschieden wurde: `docs/specs/lager.md`.
   - **Gebaut:** Im Laden wählbar (600 €), frei platzierbar, 120 Plätze, Ausbau auf 240 und 480. **E** legt

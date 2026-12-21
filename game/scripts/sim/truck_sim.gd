@@ -1,0 +1,258 @@
+class_name TruckSim
+## Die Runde des Holz-LKW: Ladeplatz, Sägewerk, Zentrale (P4-03, docs/specs/holz-lkw.md).
+## Reine Rechnung ohne Szenen. Der Zustand ist ein Dictionary in GameState.truck, truck.gd zeigt ihn an.
+##
+## Felder: "sign" und "turn" (Ort und Drehung des Schilds), "position", "heading", "speed", "stop" (Halt,
+## an dem er steht oder zu dem er fährt), "driving", "route" (Rest der Strecke, leer heißt: noch suchen),
+## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff) und "idle" (Sekunden ohne Arbeit).
+
+enum Stop { SIGN, MILL, HUT }
+## Was in einem Schritt passiert ist, für Ton, Bild und Kasse.
+enum Event { ARRIVED, LEFT, LOADED_GROUND, LOADED_STORAGE, TRADED, SELL }
+
+## Unter diesem Namen startet der Bau-Umriss für den Ladeplatz.
+const BUILD_TYPE := "loading"
+## Mitte des Ladeplatzes vom Schild aus gesehen. Dort hält der LKW.
+const BAY_OFFSET := Vector3(0.0, 0.0, 4.6)
+## So weit neben der Mitte des Sägewerks hält er, vorn oder hinten.
+const MILL_OFFSET := 7.5
+## Schaut er weiter als das (Radiant) an der Strecke vorbei, dreht er erst auf der Stelle.
+const TURN_FIRST := 0.6
+
+
+static func create(sign_at: Vector3, turn: float) -> Dictionary:
+	return {
+		"sign": sign_at, "turn": turn, "position": Balance.TRUCK_HUT_STOP, "heading": 0.0, "speed": 0.0,
+		"stop": Stop.SIGN, "driving": true, "route": PackedVector2Array(),
+		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0,
+	}
+
+
+## Rechnet den LKW weiter. "lying" ist die Zahl der Stämme, die am Ladeplatz am Boden liegen,
+## "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt.
+static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int, blocked: bool) -> Array[Event]:
+	if truck["driving"]:
+		return _drive(truck, seconds, blocked)
+	match truck["stop"]:
+		Stop.SIGN:
+			return _load(truck, buildings, seconds, lying)
+		Stop.MILL:
+			return _trade(truck, buildings, seconds)
+	return _sell(truck, seconds)
+
+
+static func flat(point: Vector3) -> Vector2:
+	return Vector2(point.x, point.z)
+
+
+static func bay(sign_at: Vector3, turn: float) -> Vector3:
+	return sign_at + BAY_OFFSET.rotated(Vector3.UP, turn)
+
+
+## Wo der LKW am aktuellen Halt stehen soll.
+static func stop_position(truck: Dictionary, buildings: Array[Dictionary]) -> Vector3:
+	match truck["stop"]:
+		Stop.SIGN:
+			return bay(truck["sign"], truck["turn"])
+		Stop.MILL:
+			var mill := sawmill(buildings)
+			if not mill.is_empty():
+				var side := Vector3(0.0, 0.0, MILL_OFFSET).rotated(Vector3.UP, mill["rotation"])
+				var front := _place(mill) + side
+				var back := _place(mill) - side
+				var at: Vector3 = truck["position"]
+				return front if at.distance_to(front) <= at.distance_to(back) else back
+	return Balance.TRUCK_HUT_STOP
+
+
+static func sawmill(buildings: Array[Dictionary]) -> Dictionary:
+	for building in buildings:
+		if building["type"] == "sawmill":
+			return building
+	return {}
+
+
+## Das nächste Polter in Reichweite dieses Ladeplatzes oder ein leeres Dictionary.
+static func storage_in_reach(at: Vector3, buildings: Array[Dictionary]) -> Dictionary:
+	var best := {}
+	var best_distance: float = Balance.TRUCK["storage_reach"]
+	for building in buildings:
+		var distance := flat(at).distance_to(flat(_place(building)))
+		if building["type"] == "storage" and distance <= best_distance:
+			best = building
+			best_distance = distance
+	return best
+
+
+## Ob hier ein Schild samt Ladeplatz stehen darf.
+static func spot_is_free(sign_at: Vector3, turn: float, trees: Array[Vector2], others: Array[Vector2]) -> bool:
+	if not FactorySim.spot_is_free(flat(bay(sign_at, turn)), trees, others, Balance.TRUCK_DISTANCE_BUILDING):
+		return false
+	for tree in trees:
+		if flat(sign_at).distance_to(tree) < Balance.TRUCK_SIGN_DISTANCE_TREE:
+			return false
+	return true
+
+
+## Schickt den LKW zu einem Halt. Die Strecke sucht danach die Ansicht, sie kennt die Hindernisse.
+static func send_to(truck: Dictionary, stop: Stop) -> void:
+	truck["stop"] = stop
+	truck["driving"] = true
+	truck["route"] = PackedVector2Array()
+	truck["work"] = 0.0
+	truck["idle"] = 0.0
+
+
+static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int) -> Array[Event]:
+	var mill := sawmill(buildings)
+	var next := Stop.HUT if mill.is_empty() else Stop.MILL
+	if truck["logs"] >= Balance.TRUCK["logs"]:
+		return _leave(truck, next)
+	var storage := storage_in_reach(bay(truck["sign"], truck["turn"]), buildings)
+	var from_ground := lying > 0
+	if from_ground or (not storage.is_empty() and storage["input"] > 0):
+		truck["idle"] = 0.0
+		truck["work"] += seconds
+		if truck["work"] < Balance.TRUCK["load_seconds"]:
+			return []
+		truck["work"] -= Balance.TRUCK["load_seconds"]
+		truck["logs"] += 1
+		if from_ground:
+			return [Event.LOADED_GROUND]
+		storage["input"] -= 1
+		return [Event.LOADED_STORAGE]
+	truck["work"] = 0.0
+	truck["idle"] += seconds
+	var worth_it: bool = truck["logs"] > 0 or truck["boards"] > 0 or mill.get("output", 0) > 0
+	if worth_it and truck["idle"] >= Balance.TRUCK["patience"]:
+		return _leave(truck, next)
+	return []
+
+
+static func _trade(truck: Dictionary, buildings: Array[Dictionary], seconds: float) -> Array[Event]:
+	var mill := sawmill(buildings)
+	if mill.is_empty():
+		return _leave(truck, Stop.HUT)
+	truck["idle"] += seconds
+	truck["work"] += seconds
+	if truck["work"] < Balance.TRUCK["trade_seconds"]:
+		return []
+	truck["work"] -= Balance.TRUCK["trade_seconds"]
+	var room: int = Balance.TRUCK["boards"] - truck["boards"]
+	var boards: int = mini(mini(Balance.BOARDS_PER_SLOT, mill["output"]), room)
+	mill["output"] -= boards
+	truck["boards"] += boards
+	var logs := 0 if truck["logs"] == 0 or FactorySim.is_full(mill) else 1
+	truck["logs"] -= logs
+	mill["input"] += logs
+	var events: Array[Event] = []
+	if boards + logs > 0:
+		truck["idle"] = 0.0
+		events.append(Event.TRADED)
+	var boards_done: bool = mill["output"] == 0 or truck["boards"] >= Balance.TRUCK["boards"]
+	# Kann das Sägewerk nicht weiter und der LKW ihm nichts abnehmen, hülfe Warten keinem von beiden.
+	if boards_done and (truck["logs"] == 0 or (logs == 0 and not FactorySim.can_work(mill))):
+		events.append_array(_leave(truck, Stop.HUT))
+	return events
+
+
+static func _sell(truck: Dictionary, seconds: float) -> Array[Event]:
+	truck["work"] += seconds
+	if truck["work"] < Balance.TRUCK["sell_seconds"]:
+		return []
+	var events: Array[Event] = [Event.SELL]
+	events.append_array(_leave(truck, Stop.SIGN))
+	return events
+
+
+static func _leave(truck: Dictionary, stop: Stop) -> Array[Event]:
+	send_to(truck, stop)
+	return [Event.LEFT]
+
+
+static func _drive(truck: Dictionary, seconds: float, blocked: bool) -> Array[Event]:
+	var route: PackedVector2Array = truck["route"]
+	if route.is_empty():
+		return []
+	var at := flat(truck["position"])
+	while route.size() > 1 and at.distance_to(route[0]) < 0.05:
+		route.remove_at(0)
+	var left := at.distance_to(route[0])
+	for i in route.size() - 1:
+		left += route[i].distance_to(route[i + 1])
+	if left < 0.05:
+		truck["driving"] = false
+		truck["speed"] = 0.0
+		truck["route"] = PackedVector2Array()
+		return [Event.ARRIVED]
+
+	var way := route[0] - at
+	var wanted := atan2(-way.x, -way.y)
+	var turn := deg_to_rad(Balance.TRUCK["turn"]) * seconds
+	truck["heading"] = rotate_toward(truck["heading"], wanted, 0.0 if blocked else turn)
+	var off_course := absf(angle_difference(truck["heading"], wanted)) > TURN_FIRST
+	var acceleration: float = Balance.TRUCK["acceleration"]
+	# So schnell, dass er bis zum Ziel noch bremsen kann. Ein Rest bleibt, sonst käme er nie an.
+	var top := minf(Balance.TRUCK["speed"], maxf(sqrt(2.0 * acceleration * left), 0.4))
+	if blocked or off_course:
+		truck["speed"] = move_toward(truck["speed"], 0.0, acceleration * 4.0 * seconds)
+	else:
+		truck["speed"] = minf(move_toward(truck["speed"], top, acceleration * seconds), top)
+	var distance: float = truck["speed"] * seconds
+	while distance > 0.0 and not route.is_empty():
+		var gap := at.distance_to(route[0])
+		if distance < gap:
+			at = at.move_toward(route[0], distance)
+			break
+		distance -= gap
+		at = route[0]
+		if route.size() == 1:
+			break
+		route.remove_at(0)
+	truck["route"] = route
+	truck["position"] = Vector3(at.x, 0.0, at.y)
+	return []
+
+
+static func _place(building: Dictionary) -> Vector3:
+	var spot: Array = building["position"]
+	return Vector3(spot[0], spot[1], spot[2])
+
+
+## Was in den Spielstand kommt. Ohne LKW ein leeres Dictionary.
+static func to_save(truck: Dictionary) -> Dictionary:
+	if truck.is_empty():
+		return {}
+	var sign_at: Vector3 = truck["sign"]
+	var at: Vector3 = truck["position"]
+	return {
+		"sign": [sign_at.x, sign_at.y, sign_at.z, truck["turn"]],
+		"position": [at.x, at.y, at.z, truck["heading"]],
+		"stop": truck["stop"], "driving": truck["driving"], "logs": truck["logs"], "boards": truck["boards"],
+	}
+
+
+## Liest den LKW aus dem Spielstand. Leer heißt, dass es keinen gibt oder der Eintrag kaputt ist.
+static func from_save(saved: Variant) -> Dictionary:
+	if saved is Dictionary and saved.is_empty():
+		return {}
+	if not saved is Dictionary or not _is_place(saved.get("sign")):
+		push_warning("Holz-LKW im Spielstand ist unlesbar und wird übersprungen.")
+		return {}
+	var sign_at: Array = saved["sign"]
+	var truck := create(Vector3(sign_at[0], sign_at[1], sign_at[2]), sign_at[3])
+	if _is_place(saved.get("position")):
+		var at: Array = saved["position"]
+		truck["position"] = Vector3(at[0], at[1], at[2])
+		truck["heading"] = float(at[3])
+	truck["stop"] = clampi(int(saved.get("stop", Stop.SIGN)), 0, Stop.size() - 1)
+	truck["driving"] = bool(saved.get("driving", true))
+	truck["logs"] = clampi(int(saved.get("logs", 0)), 0, Balance.TRUCK["logs"])
+	truck["boards"] = clampi(int(saved.get("boards", 0)), 0, Balance.TRUCK["boards"])
+	return truck
+
+
+## Drei Koordinaten und eine Drehung, alles Zahlen.
+static func _is_place(value: Variant) -> bool:
+	return value is Array and value.size() == 4 \
+			and value.all(func(part: Variant) -> bool: return part is float or part is int)

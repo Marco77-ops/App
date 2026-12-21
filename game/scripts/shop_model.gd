@@ -38,8 +38,17 @@ static func rows() -> Array[Dictionary]:
 				_ladder_state(i, GameState.carry_level, item["cost"]), GameState.buy_carry))
 
 	var vehicle: Dictionary = Balance.VEHICLE
-	var vehicles: Array[Dictionary] = [_step("rueckewagen", vehicle["name"], vehicle["name"], 0, vehicle["cost"],
-			_ladder_state(0, 0 if GameState.has_vehicle else -1, vehicle["cost"]), GameState.buy_vehicle)]
+	var truck: Dictionary = Balance.TRUCK
+	# Den LKW gibt es nach dem Rückewagen. Wer ihn (aus einem Spielstand) schon hat, behält ihn als gekauft.
+	var truck_state := State.OWNED if GameState.has_truck() \
+			else _ladder_state(1, 0 if GameState.has_vehicle else -1, truck["cost"])
+	var vehicles: Array[Dictionary] = [
+		_step("rueckewagen", vehicle["name"], vehicle["name"], 0, vehicle["cost"],
+				_ladder_state(0, 0 if GameState.has_vehicle else -1, vehicle["cost"]), GameState.buy_vehicle),
+		# Der Kauf stellt draußen den Ladeplatz auf und wird erst dort bezahlt, wie bei einem Gebäude.
+		_step("holz_lkw", truck["name"], truck["name"], 0, truck["cost"], truck_state,
+				GameState.build_requested.emit.bind(TruckSim.BUILD_TYPE), true),
+	]
 
 	return [
 		{"title": "SHOP_TOOLS", "steps": tools},

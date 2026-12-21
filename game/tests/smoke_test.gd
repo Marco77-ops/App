@@ -235,6 +235,7 @@ func _ready() -> void:
 			"Bretter im Ring verkauft")
 
 	await _check_storage(reloaded, driver, vehicle)
+	await _check_truck(reloaded, driver, vehicle)
 
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
@@ -379,6 +380,100 @@ func _check_storage(main: Node, driver: Player, vehicle: Vehicle) -> void:
 	GameState.vehicle_load = 0
 	GameState.carrying = 0
 	vehicle.global_position = vehicle_before
+	driver.global_position = Vector3(0.0, 0.1, 15.0)
+	await _frames(3)
+
+
+## Holz-LKW (docs/specs/holz-lkw.md): Ladeplatz aufstellen, vom Boden und aus dem Polter laden, eine ganze
+## Runde durch den echten Wald fahren, verkaufen, Schild versetzen. Läuft vierfach schnell.
+func _check_truck(main: Node, driver: Player, vehicle: Vehicle) -> void:
+	var post := Vector3(-49.0, 0.0, 27.5)
+	for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree_node.global_position.distance_to(post) < 14.0:
+			tree_node.remove_from_group("tree")
+			tree_node.queue_free()
+	driver.global_position = post + Vector3(0.0, 0.1, 10.0)
+	driver.rotation.y = 0.0
+	GameState.money = Balance.TRUCK["cost"]
+	GameState.build_requested.emit(TruckSim.BUILD_TYPE)
+	await _frames(3)
+	var build: BuildMode = main.get_node_or_null("Bauplatz")
+	_check(build != null and build.spot_free, "Platz für das Schild ist frei")
+	if build == null:
+		return
+	build.confirm()
+	await _frames(3)
+	var truck: Truck = main.get_node_or_null("HolzLkw")
+	var spot: LoadingSpot = main.get_node_or_null("Ladeplatz")
+	_check(truck != null and spot != null and GameState.money == 0, "Holz-LKW und Ladeplatz stehen und sind bezahlt")
+	if truck == null or spot == null:
+		return
+	var state := GameState.truck
+	var bay := TruckSim.bay(state["sign"], state["turn"])
+	var storage: Dictionary = TruckSim.storage_in_reach(bay, GameState.buildings)
+	_check(not storage.is_empty(), "Das Polter ist in Reichweite")
+	var mill := TruckSim.sawmill(GameState.buildings)
+	storage["input"] = 6
+	mill["output"] = 8
+
+	# Wer im Weg steht, wird nicht überfahren.
+	driver.global_position = truck.to_global(Vector3(0.0, 0.1, -6.0))
+	await _frames(40)
+	var halted := truck.global_position
+	await _frames(20)
+	_check(truck.global_position.distance_to(halted) < 0.05 and state["driving"], "Der LKW wartet, wenn der Spieler im Weg steht")
+	driver.global_position = Vector3(-49.0, 0.1, 55.0)
+	vehicle.global_position = Balance.VEHICLE_START
+	for i in 2:
+		_spawn_log(main, bay + Vector3(5.5, 0.4, i * 1.5 - 1.0))
+
+	# Die Anfahrt abkürzen. Durch den Wald fährt er auf dem Rest der Runde noch genug.
+	state["position"] = bay + Vector3(0.0, 0.0, 9.0)
+	state["route"] = PackedVector2Array()
+	Engine.time_scale = 4.0
+	var nearest_tree := INF
+	var stops: Array[TruckSim.Stop] = []
+	var most_logs := 0
+	for i in 1500:
+		await get_tree().physics_frame
+		most_logs = maxi(most_logs, state["logs"])
+		if state["driving"]:
+			for tree_node: Node3D in get_tree().get_nodes_in_group("tree"):
+				nearest_tree = minf(nearest_tree, tree_node.global_position.distance_to(truck.global_position))
+		elif stops.is_empty() or stops[-1] != state["stop"]:
+			stops.append(state["stop"])
+			if stops.size() == 4:
+				break
+	Engine.time_scale = 1.0
+	var one_round: Array[TruckSim.Stop] = [TruckSim.Stop.SIGN, TruckSim.Stop.MILL, TruckSim.Stop.HUT, TruckSim.Stop.SIGN]
+	_check(stops == one_round,
+			"Der LKW fährt Ladeplatz, Sägewerk, Zentrale und zurück")
+	_check(most_logs == 8 and storage["input"] == 0, "Zwei Stämme vom Boden und sechs aus dem Polter geladen (%d)" % most_logs)
+	_check(GameState.money > 0 and GameState.money % Balance.BOARD_PRICE == 0, "Bretter an der Zentrale verkauft (%d €)" % GameState.money)
+	_check(nearest_tree > 1.4, "Auf der ganzen Runde kein Baum gestreift (%.1f m)" % nearest_tree)
+
+	driver.global_position = post + Vector3(-2.5, 0.1, -1.0)
+	driver.look_at(Vector3(post.x, 0.1, post.z))
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_MOVE_LOADING", "Am Schild steht der Hinweis zum Versetzen")
+	var money := GameState.money
+	await _press_interact()
+	_check(main.get_node_or_null("Bauplatz") != null, "E am Schild zeigt den Umriss für den neuen Platz")
+	GameState.place_loading_spot(post + Vector3(0.0, 0.0, 8.0), 0.0)
+	main.get_node("Bauplatz").queue_free()
+	await _frames(3)
+	_check(GameState.money == money and spot.global_position.distance_to(post) > 7.0, "Versetzen ist gratis, das Schild steht am neuen Platz")
+	main.save()
+	_check(GameState.load_game() and GameState.has_truck(), "Der Spielstand kennt den LKW")
+
+	# Der Rest des Tests rechnet ohne LKW.
+	truck.queue_free()
+	spot.queue_free()
+	GameState.truck = {}
+	GameState.carrying = 0
+	for building in GameState.buildings:
+		building["input"] = 0
+		building["output"] = 0
 	driver.global_position = Vector3(0.0, 0.1, 15.0)
 	await _frames(3)
 

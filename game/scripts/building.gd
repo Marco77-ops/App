@@ -1,7 +1,7 @@
 class_name Building
 extends StaticBody3D
 ## Was alle Gebäude gemeinsam haben: Nähe des Spielers, Hinweis unten im Bild, Taste E und der
-## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd oder storage.gd.
+## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd, storage.gd oder loading_spot.gd.
 ## Der Zustand steht in GameState.buildings, hier wird nur angezeigt.
 
 const REACH := 7.0
@@ -65,6 +65,11 @@ func _hint() -> String:
 	return ""
 
 
+## So nah muss der Spieler stehen. Kleine Dinge wie ein Schild überschreiben das.
+func _reach() -> float:
+	return REACH
+
+
 ## Ob E gerade diesem Gebäude gilt. Stehen mehrere in Reichweite, ist es das nächste. Parkt der
 ## Rückewagen daneben, gilt E dem, was der Spieler genauer ansieht. Sonst käme man nach dem
 ## Beladen nicht mehr hinein, weil das Gebäude die Taste immer zuerst bekäme.
@@ -82,7 +87,7 @@ func _player_in_reach() -> bool:
 func is_reachable() -> bool:
 	if _player == null or GameState.menu_open or GameState.driving or GameState.build_mode:
 		return false
-	return _distance() < REACH and _facing(global_position) > FACING
+	return _distance() < _reach() and _facing(global_position) > FACING
 
 
 func _distance() -> float:

@@ -12,7 +12,7 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 		if not recipe.has("logs_in"):
 			continue
 		var left := seconds
-		while left > 0.0 and _can_work(building, recipe):
+		while left > 0.0 and can_work(building):
 			var run := seconds_per_run(building)
 			var needed: float = (1.0 - building["progress"]) * run
 			if left < needed:
@@ -23,7 +23,7 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 			building["input"] -= recipe["logs_in"]
 			building["output"] += recipe["boards_out"]
 			finished += 1
-		if not _can_work(building, recipe):
+		if not can_work(building):
 			building["progress"] = 0.0
 	return finished
 
@@ -53,14 +53,17 @@ static func is_full(building: Dictionary) -> bool:
 	return building["input"] >= input_capacity(building)
 
 
-static func _can_work(building: Dictionary, recipe: Dictionary) -> bool:
-	return building["input"] >= recipe["logs_in"] \
+## Ob das Gebäude arbeiten kann: genug Stämme da und Platz für die Bretter. Ein Lager arbeitet nie.
+static func can_work(building: Dictionary) -> bool:
+	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
+	return recipe.has("logs_in") and building["input"] >= recipe["logs_in"] \
 			and building["output"] + recipe["boards_out"] <= recipe["output_storage"]
 
 
 ## Ob an dieser Stelle gebaut werden darf: Abstand zu stehenden Bäumen, anderen Gebäuden
 ## und der Zentrale, und innerhalb der Welt.
-static func spot_is_free(spot: Vector2, trees: Array[Vector2], others: Array[Vector2]) -> bool:
+static func spot_is_free(spot: Vector2, trees: Array[Vector2], others: Array[Vector2],
+		building_distance := Balance.BUILD_DISTANCE_BUILDING) -> bool:
 	if spot.length() < Balance.BUILD_DISTANCE_HUT:
 		return false
 	var half := Balance.WORLD_SIZE / 2.0 - Balance.BUILD_DISTANCE_TREE
@@ -70,6 +73,6 @@ static func spot_is_free(spot: Vector2, trees: Array[Vector2], others: Array[Vec
 		if spot.distance_to(tree) < Balance.BUILD_DISTANCE_TREE:
 			return false
 	for other in others:
-		if spot.distance_to(other) < Balance.BUILD_DISTANCE_BUILDING:
+		if spot.distance_to(other) < building_distance:
 			return false
 	return true

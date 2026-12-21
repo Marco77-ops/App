@@ -68,6 +68,8 @@ var sled_rotation := 0.0
 var near_sled := false
 ## Gebaute Gebäude. Jedes ist ein Dictionary mit type, position, rotation, input, output, progress.
 var buildings: Array[Dictionary] = []
+## Holz-LKW samt Ladeplatz, leer heißt: noch keiner gekauft. Die Felder stehen in sim/truck_sim.gd.
+var truck := {}
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
 var building_hint := ""
 ## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
@@ -460,6 +462,57 @@ func tick_buildings(seconds: float) -> void:
 		changed.emit()
 
 
+func has_truck() -> bool:
+	return not truck.is_empty()
+
+
+## Stellt das Schild für den Ladeplatz auf. Beim ersten Mal kauft das den Holz-LKW, danach ist es nur
+## ein Umzug und kostet nichts. Ob der Platz frei ist, prüft vorher der Bau-Umriss.
+func place_loading_spot(at: Vector3, turn: float) -> bool:
+	if has_truck():
+		truck["sign"] = at
+		truck["turn"] = turn
+		if truck["stop"] == TruckSim.Stop.SIGN:
+			TruckSim.send_to(truck, TruckSim.Stop.SIGN)
+		changed.emit()
+		return true
+	var item := Balance.TRUCK
+	if money < item["cost"]:
+		return false
+	money -= item["cost"]
+	truck = TruckSim.create(at, turn)
+	bought.emit(item["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(item["name"]))
+	changed.emit()
+	return true
+
+
+## Lässt den Holz-LKW weiterarbeiten und gibt zurück, was dabei passiert ist (siehe TruckSim.step).
+func tick_truck(seconds: float, lying: int, blocked: bool) -> Array[TruckSim.Event]:
+	if not has_truck():
+		return []
+	var events := TruckSim.step(truck, buildings, seconds, lying, blocked)
+	if events.has(TruckSim.Event.SELL):
+		_sell_truck_load()
+	if not events.is_empty():
+		changed.emit()
+	return events
+
+
+## Stämme verkauft der LKW nur, wenn es kein Sägewerk gibt. Sonst bleiben sie für die nächste Runde drauf.
+func _sell_truck_load() -> void:
+	var logs: int = truck["logs"] if TruckSim.sawmill(buildings).is_empty() else 0
+	var boards: int = truck["boards"]
+	if logs + boards == 0:
+		return
+	var earned := roundi((logs * Balance.LOG_PRICE + boards * Balance.BOARD_PRICE) * price_factor())
+	money += earned
+	truck["logs"] -= logs
+	truck["boards"] = 0
+	sold.emit(earned)
+	payout.emit(earned, logs + boards)
+
+
 ## Setzt alles auf Anfang und würfelt einen neuen Wald.
 func new_game() -> void:
 	money = 0
@@ -480,6 +533,7 @@ func new_game() -> void:
 	sled_boards = 0
 	near_sled = false
 	buildings.clear()
+	truck = {}
 	building_hint = ""
 	build_mode = false
 	felled.clear()
@@ -512,6 +566,7 @@ func save_game() -> void:
 		"carrying_boards": carrying_boards,
 		"vehicle_boards": vehicle_boards,
 		"buildings": buildings,
+		"truck": TruckSim.to_save(truck),
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
@@ -561,6 +616,7 @@ func load_game() -> bool:
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
 	_load_buildings(data.get("buildings", []))
+	truck = TruckSim.from_save(data.get("truck", {}))
 	building_hint = ""
 	build_mode = false
 	changed.emit()

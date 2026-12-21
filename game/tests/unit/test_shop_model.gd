@@ -40,7 +40,7 @@ func test_six_rows_with_one_step_per_balance_entry() -> void:
 	assert_eq(rows.size(), 6)
 	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size())
 	assert_eq(rows[ShopModel.ROW_CARRY]["steps"].size(), Balance.CARRY.size())
-	assert_eq(rows[ShopModel.ROW_VEHICLE]["steps"].size(), 1)
+	assert_eq(rows[ShopModel.ROW_VEHICLE]["steps"].size(), 2)
 	assert_eq(rows[ShopModel.ROW_SAWMILL]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_HUT]["steps"].size(), Balance.HUT_LEVELS.size())
@@ -99,12 +99,12 @@ func test_carry_ladder() -> void:
 
 
 func test_vehicle_goes_from_too_expensive_to_owned() -> void:
-	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.POOR])
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.POOR, ShopModel.State.LOCKED])
 	GameState.money = Balance.VEHICLE["cost"]
-	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.BUY])
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.BUY, ShopModel.State.LOCKED])
 	_step(ShopModel.ROW_VEHICLE, 0)["buy"].call()
 	assert_true(GameState.has_vehicle)
-	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.OWNED])
+	assert_eq(_states(ShopModel.ROW_VEHICLE), [ShopModel.State.OWNED, ShopModel.State.POOR])
 
 
 func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:

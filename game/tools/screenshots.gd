@@ -49,6 +49,10 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "polter_bauplatz", "setup": &"_shot_storage_build"},
 	{"name": "polter", "setup": &"_shot_storage"},
 	{"name": "polter_voll", "setup": &"_shot_storage_full"},
+	{"name": "ladeplatz_bauplatz", "setup": &"_shot_loading_build"},
+	{"name": "lkw_laedt", "setup": &"_shot_truck_loading"},
+	{"name": "lkw_saegewerk", "setup": &"_shot_truck_sawmill"},
+	{"name": "lkw_unterwegs", "setup": &"_shot_truck_driving"},
 	{"name": "zentrale_ausgebaut", "setup": &"_shot_hut_level"},
 	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
@@ -370,6 +374,74 @@ func _shot_storage_full() -> bool:
 	GameState.buildings[-1]["input"] = 480
 	GameState.changed.emit()
 	return true
+
+
+## Ladeplatz neben dem Polter aussuchen. Auf dem Schild steht, ob das Polter in Reichweite ist.
+func _shot_loading_build() -> bool:
+	if not GameState.has_building("storage"):
+		return false
+	_clear_trees(Vector3(-35.0, 0.0, -7.0), 14.0)
+	_place_player(Vector3(-35.0, 0.1, 0.0), Vector3(-35.0, 0.0, -10.0))
+	_player().camera.rotation.x = -0.12
+	GameState.money = Balance.TRUCK["cost"]
+	GameState.build_requested.emit(TruckSim.BUILD_TYPE)
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	return build != null and build.spot_free
+
+
+## Der LKW steht am Schild und lädt aus dem Polter dahinter.
+func _shot_truck_loading() -> bool:
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	GameState.money = Balance.TRUCK["cost"]
+	build.confirm()
+	await _wait(0.3)
+	if not GameState.has_truck():
+		return false
+	_put_truck(TruckSim.Stop.SIGN, 2.2, 34, 0)
+	_place_player(Vector3(-28.0, 0.1, 3.5), Vector3(-35.0, 0.0, -7.0))
+	return true
+
+
+## Der LKW tauscht am Sägewerk Stämme gegen Bretter.
+func _shot_truck_sawmill() -> bool:
+	if not GameState.has_truck() or not GameState.has_building("sawmill"):
+		return false
+	var mill := TruckSim.sawmill(GameState.buildings)
+	mill["input"] = 60
+	mill["output"] = 0
+	_put_truck(TruckSim.Stop.MILL, PI / 2.0, 40, 150)
+	var truck_at: Vector3 = GameState.truck["position"]
+	_clear_trees(truck_at, 14.0)
+	_place_player(truck_at + Vector3(-7.0, 0.1, 8.0), truck_at + Vector3(0.0, 0.0, -3.0))
+	return true
+
+
+## Unterwegs vom Sägewerk zur Zentrale, mitten im Wald.
+func _shot_truck_driving() -> bool:
+	if not GameState.has_truck():
+		return false
+	var truck: Truck = _main.get_node("HolzLkw")
+	_put_truck(TruckSim.Stop.MILL, 0.0, 0, 240)
+	_place_player(Vector3(0.0, 0.1, 15.0), Vector3(-10.0, 0.0, 20.0))
+	TruckSim.send_to(GameState.truck, TruckSim.Stop.HUT)
+	await _wait(5.5)
+	var ahead := truck.global_position - truck.global_basis.z * 9.0
+	_place_player(Vector3(ahead.x, 0.1, ahead.z) - truck.global_basis.x * 6.0, truck.global_position)
+	return GameState.truck["driving"]
+
+
+func _put_truck(stop: TruckSim.Stop, heading: float, logs: int, boards: int) -> void:
+	var truck := GameState.truck
+	TruckSim.send_to(truck, stop)
+	truck["position"] = TruckSim.stop_position(truck, GameState.buildings)
+	truck["heading"] = heading
+	truck["driving"] = false
+	truck["logs"] = logs
+	truck["boards"] = boards
+	GameState.changed.emit()
 
 
 func _shot_hut_level() -> bool:

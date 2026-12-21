@@ -34,6 +34,8 @@ func _ready() -> void:
 	GameState.save_requested.connect(save)
 	GameState.bought.connect(_place_vehicle.unbind(1))
 	_place_vehicle()
+	GameState.bought.connect(_place_truck.unbind(1))
+	_place_truck()
 	_build_flagpole()
 	GameState.changed.connect(_show_hut_level)
 	_show_hut_level()
@@ -90,6 +92,18 @@ func _place_vehicle() -> void:
 	vehicle.position = GameState.vehicle_position
 	vehicle.rotation.y = GameState.vehicle_rotation
 	add_child(vehicle)
+
+
+## Stellt den Holz-LKW und sein Schild in die Welt, sobald er gekauft ist (docs/specs/holz-lkw.md).
+func _place_truck() -> void:
+	if not GameState.has_truck() or get_node_or_null("HolzLkw") != null:
+		return
+	var spot := LoadingSpot.new()
+	spot.name = "Ladeplatz"
+	add_child(spot)
+	var truck := Truck.new()
+	truck.name = "HolzLkw"
+	add_child(truck)
 
 
 ## Fahnenmast an der Zentrale: je Ausbaustufe ein goldener Wimpel mehr.

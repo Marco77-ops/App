@@ -47,6 +47,23 @@ const VEHICLE := {
 ## Hier steht der Rückewagen nach dem Kauf, links neben der Zentrale.
 const VEHICLE_START := Vector3(-10.0, 0.0, 2.0)
 
+## Holz-LKW mit festem Ladeplatz (docs/specs/holz-lkw.md). "logs" und "boards" sind getrennte Plätze.
+const TRUCK := {
+	"name": "VEHICLE_TRUCK", "cost": 3500, "logs": 60, "boards": 240,
+	# Meter pro Sekunde, Meter pro Sekunde im Quadrat, Grad pro Sekunde.
+	"speed": 7.0, "acceleration": 3.0, "turn": 80.0,
+	# Sekunden je Stamm beim Laden und beim Tausch am Sägewerk, Sekunden für den Verkauf, und wie
+	# lange er am Ladeplatz auf den nächsten Stamm wartet, bevor er mit dem losfährt, was er hat.
+	"load_seconds": 0.5, "trade_seconds": 0.25, "sell_seconds": 2.0, "patience": 10.0,
+	# So weit vom Ladeplatz darf das Polter stehen und dürfen Stämme am Boden liegen, in Metern.
+	"storage_reach": 18.0, "ground_reach": 8.0,
+}
+## Hier hält der LKW an der Zentrale, rechts neben dem gelben Ring.
+const TRUCK_HUT_STOP := Vector3(11.0, 0.0, 2.0)
+## Mindestabstand des Ladeplatzes zu Gebäuden und des Schilds zu Bäumen, in Metern.
+const TRUCK_DISTANCE_BUILDING := 9.0
+const TRUCK_SIGN_DISTANCE_TREE := 2.0
+
 ## Verkaufspreis eines Bretts in Euro und wie viele Bretter so viel Platz brauchen wie ein Stamm.
 const BOARD_PRICE := 3
 const BOARDS_PER_SLOT := 4
