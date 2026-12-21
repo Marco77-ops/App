@@ -29,12 +29,14 @@ nachzusehen. Aus der Nähe reicht ein Blick, aus der Ferne kommt eine kurze Meld
 |---|------|------|-----|
 | **Sägewerk** | sägt | keine Stämme, oder Bretter voll und der LKW holt sie | Bretter voll, und es gibt keinen LKW |
 | **Polter** | Holz liegt bereit | leer | voll |
+| **Elfenhütte** (`P4-02`) | Elfen eingestellt | noch leer | Pause, das Geld für den Lohn fehlt |
 | **Holz-LKW** | fährt, lädt, verkauft | kein Holz am Ladeplatz, oder das Sägewerk ist voll | steht ohne Holz da, während das Polter außer Reichweite steht |
 
 | Meldung | Grund | Was hilft |
 |---------|-------|-----------|
 | Das Sägewerk steht | Bretter voll | Bretter mitnehmen |
 | Der Holz-LKW steht | Polter zu weit weg | Ladeplatz versetzen |
+| Die Elfen machen Pause (`P4-02`) | Kein Geld für den Lohn | Geld verdienen, deshalb ohne Pfeil |
 
 ## Zahlen
 
@@ -72,8 +74,8 @@ Jede Zeile ist ein Unit-Test in `test_flow_status.gd` oder `test_waypoint.gd`.
 - `scripts/sim/flow_status.gd` rechnet Zustände und das Problem aus, ohne Szenen. Nichts davon steht im Spielstand.
 - `scripts/signal_lamp.gd` ist die Säule. Ein neues Gebäude bekommt sie mit `_add_lamp` aus `building.gd`.
 - `scripts/alert_view.gd` zeigt Meldung und Pfeil, `scripts/waypoint.gd` rechnet aus, wo der Pfeil steht.
-- **Für `P4-01`:** Neue Gründe kommen als weiterer Fall in `FlowStatus.problem`. Zwei Probleme zugleich kann es
-  heute nicht geben, mit den Elfen braucht es dort eine Reihenfolge.
+- **Für `P4-01`:** Neue Gründe kommen als weiterer Fall in `FlowStatus.problem`. Gemeldet wird immer nur einer,
+  in dieser Reihenfolge: Sägewerk, LKW, Elfen.
 
 ## Zurücknehmen
 

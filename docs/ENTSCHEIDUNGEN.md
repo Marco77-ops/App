@@ -39,6 +39,7 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E26 | Holz-LKW (`P4-03`) | Ein Ladeplatz: Der Spieler stellt ein Schild auf, der LKW fährt fest Ladeplatz, Sägewerk, Zentrale. (Alexandros, 21.12.2026) | Variante A. Eine einzige Entscheidung, keine freie Wegfindung. Ein Fahrplan kann später dazukommen. |
 | E27 | Lager (`P4-04`) | Polter mit festen Plätzen (120, 240, 480). Ist es voll, wartet, wer Holz bringt, und kein Stamm geht verloren. Der Ausbau ist ein Kaufziel. (Alexandros, 21.12.2026) | Variante B. Das Sägewerk arbeitet schon so, und ein Stau wird verständlich. Spec: [specs/lager.md](specs/lager.md). |
 | E28 | Übersicht (`P4-05`) | Lampen an den Gebäuden (A) und dazu eine Meldung mit Wegweiser, wenn etwas stockt (C). (Alexandros, 21.12.2026) | Kein Menü nötig, und man bekommt einen Stau auch aus der Ferne mit. Die Tafel (B) lohnt erst bei längeren Ketten. Spec: [specs/uebersicht.md](specs/uebersicht.md). |
+| E29 | Elfen-Hütte (`P4-02`) | Hütten sind nur die Unterkunft. Jeder Elf wird einzeln gegen einen Preis eingestellt und bekommt einen festen Lohn. Fehlt das Geld, machen alle Pause, keiner kündigt. (Vorgabe von Alexandros, 21.12.2026. Marco und Emre haben sich zu O12 noch nicht eingetragen, deshalb leicht rücknehmbar gebaut.) | Man entscheidet selbst, wann welche Kosten dazukommen, und ein leeres Konto macht nichts kaputt. Preise und Lohn sind Vorschläge von Claude. Spec: [specs/elfenhuette.md](specs/elfenhuette.md). |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei
@@ -212,6 +213,7 @@ Vorschlag: B, weil nur dort Fällen, Verarbeiten, Bauen und Helfer ein Kreis sin
   bestimmten preis und die kriegen halt nen fixen lohn irgendwie so". Also abweichend von B: Die Hütte ist
   nur die Unterkunft, jeder Elf wird einzeln gegen einen Preis eingestellt und bekommt danach einen festen Lohn.
   Das ist seine Meinung. O12 bleibt offen, bis Marco und Emre sich eingetragen haben.
+  Gebaut ist es so schon (`P4-02`, E29), als ein Commit, der sich zurücknehmen lässt.
 
 ### O13 Welcher Humor-Ton?
 

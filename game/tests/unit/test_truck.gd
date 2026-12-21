@@ -126,16 +126,16 @@ func test_new_truck_drives_to_the_sign() -> void:
 
 func test_shop_offers_the_truck_after_the_forwarder() -> void:
 	GameState.money = 100000
-	assert_eq(ShopModel.rows()[ShopModel.ROW_VEHICLE]["steps"][1]["state"], ShopModel.State.LOCKED)
+	assert_eq(ShopModel.rows()[ShopModel.ROW_TRANSPORT]["steps"][ShopModel.STEP_TRUCK]["state"], ShopModel.State.LOCKED)
 	GameState.has_vehicle = true
-	var step: Dictionary = ShopModel.rows()[ShopModel.ROW_VEHICLE]["steps"][1]
+	var step: Dictionary = ShopModel.rows()[ShopModel.ROW_TRANSPORT]["steps"][ShopModel.STEP_TRUCK]
 	assert_eq(step["state"], ShopModel.State.BUY)
 	assert_true(step["closes"])
 	watch_signals(GameState)
 	step["buy"].call()
 	assert_signal_emitted_with_parameters(GameState, "build_requested", [TruckSim.BUILD_TYPE])
 	_buy()
-	assert_eq(ShopModel.rows()[ShopModel.ROW_VEHICLE]["steps"][1]["state"], ShopModel.State.OWNED)
+	assert_eq(ShopModel.rows()[ShopModel.ROW_TRANSPORT]["steps"][ShopModel.STEP_TRUCK]["state"], ShopModel.State.OWNED)
 
 
 func test_sign_needs_distance_to_trees_buildings_and_hut() -> void:

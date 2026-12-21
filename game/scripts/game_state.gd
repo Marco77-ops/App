@@ -23,6 +23,8 @@ signal gold_found_changed
 signal build_requested(type: String)
 ## Ein Gebäude steht neu in der Welt.
 signal building_placed(index: int)
+## Zahltag für die Elfen: So viel Lohn ging gerade ab.
+signal wages_paid(amount: int)
 ## Ein Gebäude hat einen Durchgang fertig (zum Beispiel einen Stamm zersägt).
 signal building_worked
 
@@ -68,6 +70,10 @@ var sled_rotation := 0.0
 var near_sled := false
 ## Gebaute Gebäude. Jedes ist ein Dictionary mit type, position, rotation, input, output, progress.
 var buildings: Array[Dictionary] = []
+## Sekunden bis zum nächsten Zahltag der Elfen. Wie viele es sind, steht als "elves" bei jeder Hütte.
+var wage_left: float = Balance.ELF["payday"]
+## true, solange das Geld für den Lohn fehlt. Dann arbeitet kein Elf, es geht aber auch keiner.
+var elves_paused := false
 ## Holz-LKW samt Ladeplatz, leer heißt: noch keiner gekauft. Die Felder stehen in sim/truck_sim.gd.
 var truck := {}
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
@@ -366,10 +372,15 @@ func upgrade_building(index: int) -> bool:
 
 
 func has_building(type: String) -> bool:
+	return building_count(type) > 0
+
+
+func building_count(type: String) -> int:
+	var found := 0
 	for building in buildings:
 		if building["type"] == type:
-			return true
-	return false
+			found += 1
+	return found
 
 
 func building_position(index: int) -> Vector3:
@@ -382,11 +393,16 @@ func place_building(type: String, at: Vector3, turn: float) -> bool:
 	var recipe: Dictionary = Balance.BUILDINGS.get(type, {})
 	if recipe.is_empty() or money < recipe["cost"]:
 		return false
+	if recipe.has("most") and building_count(type) >= recipe["most"]:
+		return false
 	money -= recipe["cost"]
-	buildings.append({
+	var building := {
 		"type": type, "position": [at.x, at.y, at.z], "rotation": turn,
 		"input": 0, "output": 0, "progress": 0.0, "level": 0,
-	})
+	}
+	if recipe.has("places"):
+		building["elves"] = 0
+	buildings.append(building)
 	bought.emit(recipe["name"])
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(recipe["name"]))
 	building_placed.emit(buildings.size() - 1)
@@ -462,6 +478,43 @@ func tick_buildings(seconds: float) -> void:
 		changed.emit()
 
 
+## Stellt einen Elf in dieser Hütte ein. Gibt false zurück, wenn Geld oder Platz fehlt.
+func hire_elf(index: int) -> bool:
+	if index < 0 or index >= buildings.size() or Crew.free_places(buildings[index]) <= 0:
+		return false
+	if money < Balance.ELF["cost"]:
+		return false
+	money -= Balance.ELF["cost"]
+	buildings[index]["elves"] += 1
+	bought.emit(Balance.ELF["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(Balance.ELF["name"]))
+	changed.emit()
+	return true
+
+
+## Lässt die Lohnuhr weiterlaufen. Am Zahltag bekommen alle Elfen Geld oder, wenn es nicht reicht,
+## keiner. Dann machen alle Pause, und die Uhr steht, bis der Betrag da ist.
+func tick_wages(seconds: float) -> void:
+	var elves := Crew.count(buildings)
+	if elves == 0 or in_main_menu:
+		return
+	if not elves_paused:
+		wage_left -= seconds
+	while wage_left <= 0.0:
+		var due := Crew.wages(elves)
+		if money < due:
+			wage_left = 0.0
+			if not elves_paused:
+				elves_paused = true
+				changed.emit()
+			return
+		elves_paused = false
+		money -= due
+		wage_left += Balance.ELF["payday"]
+		wages_paid.emit(due)
+		changed.emit()
+
+
 func has_truck() -> bool:
 	return not truck.is_empty()
 
@@ -533,6 +586,8 @@ func new_game() -> void:
 	sled_boards = 0
 	near_sled = false
 	buildings.clear()
+	wage_left = Balance.ELF["payday"]
+	elves_paused = false
 	truck = {}
 	building_hint = ""
 	build_mode = false
@@ -566,6 +621,8 @@ func save_game() -> void:
 		"carrying_boards": carrying_boards,
 		"vehicle_boards": vehicle_boards,
 		"buildings": buildings,
+		"wage_left": wage_left,
+		"elves_paused": elves_paused,
 		"truck": TruckSim.to_save(truck),
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
@@ -616,6 +673,9 @@ func load_game() -> bool:
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
 	_load_buildings(data.get("buildings", []))
+	elves_paused = bool(data.get("elves_paused", false))
+	# In der Pause steht die Uhr auf null, damit sofort bezahlt wird, wenn das Geld da ist.
+	wage_left = 0.0 if elves_paused else clampf(float(data.get("wage_left", Balance.ELF["payday"])), 0.0, Balance.ELF["payday"])
 	truck = TruckSim.from_save(data.get("truck", {}))
 	building_hint = ""
 	build_mode = false
@@ -653,4 +713,6 @@ func _load_buildings(saved: Variant) -> void:
 		}
 		# Wie viel hineinpasst, hängt an der Stufe, deshalb erst danach.
 		building["input"] = clampi(int(entry.get("input", 0)), 0, FactorySim.input_capacity(building))
+		if recipe.has("places"):
+			building["elves"] = clampi(int(entry.get("elves", 0)), 0, recipe["places"])
 		buildings.append(building)

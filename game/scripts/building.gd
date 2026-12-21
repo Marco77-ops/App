@@ -1,7 +1,8 @@
 class_name Building
 extends StaticBody3D
 ## Was alle Gebäude gemeinsam haben: Nähe des Spielers, Hinweis unten im Bild, Taste E und der
-## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd, storage.gd oder loading_spot.gd.
+## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd, storage.gd,
+## elf_hut.gd oder loading_spot.gd.
 ## Der Zustand steht in GameState.buildings, hier wird nur angezeigt.
 
 const REACH := 7.0

@@ -137,3 +137,24 @@ func test_problem_names_the_stuck_truck_and_its_place() -> void:
 func test_waiting_and_a_full_storage_are_no_problem_to_report() -> void:
 	var full := _building("storage", Balance.BUILDINGS["storage"]["input_storage"])
 	assert_true(FlowStatus.problem(_list([_building("sawmill"), full]), {}).is_empty())
+
+
+func test_elf_hut_waits_empty_runs_with_elves_and_is_stuck_on_a_break() -> void:
+	var hut := _building("elf_hut")
+	hut["elves"] = 0
+	assert_eq(FlowStatus.hut_state(hut, false), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.hut_state(hut, true), FlowStatus.State.WAITS, "Ohne Elfen macht keiner Pause")
+	hut["elves"] = 2
+	assert_eq(FlowStatus.hut_state(hut, false), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.hut_state(hut, true), FlowStatus.State.STUCK)
+
+
+func test_break_is_reported_without_a_place() -> void:
+	var problem := FlowStatus.problem(_list([]), {}, true)
+	assert_eq(problem["title"], "HUD_ALERT_ELVES")
+	assert_false(problem.has("at"), "Geld holt man nicht an der Hütte")
+
+
+func test_a_stuck_sawmill_comes_before_the_break() -> void:
+	var mill := _building("sawmill", 5, _mill_recipe["output_storage"])
+	assert_eq(FlowStatus.problem(_list([mill]), {}, true)["title"], "HUD_ALERT_SAWMILL")

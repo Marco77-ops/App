@@ -19,6 +19,13 @@ static func building_state(building: Dictionary, with_truck: bool) -> State:
 	return State.STUCK if has_logs and not with_truck else State.WAITS
 
 
+## Eine Hütte ohne Elfen wartet darauf, dass jemand einzieht.
+static func hut_state(building: Dictionary, paused: bool) -> State:
+	if building["elves"] == 0:
+		return State.WAITS
+	return State.STUCK if paused else State.RUNS
+
+
 static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> State:
 	if truck["driving"]:
 		return State.RUNS
@@ -36,7 +43,8 @@ static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> Stat
 
 ## Wobei der Spieler gebraucht wird: "title" und "why" sind Textschlüssel, "at" ist der Ort. Leer heißt,
 ## dass alles von selbst läuft. Ein volles Polter gehört nicht dazu, solange nur der Spieler es füllt.
-static func problem(buildings: Array[Dictionary], truck: Dictionary) -> Dictionary:
+## Gemeldet wird immer nur eins. Was Geld bringt, kommt zuerst, denn davon wird auch der Lohn bezahlt.
+static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_paused := false) -> Dictionary:
 	for building in buildings:
 		if building["type"] == "sawmill" and building_state(building, not truck.is_empty()) == State.STUCK:
 			var spot: Array = building["position"]
@@ -46,6 +54,9 @@ static func problem(buildings: Array[Dictionary], truck: Dictionary) -> Dictiona
 			}
 	if not truck.is_empty() and truck_state(truck, buildings) == State.STUCK:
 		return {"title": "HUD_ALERT_TRUCK", "why": "HUD_ALERT_TRUCK_WHY", "at": truck["position"]}
+	if elves_paused:
+		# Ohne Ort: An der Hütte gibt es nichts zu tun, es fehlt nur Geld.
+		return {"title": "HUD_ALERT_ELVES", "why": "HUD_ALERT_ELVES_WHY"}
 	return {}
 
 

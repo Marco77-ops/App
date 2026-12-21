@@ -85,7 +85,14 @@ const BUILDINGS := {
 		# Ausbaustufen: Jede hat mehr Plätze als die davor.
 		"levels": [{"cost": 400, "input_storage": 240}, {"cost": 1500, "input_storage": 480}],
 	},
+	# Unterkunft für Elfen (docs/specs/elfenhuette.md): "places" Elfen je Hütte, höchstens "most" Hütten.
+	"elf_hut": {
+		"name": "BUILDING_ELF_HUT", "cost": 1000, "places": 4, "most": 3,
+		"input_storage": 0, "output_storage": 0, "levels": [],
+	},
 }
+## Elfen: Preis fürs Einstellen, Lohn je Elf und Zahltag, Sekunden zwischen zwei Zahltagen.
+const ELF := {"name": "CREW_ELF", "cost": 300, "wage": 10, "payday": 60.0}
 ## Mindestabstände eines Bauplatzes in Metern: zu stehenden Bäumen, zu anderen Gebäuden
 ## und zur Zentrale.
 const BUILD_DISTANCE_TREE := 5.0

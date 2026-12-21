@@ -5,11 +5,15 @@ class_name ShopModel
 enum State { OWNED, BUY, POOR, LOCKED }
 
 const ROW_TOOLS := 0
-const ROW_CARRY := 1
-const ROW_VEHICLE := 2
-const ROW_SAWMILL := 3
-const ROW_STORAGE := 4
+const ROW_TRANSPORT := 1
+const ROW_SAWMILL := 2
+const ROW_STORAGE := 3
+const ROW_ELVES := 4
 const ROW_HUT := 5
+
+## In der Reihe "Transport" stehen die Fahrzeuge hinter den Schlitten aus Balance.CARRY.
+const STEP_FORWARDER := 3
+const STEP_TRUCK := 4
 
 ## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
 const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
@@ -23,6 +27,7 @@ static func icon_path(icon: String) -> String:
 ## Die Reihen von oben nach unten. Eine Stufe hat: "icon", "name" (Textschlüssel der Sache),
 ## "label" (Textschlüssel unter dem Kreis), "level" (Zahl für "Stufe %d", sonst 0), "cost",
 ## "state", "buy" (nur bei kaufbaren Stufen gültig) und "closes" (der Laden geht dabei zu).
+## Mit "new_chain": true hängt eine Stufe nicht an der davor, dann bleibt der Strich weg.
 ## Eine Reihe mit "goal": false schlägt goal_model.gd nicht als nächstes Ziel vor.
 static func rows() -> Array[Dictionary]:
 	var tools: Array[Dictionary] = []
@@ -31,10 +36,10 @@ static func rows() -> Array[Dictionary]:
 		tools.append(_step(TOOL_ICONS[i], tool["name"], tool["name"], 0, tool["cost"],
 				_ladder_state(i, GameState.tool_level, tool["cost"]), GameState.buy_tool))
 
-	var carry: Array[Dictionary] = []
+	var transport: Array[Dictionary] = []
 	for i in Balance.CARRY.size():
 		var item: Dictionary = Balance.CARRY[i]
-		carry.append(_step(CARRY_ICONS[i], item["name"], item["name"], 0, item["cost"],
+		transport.append(_step(CARRY_ICONS[i], item["name"], item["name"], 0, item["cost"],
 				_ladder_state(i, GameState.carry_level, item["cost"]), GameState.buy_carry))
 
 	var vehicle: Dictionary = Balance.VEHICLE
@@ -42,21 +47,23 @@ static func rows() -> Array[Dictionary]:
 	# Den LKW gibt es nach dem Rückewagen. Wer ihn (aus einem Spielstand) schon hat, behält ihn als gekauft.
 	var truck_state := State.OWNED if GameState.has_truck() \
 			else _ladder_state(1, 0 if GameState.has_vehicle else -1, truck["cost"])
-	var vehicles: Array[Dictionary] = [
-		_step("rueckewagen", vehicle["name"], vehicle["name"], 0, vehicle["cost"],
-				_ladder_state(0, 0 if GameState.has_vehicle else -1, vehicle["cost"]), GameState.buy_vehicle),
-		# Der Kauf stellt draußen den Ladeplatz auf und wird erst dort bezahlt, wie bei einem Gebäude.
-		_step("holz_lkw", truck["name"], truck["name"], 0, truck["cost"], truck_state,
-				GameState.build_requested.emit.bind(TruckSim.BUILD_TYPE), true),
-	]
+	var forwarder := _step("rueckewagen", vehicle["name"], vehicle["name"], 0, vehicle["cost"],
+			_ladder_state(0, 0 if GameState.has_vehicle else -1, vehicle["cost"]), GameState.buy_vehicle)
+	# Den Rückewagen gibt es auch ohne Schlitten.
+	forwarder["new_chain"] = true
+	transport.append(forwarder)
+	# Der Kauf stellt draußen den Ladeplatz auf und wird erst dort bezahlt, wie bei einem Gebäude.
+	transport.append(_step("holz_lkw", truck["name"], truck["name"], 0, truck["cost"], truck_state,
+			GameState.build_requested.emit.bind(TruckSim.BUILD_TYPE), true))
 
 	return [
 		{"title": "SHOP_TOOLS", "steps": tools},
-		{"title": "SHOP_TRANSPORT", "steps": carry},
-		{"title": "SHOP_VEHICLES", "steps": vehicles},
+		{"title": "SHOP_TRANSPORT", "steps": transport},
 		{"title": "BUILDING_SAWMILL", "steps": _building_steps("sawmill", "saegewerk")},
 		# Ohne Rückewagen bringt das Polter wenig. Kaufen geht, als nächstes Ziel steht es erst danach da.
 		{"title": "BUILDING_STORAGE", "steps": _building_steps("storage", "polter"), "goal": GameState.has_vehicle},
+		# Solange die Elfen noch nicht arbeiten (P4-01), rät das Spiel nicht zum Kauf.
+		{"title": "BUILDING_ELF_HUT", "steps": _elf_hut_steps(), "goal": false},
 		{"title": "BUILDING_HUT", "steps": _hut_steps()},
 	]
 
@@ -98,6 +105,17 @@ static func _building_steps(type: String, icon: String) -> Array[Dictionary]:
 		steps.append(_step(icon, recipe["name"], "SHOP_STEP", i + 2, levels[i]["cost"],
 				_ladder_state(i + 1, owned_level, levels[i]["cost"]),
 				GameState.upgrade_building.bind(index)))
+	return steps
+
+
+## Hier ist jede Stufe eine weitere Hütte, kein Ausbau.
+static func _elf_hut_steps() -> Array[Dictionary]:
+	var recipe: Dictionary = Balance.BUILDINGS["elf_hut"]
+	var last := GameState.building_count("elf_hut") - 1
+	var steps: Array[Dictionary] = []
+	for i: int in recipe["most"]:
+		steps.append(_step("elfenhuette", recipe["name"], "SHOP_ELF_HUT", i + 1, recipe["cost"],
+				_ladder_state(i, last, recipe["cost"]), GameState.build_requested.emit.bind("elf_hut"), true))
 	return steps
 
 

@@ -15,7 +15,7 @@ Es lässt sich versetzen. Eine Fuhre sind 60 Stämme, daraus werden 240 Bretter 
 
 ## So funktioniert es
 
-1. Im Laden steht in der Reihe "Fahrzeuge" hinter dem Rückewagen der Holz-LKW. Der Kauf schließt den Laden und
+1. Im Laden steht in der Reihe "Transport" hinter dem Rückewagen der Holz-LKW. Der Kauf schließt den Laden und
    zeigt den Umriss des Ladeplatzes, wie bei einem Gebäude. Bezahlt wird beim Aufstellen.
 2. Der LKW kommt von der Zentrale angefahren und lädt: Stämme, die am Ladeplatz am Boden liegen, und Stämme
    aus dem Polter, wenn es nah genug steht.

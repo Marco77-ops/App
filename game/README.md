@@ -98,7 +98,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Holz-LKW** (im Laden nach dem Rückewagen): Beim Kauf stellst du das Schild für den Ladeplatz auf, am besten
   neben dem Polter. Der LKW fährt dann von selbst Ladeplatz, Sägewerk, Zentrale. Er lädt aus dem Polter und
   Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz
-- **Lampen** auf Sägewerk, Polter und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
+- **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
+  ein. Jede Minute geht Lohn ab. Fehlt das Geld, machen alle Pause, bis es da ist. Arbeiten können sie noch nicht
+- **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
   dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
   bekommt mehr Plätze
@@ -125,7 +127,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -149,6 +151,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird oder abgestellt ist |
 | `scripts/building.gd` | Gemeinsames aller Gebäude: Nähe, Hinweis, Taste E, Rückewagen daneben |
 | `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
+| `scripts/elf_hut.gd`, `scripts/elf_view.gd` | Elfenhütte und die Figur des Forst-Elfs: Modell und Anzeige |
 | `scripts/truck.gd`, `scripts/loading_spot.gd` | Holz-LKW und das Schild am Ladeplatz: Modell und Anzeige |
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |

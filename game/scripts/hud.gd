@@ -4,6 +4,10 @@ extends CanvasLayer
 ## wenn etwas steht (alert_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
+## So lange fällt der abgezogene Lohn neben dem Kontostand.
+const WAGES_SECONDS := 1.8
+const WAGES_COLOR := Color("ffa594")
+
 var _stats: Label
 var _hint: Label
 var _toast: Label
@@ -57,6 +61,7 @@ func _ready() -> void:
 
 	GameState.changed.connect(_refresh)
 	GameState.toast.connect(_show_toast)
+	GameState.wages_paid.connect(_show_wages)
 	_refresh()
 
 
@@ -98,10 +103,27 @@ func _refresh() -> void:
 	var boards := GameState.carrying_boards + GameState.vehicle_boards + GameState.sled_boards
 	if boards > 0:
 		_stats.text += "\n" + tr("HUD_BOARDS") % boards
+	var huts := GameState.building_count("elf_hut")
+	if huts > 0:
+		_stats.text += "\n" + tr("HUD_ELVES_PAUSED" if GameState.elves_paused else "HUD_ELVES") % [
+			Crew.count(GameState.buildings), huts * Balance.BUILDINGS["elf_hut"]["places"],
+		]
 	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
 	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)
 	_goal.show_money(shown_money)
 	_alert.below = _goal.position.y + (_goal.get_combined_minimum_size().y if _goal.visible else 0.0)
+
+
+## Der Lohn fällt neben dem Kontostand herunter, ohne Ton, weil er jede Minute kommt.
+func _show_wages(amount: int) -> void:
+	var paid := _make_label(18)
+	paid.add_theme_color_override("font_color", WAGES_COLOR)
+	paid.text = tr("HUD_WAGES") % ShopModel.thousands(amount)
+	paid.position = _stats.position + Vector2(110.0, 0.0)
+	var fall := paid.create_tween().set_parallel()
+	fall.tween_property(paid, "position:y", paid.position.y + 20.0, WAGES_SECONDS)
+	fall.tween_property(paid, "modulate:a", 0.0, WAGES_SECONDS).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	fall.chain().tween_callback(paid.queue_free)
 
 
 func _show_toast(text: String) -> void:

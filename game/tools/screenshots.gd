@@ -52,6 +52,10 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "polter_bauplatz", "setup": &"_shot_storage_build"},
 	{"name": "polter", "setup": &"_shot_storage"},
 	{"name": "polter_voll", "setup": &"_shot_storage_full"},
+	# Vor dem LKW, denn der verkauft Bretter, und mit Geld gibt es keine Pause.
+	{"name": "elfen_bauplatz", "setup": &"_shot_elves_build"},
+	{"name": "elfen_huette", "setup": &"_shot_elves"},
+	{"name": "elfen_pause", "setup": &"_shot_elves_paused"},
 	{"name": "ladeplatz_bauplatz", "setup": &"_shot_loading_build"},
 	{"name": "lkw_laedt", "setup": &"_shot_truck_loading"},
 	{"name": "lkw_saegewerk", "setup": &"_shot_truck_sawmill"},
@@ -170,6 +174,10 @@ func _reset_game() -> void:
 	# Ein volles Sägewerk würde sich auf allen weiteren Bildern melden.
 	for building in GameState.buildings:
 		building["output"] = 0
+		if building.has("elves"):
+			building["elves"] = 0
+	GameState.elves_paused = false
+	GameState.wage_left = Balance.ELF["payday"]
 	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
 
@@ -366,6 +374,52 @@ func _jam_sawmill() -> bool:
 	GameState.changed.emit()
 	await _wait(Balance.ALERT_DELAY + 0.5)
 	return true
+
+
+func _shot_elves_build() -> bool:
+	_clear_trees(Vector3(35.0, 0.0, 10.0), 13.0)
+	_place_player(Vector3(25.0, 0.1, 10.0), Vector3(35.0, 0.0, 10.0))
+	_player().camera.rotation.x = -0.12
+	GameState.money = Balance.BUILDINGS["elf_hut"]["cost"]
+	GameState.build_requested.emit("elf_hut")
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	build.rotation.y = -PI / 2.0
+	return build.spot_free
+
+
+## Drei von vier Plätzen belegt, damit der Hinweis zum Einstellen noch dasteht. Dazu ein Zahltag.
+func _shot_elves() -> bool:
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null:
+		return false
+	GameState.money = Balance.BUILDINGS["elf_hut"]["cost"]
+	build.confirm()
+	await _wait(0.3)
+	return _move_in(3, 1240)
+
+
+## Das Geld fehlt: Alle sitzen auf dem Stamm, und links steht, warum.
+func _shot_elves_paused() -> bool:
+	if not _move_in(4, 12):
+		return false
+	await _wait(Balance.ALERT_DELAY + 0.6)
+	return GameState.elves_paused
+
+
+func _move_in(elves: int, money: int) -> bool:
+	for building in GameState.buildings:
+		if building.has("elves"):
+			building["elves"] = elves
+			GameState.money = money
+			GameState.wage_left = 0.2
+			GameState.changed.emit()
+			_place_player(Vector3(28.4, 0.1, 10.6), Vector3(35.0, 0.0, 9.6))
+			_player().camera.rotation.x = -0.1
+			return true
+	return false
 
 
 ## Der LKW steht, weil der Ladeplatz zu weit vom Polter weg ist.

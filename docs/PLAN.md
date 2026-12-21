@@ -273,9 +273,20 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   Fahne (E24), Forst-Elf (E25). Wartet auf O12.
   - Alexandros' Meinung zu O12 (21.12.2026): Elfen werden einzeln gegen einen Preis eingestellt und bekommen
     einen festen Lohn. Marco und Emre fehlen noch.
-- [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen. Wartet auf O12.
-  - Alexandros' Meinung zu O12 (21.12.2026): Man baut Hütten für die Elfen, das Bauen allein bringt aber noch
-    keinen Elf. Marco und Emre fehlen noch.
+- [x] `P4-02` Elfen-Hütte, Einstellen und Lohn, nach Alexandros' Vorgabe (E29). O12 ist weiter offen, Marco und
+  Emre fehlen noch. Spec mit Zahlen, Regeln und allem, was ohne Rückfrage entschieden wurde:
+  `docs/specs/elfenhuette.md`.
+  - **Gebaut:** Bis zu drei Hütten aus dem Laden (je 1.000 €) mit vier Plätzen. **E** an der Hütte stellt einen
+    Elf ein (300 €). Jede Minute gehen 10 € Lohn je Elf ab. Fehlt das Geld, machen alle Pause, keiner kündigt.
+    Eingestellte Elfen stehen vor der Hütte, in der Pause sitzen sie auf dem Baumstamm.
+  - **Laden umgebaut:** "Transport" und "Fahrzeuge" sind jetzt eine Reihe, dafür hat die Hütte Platz.
+  - **Für `P4-01`:** Elfen arbeiten noch nicht. Zustand in `GameState` (`"elves"` je Hütte, `elves_paused`), Figur
+    in `scripts/elf_view.gd`. Danach `"goal": false` an der Reihe in `shop_model.gd` entfernen und den Lohn prüfen.
+  - Geändert: `game_state.gd` (Einstellen, Lohn, Spielstand), `main.gd` (stellt die Hütte auf, Takt für den Lohn).
+    `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_crew.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [x] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk. Ein Ladeplatz (E26). Spec mit
   Zahlen, Regeln und allem, was ohne Rückfrage entschieden wurde: `docs/specs/holz-lkw.md`.
   - **Gebaut:** Im Laden hinter dem Rückewagen (3.500 €). Der Kauf stellt das Schild auf, der LKW fährt von

@@ -29,6 +29,10 @@ func _ready() -> void:
 			outline = Storage.OUTLINE
 			center.y = outline.y / 2.0
 			Storage.build_model(self)
+		"elf_hut":
+			outline = ElfHut.OUTLINE
+			center = ElfHut.OUTLINE_CENTER
+			ElfHut.build_model(self)
 		TruckSim.BUILD_TYPE:
 			outline = LoadingSpot.OUTLINE
 			center = LoadingSpot.OUTLINE_CENTER

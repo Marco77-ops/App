@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 
 
 func _check() -> void:
-	var now := FlowStatus.problem(GameState.buildings, GameState.truck)
+	var now := FlowStatus.problem(GameState.buildings, GameState.truck, GameState.elves_paused)
 	if now.get("title") != _problem.get("title"):
 		_since = 0.0
 		_hide_all()
@@ -89,10 +89,10 @@ func _hide_all() -> void:
 	_mark.visible = false
 
 
-## Setzt den Pfeil über den Ort oder, wenn der nicht im Bild ist, an den Rand.
+## Setzt den Pfeil über den Ort oder, wenn der nicht im Bild ist, an den Rand. Ohne Ort gibt es keinen Pfeil.
 func _point() -> void:
 	var camera := get_viewport().get_camera_3d()
-	if camera == null:
+	if camera == null or not _problem.has("at"):
 		_mark.visible = false
 		return
 	var at: Vector3 = _problem["at"]

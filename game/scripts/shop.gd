@@ -193,18 +193,19 @@ func _build_row(row_index: int, row: Dictionary) -> HBoxContainer:
 	for i in steps.size():
 		var step: Dictionary = steps[i]
 		if i > 0:
-			line.add_child(_build_connector(step["state"] == ShopModel.State.OWNED))
+			line.add_child(_build_connector(step["state"] == ShopModel.State.OWNED, step.get("new_chain", false)))
 		line.add_child(_build_step(Vector2i(row_index, i), step))
 	return line
 
 
-## Der Strich zwischen zwei Kreisen, auf Höhe der Kreismitte.
-func _build_connector(reached: bool) -> VBoxContainer:
+## Der Strich zwischen zwei Kreisen, auf Höhe der Kreismitte. Beginnt hier eine neue Kette, bleibt die Lücke leer.
+func _build_connector(reached: bool, gap: bool) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	var holder := CenterContainer.new()
 	holder.custom_minimum_size = Vector2(38, CIRCLE)
 	var bar := Panel.new()
 	bar.custom_minimum_size = Vector2(38, 4)
+	bar.visible = not gap
 	bar.add_theme_stylebox_override("panel", _box(GREEN if reached else LINE, 2))
 	holder.add_child(bar)
 	column.add_child(holder)

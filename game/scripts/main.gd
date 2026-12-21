@@ -49,6 +49,7 @@ func _ready() -> void:
 	factory.wait_time = FACTORY_STEP
 	factory.autostart = true
 	factory.timeout.connect(GameState.tick_buildings.bind(FACTORY_STEP))
+	factory.timeout.connect(GameState.tick_wages.bind(FACTORY_STEP))
 	add_child(factory)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
@@ -138,7 +139,14 @@ func _show_hut_level() -> void:
 
 func _place_building(index: int) -> void:
 	var building := GameState.buildings[index]
-	var node: Building = Storage.new() if building["type"] == "storage" else Sawmill.new()
+	var node: Building
+	match building["type"]:
+		"storage":
+			node = Storage.new()
+		"elf_hut":
+			node = ElfHut.new()
+		_:
+			node = Sawmill.new()
 	node.index = index
 	node.position = GameState.building_position(index)
 	node.rotation.y = building["rotation"]

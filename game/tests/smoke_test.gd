@@ -111,8 +111,8 @@ func _ready() -> void:
 	# Kauf über den Laden selbst: Geld weg, Stufe gekauft, und oben steht das Band "... gekauft".
 	var money_before_shop := GameState.money
 	GameState.money = Balance.CARRY[1]["cost"]
-	var sled: Dictionary = ShopModel.rows()[ShopModel.ROW_CARRY]["steps"][1]
-	shop.call(&"_buy", Vector2i(ShopModel.ROW_CARRY, 1), sled)
+	var sled: Dictionary = ShopModel.rows()[ShopModel.ROW_TRANSPORT]["steps"][1]
+	shop.call(&"_buy", Vector2i(ShopModel.ROW_TRANSPORT, 1), sled)
 	await _frames(3)
 	var banner: Control = shop.get("_banner")
 	_check(GameState.carry_level == 1 and GameState.money == 0 and banner.visible,
@@ -237,6 +237,7 @@ func _ready() -> void:
 	await _check_storage(reloaded, driver, vehicle)
 	await _check_truck(reloaded, driver, vehicle)
 	await _check_overview(reloaded, sawmill)
+	await _check_elves(reloaded, driver)
 
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
@@ -506,6 +507,72 @@ func _check_overview(main: Node, sawmill: Sawmill) -> void:
 			"Sind die Bretter weg, ist die Lampe grün und die Meldung verschwunden")
 	mill["input"] = 0
 	mill["output"] = 0
+
+
+## Elfen-Hütte (docs/specs/elfenhuette.md): bauen, mit E einstellen, Lohn zahlen, Pause und weiter.
+func _check_elves(main: Node, driver: Player) -> void:
+	var spot := Vector3(48.0, 0.0, -48.0)
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.global_position.distance_to(spot) < 14.0:
+			tree.remove_from_group("tree")
+			tree.queue_free()
+	await _frames(2)
+	var kept := GameState.money
+	GameState.money = Balance.BUILDINGS["elf_hut"]["cost"]
+	driver.global_position = spot + Vector3(0.0, 0.1, BuildMode.DISTANCE)
+	driver.rotation.y = 0.0
+	GameState.build_requested.emit("elf_hut")
+	await _frames(3)
+	var outline: BuildMode = main.get_node_or_null("Bauplatz")
+	_check(outline != null and outline.spot_free, "Umriss der Elfen-Hütte ist auf freiem Boden grün")
+	if outline == null:
+		return
+	outline.confirm()
+	await _frames(3)
+	var hut: ElfHut = null
+	for building in get_tree().get_nodes_in_group("building"):
+		if building is ElfHut:
+			hut = building
+	_check(hut != null and GameState.money == 0, "Elfen-Hütte steht und ist bezahlt")
+	if hut == null:
+		return
+	var crew: Dictionary = GameState.buildings[hut.index]
+	_check(crew["elves"] == 0 and hut.find_children("*", "ElfView", true, false).is_empty(), "Eine neue Hütte ist leer")
+
+	driver.global_position = spot + Vector3(0.0, 0.1, 5.5)
+	await _frames(3)
+	await _press_interact()
+	_check(crew["elves"] == 0, "Ohne Geld kommt kein Elf")
+	GameState.money = 2 * Balance.ELF["cost"] + 2 * Balance.ELF["wage"]
+	await _press_interact()
+	await _press_interact()
+	await _frames(2)
+	var elves: Array[ElfView] = []
+	for child in hut.get_children():
+		if child is ElfView:
+			elves.append(child)
+	_check(crew["elves"] == 2 and elves.size() == 2 and not elves[0].sitting, "E stellt Elfen ein, und sie stehen vor der Hütte")
+	if elves.size() != 2:
+		return
+
+	GameState.wage_left = 0.1
+	await get_tree().create_timer(0.6).timeout
+	_check(GameState.money == 0 and not GameState.elves_paused, "Am Zahltag geht der Lohn ab")
+	GameState.wage_left = 0.1
+	await get_tree().create_timer(0.6).timeout
+	_check(GameState.elves_paused and elves[0].sitting and crew["elves"] == 2, "Ohne Geld machen die Elfen Pause, keiner geht")
+	await get_tree().create_timer(Balance.ALERT_DELAY + 0.3).timeout
+	var alert: AlertView = main.get_node("HUD").get("_alert")
+	var mark: Node2D = alert.get("_mark")
+	_check(alert.is_showing() and not mark.visible, "Die Meldung nennt den fehlenden Lohn, ohne Pfeil")
+	GameState.money = 2 * Balance.ELF["wage"] + 1
+	await get_tree().create_timer(0.8).timeout
+	_check(GameState.money == 1 and not GameState.elves_paused and not elves[0].sitting and not alert.is_showing(),
+			"Mit Geld zahlt sich der Lohn von selbst, und es geht weiter")
+	# Der Rest des Tests rechnet ohne Lohn.
+	crew["elves"] = 0
+	GameState.money = kept
+	GameState.changed.emit()
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.
