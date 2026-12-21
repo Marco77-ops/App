@@ -34,6 +34,11 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E20 | Erstes Fahrzeug | Rückewagen mit Kran, weil man ihn aus der echten Forstarbeit kennt. Beladen wird zuerst von Hand, der Kran lädt später selbst. (Alexandros, 16.12.2026) | Fahrzeuge sollen sich an echten Maschinen orientieren. |
 | E22 | Laden | Stufenleiter: je Reihe eine Kette aus Kreisen mit Icons, gekauft ist grün, kaufbar gold, der Rest gesperrt. Die Icons sind selbst gezeichnet und flach in zwei Tönen. (Alexandros, 17.12.2026) | Aus drei Entwürfen gewählt (Stufenleiter, Kacheln, Liste). Man sieht auf einen Blick, wo man steht und was als Nächstes kommt. |
 | E23 | Belohnungsmomente | Zwei Dinge zusammen: Unter dem Kontostand steht immer das nächste Ziel aus dem Laden mit Balken ("Nächstes Ziel"), und beim Verkauf tickt der Erlös Schritt für Schritt aufs Konto mit der Summe am Ende ("Zahltag"). Prämien für Zwischenziele beim Fällen sind bewusst nicht gebaut, weil sie O14 vorgreifen. Die Einzelheiten hat Claude ohne Rückfrage nach eigener Empfehlung festgelegt, sie stehen mit dem Weg zurück in [specs/belohnung.md](specs/belohnung.md). (Alexandros, 17.12.2026: "mach einfach" auf die Empfehlung) | Aus drei Entwürfen. Beides macht spürbar, wofür man schuftet, ohne die Balance zu ändern. |
+| E24 | Arbeiter steuern (`P4-01`) | Revier mit Fahne: Der Spieler steckt eine Fahne in den Wald, die Elfen arbeiten im Kreis darum. (Alexandros, 21.12.2026: "ja mach so wie du es empfiehslt" auf die fünf Empfehlungen, gilt für E24 bis E28) | Variante B aus drei Entwürfen (`docs/entwuerfe/phase4-automation/`). Der Weg entscheidet über den Ertrag, und es braucht kaum Menü. |
+| E25 | Aussehen der Elfen (`P4-01`) | Forst-Elf. (Alexandros, 21.12.2026) | Figur B aus drei Figuren. |
+| E26 | Holz-LKW (`P4-03`) | Ein Ladeplatz: Der Spieler stellt ein Schild auf, der LKW fährt fest Ladeplatz, Sägewerk, Zentrale. (Alexandros, 21.12.2026) | Variante A. Eine einzige Entscheidung, keine freie Wegfindung. Ein Fahrplan kann später dazukommen. |
+| E27 | Lager (`P4-04`) | Polter mit festen Plätzen (120, 240, 480). Ist es voll, wartet, wer Holz bringt, und kein Stamm geht verloren. Der Ausbau ist ein Kaufziel. (Alexandros, 21.12.2026) | Variante B. Das Sägewerk arbeitet schon so, und ein Stau wird verständlich. Spec: [specs/lager.md](specs/lager.md). |
+| E28 | Übersicht (`P4-05`) | Lampen an den Gebäuden (A) und dazu eine Meldung mit Wegweiser, wenn etwas stockt (C). (Alexandros, 21.12.2026) | Kein Menü nötig, und man bekommt einen Stau auch aus der Ferne mit. Die Tafel (B) lohnt erst bei längeren Ketten. |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei
@@ -202,7 +207,11 @@ Vorschlag: B, weil nur dort Fällen, Verarbeiten, Bauen und Helfer ein Kreis sin
 
 - Marco:
 - Emre:
-- Alexandros:
+- Alexandros (21.12.2026), dazu, wie die Elfen ins Spiel kommen: "man baut hütten für die aber die
+  spawnen nicht durch das aufbauen der hütte sondern man muss die eben auch einstellen für einen
+  bestimmten preis und die kriegen halt nen fixen lohn irgendwie so". Also abweichend von B: Die Hütte ist
+  nur die Unterkunft, jeder Elf wird einzeln gegen einen Preis eingestellt und bekommt danach einen festen Lohn.
+  Das ist seine Meinung. O12 bleibt offen, bis Marco und Emre sich eingetragen haben.
 
 ### O13 Welcher Humor-Ton?
 

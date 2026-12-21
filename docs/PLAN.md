@@ -267,14 +267,18 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
       erste Datei, nächste Nummer, gleicher Inhalt, alle Nummern vergeben
 - Für `P4-01` bis `P4-05` liegen Entwürfe mit je drei Varianten zum Durchklicken bereit:
   `docs/entwuerfe/phase4-automation/index.html` (Original https://claude.ai/artifact/7vmWiJfuCxAWNzH9kLFjD2).
-  Entschieden ist noch nichts. Vor dem Bauen wählen: wie Elfen ihre Aufgabe bekommen und wie sie aussehen,
-  wie der Holz-LKW seine Route bekommt, ob das Lager eine Grenze hat, woran man einen Stau erkennt.
-  Wie Elfen ins Spiel kommen, hängt weiter an O12.
-- [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse
-- [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen
-- [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk
+  Gewählt am 21.12.2026 (Alexandros): Arbeiter B und Forst-Elf (E24, E25), Holz-LKW A (E26), Lager B (E27),
+  Übersicht A und C zusammen (E28). Wie Elfen ins Spiel kommen, hängt weiter an O12.
+- [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse. Revier mit
+  Fahne (E24), Forst-Elf (E25). Wartet auf O12.
+  - Alexandros' Meinung zu O12 (21.12.2026): Elfen werden einzeln gegen einen Preis eingestellt und bekommen
+    einen festen Lohn. Marco und Emre fehlen noch.
+- [ ] `P4-02` Elfen-Unterkunft als Gebäude, begrenzt die Zahl der Elfen. Wartet auf O12.
+  - Alexandros' Meinung zu O12 (21.12.2026): Man baut Hütten für die Elfen, das Bauen allein bringt aber noch
+    keinen Elf. Marco und Emre fehlen noch.
+- [ ] `P4-03` Holz-LKW fährt feste Routen zwischen Sammelplatz und Sägewerk. Ein Ladeplatz (E26).
 - [ ] `P4-04` Lager als Puffer
-- [ ] `P4-05` Übersicht über die Produktion: was stockt wo
+- [ ] `P4-05` Übersicht über die Produktion: was stockt wo. Lampen und Meldung mit Wegweiser (E28)
 - [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)
 
