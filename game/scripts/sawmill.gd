@@ -43,6 +43,14 @@ func interact() -> void:
 		Sfx.play(&"thud", -12.0, 0.2)
 
 
+## Die Hütte mit ihren Förderbändern, davor die Stapel mit Stämmen und Brettern.
+func footprint() -> Array[Vector3]:
+	return [
+		Vector3(-4.2, 0.0, 1.9), Vector3(0.0, 0.0, 2.9), Vector3(4.2, 0.0, 1.9),
+		Vector3(-4.4, 2.6, 1.4), Vector3(4.4, 2.6, 1.4),
+	]
+
+
 func _hint() -> String:
 	var building := GameState.buildings[index]
 	if GameState.carrying > 0 or (_vehicle_parked() and GameState.vehicle_load > 0):

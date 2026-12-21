@@ -99,7 +99,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   neben dem Polter. Der LKW fährt dann von selbst Ladeplatz, Sägewerk, Zentrale. Er lädt aus dem Polter und
   Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
-  ein. Jede Minute geht Lohn ab. Fehlt das Geld, machen alle Pause, bis es da ist. Arbeiten können sie noch nicht
+  ein. Jede Minute geht Lohn ab. Fehlt das Geld, machen alle Pause, bis es da ist
+- **Fahne der Elfen**: Im roten Kreis darum fällen die Elfen und bringen das Holz ins Polter, ohne Polter zur
+  Zentrale. **E** an der Fahne oder an der vollen Hütte nimmt sie auf, **Linksklick** setzt sie
 - **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
   dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
@@ -127,7 +129,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -152,6 +154,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/building.gd` | Gemeinsames aller Gebäude: Nähe, Hinweis, Taste E, Rückewagen daneben |
 | `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
 | `scripts/elf_hut.gd`, `scripts/elf_view.gd` | Elfenhütte und die Figur des Forst-Elfs: Modell und Anzeige |
+| `scripts/elf_crew.gd`, `scripts/elf_flag.gd`, `scripts/walk_map.gd` | Elfen bei der Arbeit, die Fahne ihres Reviers und ihre Wege um Hindernisse |
 | `scripts/truck.gd`, `scripts/loading_spot.gd` | Holz-LKW und das Schild am Ladeplatz: Modell und Anzeige |
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |

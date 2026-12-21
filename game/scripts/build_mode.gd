@@ -9,19 +9,40 @@ const TURN_STEP := PI / 12.0
 const FREE_COLOR := Color(0.3, 0.9, 0.4, 0.3)
 const BLOCKED_COLOR := Color(0.95, 0.25, 0.2, 0.35)
 
-## Was gebaut wird: ein Schlüssel aus Balance.BUILDINGS oder TruckSim.BUILD_TYPE für den Ladeplatz.
+## Was gebaut wird: ein Schlüssel aus Balance.BUILDINGS, TruckSim.BUILD_TYPE für den Ladeplatz oder
+## Territory.build_type für die Fahne einer Elfen-Hütte.
 var type := "sawmill"
 var spot_free := false
 
 var _player: Player
-var _marker: StandardMaterial3D
-## Zweite Zeile auf dem Schild des Ladeplatzes: ob ein Polter in Reichweite ist.
+var _marker := StandardMaterial3D.new()
+## Zu welcher Hütte die Fahne gehört, oder -1, wenn etwas anderes gebaut wird.
+var _flag_of := -1
+## Was sich auf dem Schild mit dem Platz ändert: am Ladeplatz, ob ein Polter in Reichweite ist, an der Fahne,
+## wie viele Bäume im Revier stehen.
 var _sign_lines: Array[Label3D] = []
 
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player")
 	GameState.build_mode = true
+	GameState.build_hint = "HUD_HINT_BUILD"
+	_marker.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_marker.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_flag_of = Territory.hut_of(type)
+	if _flag_of >= 0:
+		GameState.build_hint = "HUD_HINT_PLACE_FLAG"
+		_sign_lines = ElfFlag.build_model(self, _marker)
+		# Die Tafel schaut zum Spieler.
+		rotation.y = _player.rotation.y
+		_show_old_flag(false)
+	else:
+		_build_outline()
+	_follow_player()
+
+
+## Modell des Gebäudes mit einem durchsichtigen Kasten darum.
+func _build_outline() -> void:
 	var outline := Sawmill.OUTLINE
 	var center := Vector3(0.0, outline.y / 2.0, 0.0)
 	match type:
@@ -39,9 +60,6 @@ func _ready() -> void:
 			_sign_lines = LoadingSpot.build_model(self)
 		_:
 			Sawmill.build_model(self)
-	_marker = StandardMaterial3D.new()
-	_marker.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_marker.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mesh := BoxMesh.new()
 	mesh.size = outline
 	mesh.material = _marker
@@ -49,11 +67,19 @@ func _ready() -> void:
 	box.mesh = mesh
 	box.position = center
 	add_child(box)
-	_follow_player()
 
 
 func _exit_tree() -> void:
 	GameState.build_mode = false
+	if _flag_of >= 0:
+		_show_old_flag(true)
+
+
+## Solange man die Fahne in der Hand hat, steht sie nicht auch noch am alten Platz.
+func _show_old_flag(shown: bool) -> void:
+	for flag: ElfFlag in get_tree().get_nodes_in_group("elf_flag"):
+		if flag.index == _flag_of:
+			flag.visible = shown
 
 
 func _process(_delta: float) -> void:
@@ -91,7 +117,12 @@ func _follow_player() -> void:
 	global_position = Vector3(spot.x, 0.0, spot.z)
 	spot_free = _check_spot()
 	_marker.albedo_color = FREE_COLOR if spot_free else BLOCKED_COLOR
-	if not _sign_lines.is_empty():
+	if _flag_of >= 0:
+		# Der Kreis ist dünn und weit weg, durchsichtig ginge er im Schnee unter.
+		_marker.albedo_color.a = 1.0
+	if _flag_of >= 0:
+		ElfFlag.show_count(_sign_lines, ElfFlag.trees_in_reach(get_tree(), global_position).size())
+	elif not _sign_lines.is_empty():
 		var bay := TruckSim.bay(global_position, rotation.y)
 		var near := not TruckSim.storage_in_reach(bay, GameState.buildings).is_empty()
 		for line in _sign_lines:
@@ -106,6 +137,14 @@ func _check_spot() -> bool:
 	for i in GameState.buildings.size():
 		var at := GameState.building_position(i)
 		others.append(Vector2(at.x, at.z))
+	if _flag_of >= 0:
+		if GameState.has_truck():
+			others.append(TruckSim.flat(GameState.truck["sign"]))
+			others.append(TruckSim.flat(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"])))
+		return Territory.spot_is_free(TruckSim.flat(global_position), trees, others)
+	# Eine Fahne braucht nicht mehr Abstand als ein Baum.
+	for flag: Node3D in get_tree().get_nodes_in_group("elf_flag"):
+		trees.append(TruckSim.flat(flag.global_position))
 	if type == TruckSim.BUILD_TYPE:
 		return TruckSim.spot_is_free(global_position, rotation.y, trees, others)
 	if GameState.has_truck():
@@ -117,6 +156,10 @@ func _check_spot() -> bool:
 func confirm() -> void:
 	if not spot_free:
 		GameState.toast.emit(tr("TOAST_NO_SPACE"))
+		return
+	if _flag_of >= 0:
+		GameState.move_flag(_flag_of, global_position)
+		queue_free()
 		return
 	var built := GameState.place_loading_spot(global_position, rotation.y) if type == TruckSim.BUILD_TYPE \
 			else GameState.place_building(type, global_position, rotation.y)

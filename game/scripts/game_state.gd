@@ -74,12 +74,17 @@ var buildings: Array[Dictionary] = []
 var wage_left: float = Balance.ELF["payday"]
 ## true, solange das Geld für den Lohn fehlt. Dann arbeitet kein Elf, es geht aber auch keiner.
 var elves_paused := false
+## Was die Elfen je Hütte gerade aufhält: "idle" (Revier leer) und "waiting" (so viele stehen am Polter an).
+## Meldet elf_crew.gd, steht nicht im Spielstand.
+var elf_status := {}
 ## Holz-LKW samt Ladeplatz, leer heißt: noch keiner gekauft. Die Felder stehen in sim/truck_sim.gd.
 var truck := {}
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
 var building_hint := ""
 ## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
 var build_mode := false
+## Textschlüssel der Bedienung, solange ein Bauplatz ausgesucht wird. Setzt build_mode.gd.
+var build_hint := "HUD_HINT_BUILD"
 ## true, solange ein Menü offen ist. Der Spieler steht dann still.
 var menu_open := false
 ## true, solange das Hauptmenü zu sehen ist. Die Anzeige im Spiel blendet sich dann aus.
@@ -402,6 +407,8 @@ func place_building(type: String, at: Vector3, turn: float) -> bool:
 	}
 	if recipe.has("places"):
 		building["elves"] = 0
+		var flag := Territory.default_flag(at, turn)
+		building["flag"] = [flag.x, flag.y, flag.z]
 	buildings.append(building)
 	bought.emit(recipe["name"])
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(recipe["name"]))
@@ -490,6 +497,42 @@ func hire_elf(index: int) -> bool:
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(Balance.ELF["name"]))
 	changed.emit()
 	return true
+
+
+func flag_position(hut: int) -> Vector3:
+	var spot: Array = buildings[hut]["flag"]
+	return Vector3(spot[0], spot[1], spot[2])
+
+
+## Setzt die Fahne einer Hütte um und damit das Revier ihrer Elfen. Ob der Platz frei ist, prüft der Bau-Umriss.
+func move_flag(hut: int, at: Vector3) -> bool:
+	if hut < 0 or hut >= buildings.size() or not buildings[hut].has("flag"):
+		return false
+	buildings[hut]["flag"] = [at.x, at.y, at.z]
+	changed.emit()
+	return true
+
+
+## Ein Elf gibt Stämme ab: ins Polter, so viele wie passen, oder ohne Polter an die Zentrale. Gibt zurück, wie viele es
+## waren. Hier gibt es keinen Zahltag, er käme sonst alle paar Sekunden.
+func deliver_from_elf(count: int) -> int:
+	var storage := elf_storage()
+	if storage.is_empty():
+		money += roundi(count * Balance.LOG_PRICE * price_factor())
+	else:
+		count = mini(count, FactorySim.input_capacity(storage) - storage["input"])
+		storage["input"] += count
+	if count > 0:
+		changed.emit()
+	return count
+
+
+## Das Polter, in das die Elfen liefern, oder ein leeres Dictionary, solange es keins gibt.
+func elf_storage() -> Dictionary:
+	for building in buildings:
+		if building["type"] == "storage":
+			return building
+	return {}
 
 
 ## Lässt die Lohnuhr weiterlaufen. Am Zahltag bekommen alle Elfen Geld oder, wenn es nicht reicht,
@@ -588,6 +631,7 @@ func new_game() -> void:
 	buildings.clear()
 	wage_left = Balance.ELF["payday"]
 	elves_paused = false
+	elf_status.clear()
 	truck = {}
 	building_hint = ""
 	build_mode = false
@@ -673,6 +717,7 @@ func load_game() -> bool:
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
 	_load_buildings(data.get("buildings", []))
+	elf_status.clear()
 	elves_paused = bool(data.get("elves_paused", false))
 	# In der Pause steht die Uhr auf null, damit sofort bezahlt wird, wenn das Geld da ist.
 	wage_left = 0.0 if elves_paused else clampf(float(data.get("wage_left", Balance.ELF["payday"])), 0.0, Balance.ELF["payday"])
@@ -715,4 +760,14 @@ func _load_buildings(saved: Variant) -> void:
 		building["input"] = clampi(int(entry.get("input", 0)), 0, FactorySim.input_capacity(building))
 		if recipe.has("places"):
 			building["elves"] = clampi(int(entry.get("elves", 0)), 0, recipe["places"])
+			building["flag"] = _load_flag(entry.get("flag"), building)
 		buildings.append(building)
+
+
+## Der Ort der Fahne. Fehlt er (älterer Spielstand) oder ist er kaputt, steht sie wie nach dem Bauen an der Hütte.
+func _load_flag(saved: Variant, hut: Dictionary) -> Array:
+	if saved is Array and saved.size() == 3 \
+			and saved.all(func(part: Variant) -> bool: return part is float or part is int):
+		return [float(saved[0]), float(saved[1]), float(saved[2])]
+	var at := Territory.default_flag(Vector3(hut["position"][0], hut["position"][1], hut["position"][2]), hut["rotation"])
+	return [at.x, at.y, at.z]

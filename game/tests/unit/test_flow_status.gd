@@ -158,3 +158,64 @@ func test_break_is_reported_without_a_place() -> void:
 func test_a_stuck_sawmill_comes_before_the_break() -> void:
 	var mill := _building("sawmill", 5, _mill_recipe["output_storage"])
 	assert_eq(FlowStatus.problem(_list([mill]), {}, true)["title"], "HUD_ALERT_SAWMILL")
+
+
+# --- Elfen bei der Arbeit (P4-01, docs/specs/elfen.md) ---
+
+func _full_storage(at := Vector3(20.0, 0.0, 20.0)) -> Dictionary:
+	return _building("storage", Balance.BUILDINGS["storage"]["input_storage"], 0, at)
+
+
+func _hut(elves := 2) -> Dictionary:
+	var hut := _building("elf_hut", 0, 0, Vector3(50.0, 0.0, 0.0))
+	hut["elves"] = elves
+	hut["flag"] = [10.0, 0.0, -40.0]
+	return hut
+
+
+func test_full_storage_only_waits_when_the_truck_empties_it() -> void:
+	assert_eq(FlowStatus.building_state(_full_storage(), true), FlowStatus.State.WAITS)
+
+
+func test_truck_empties_only_a_storage_in_reach() -> void:
+	var truck := _truck_at(TruckSim.Stop.SIGN)
+	assert_true(FlowStatus.truck_empties(_storage(5, 10.0), truck))
+	assert_false(FlowStatus.truck_empties(_storage(5, 60.0), truck))
+	assert_false(FlowStatus.truck_empties(_storage(5, 10.0), {}))
+
+
+func test_full_storage_is_reported_when_elves_wait_there() -> void:
+	var buildings := _list([_hut(), _full_storage()])
+	var problem := FlowStatus.problem(buildings, {}, false, {0: {"idle": false, "waiting": 1}})
+	assert_eq(problem.get("title"), "HUD_ALERT_STORAGE")
+	assert_eq(problem.get("at"), Vector3(20.0, 0.0, 20.0))
+
+
+func test_full_storage_is_not_reported_when_the_truck_empties_it() -> void:
+	var full := _storage(Balance.BUILDINGS["storage"]["input_storage"], 10.0)
+	var problem := FlowStatus.problem(_list([_hut(), full]), _truck_at(TruckSim.Stop.SIGN), false,
+			{0: {"idle": false, "waiting": 2}})
+	assert_true(problem.is_empty())
+
+
+func test_empty_territory_is_reported_at_its_flag() -> void:
+	var problem := FlowStatus.problem(_list([_hut()]), {}, false, {0: {"idle": true, "waiting": 0}})
+	assert_eq(problem.get("title"), "HUD_ALERT_TERRITORY")
+	assert_eq(problem.get("at"), Vector3(10.0, 0.0, -40.0))
+
+
+func test_missing_wood_alone_is_still_no_problem() -> void:
+	var problem := FlowStatus.problem(_list([_hut(), _building("sawmill"), _storage(0, 10.0)]),
+			_truck_at(TruckSim.Stop.SIGN, _patience * 5.0), false, {0: {"idle": false, "waiting": 0}})
+	assert_true(problem.is_empty())
+
+
+func test_break_comes_before_an_empty_territory() -> void:
+	var problem := FlowStatus.problem(_list([_hut()]), {}, true, {0: {"idle": true, "waiting": 0}})
+	assert_eq(problem.get("title"), "HUD_ALERT_ELVES")
+
+
+func test_hut_lamp_shows_an_empty_territory_and_waiting_elves() -> void:
+	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": true, "waiting": 0}), FlowStatus.State.STUCK)
+	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": false, "waiting": 2}), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": false, "waiting": 1}), FlowStatus.State.RUNS)

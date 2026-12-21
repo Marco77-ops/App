@@ -4,6 +4,10 @@ extends Node
 
 const RATE := 22050
 const PLAYER_COUNT := 8
+## Bis hierhin klingt etwas in der Welt so laut wie direkt daneben, ab EARSHOT hört man es nicht mehr. In Metern.
+const FULL_VOLUME := 10.0
+const EARSHOT := 45.0
+const FADE_DB := 24.0
 
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
@@ -50,8 +54,8 @@ func _ready() -> void:
 	GameState.log_picked.connect(func() -> void: play(&"pickup"))
 	# Den Verkaufston spielt payout_view.gd am Ende der Abrechnung.
 	GameState.bought.connect(func(_item: String) -> void: play(&"buy"))
-	GameState.impact.connect(func(_position: Vector3, strength: float) -> void:
-		play(&"thud", lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
+	GameState.impact.connect(func(at: Vector3, strength: float) -> void:
+		play_at(&"thud", at, lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
 
 
 func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08, pitch := 1.0) -> void:
@@ -64,6 +68,21 @@ func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08, pitch 
 	player.volume_db = volume_db
 	player.pitch_scale = pitch + randf_range(-pitch_variation, pitch_variation)
 	player.play()
+
+
+## Ein Ton an einem Ort in der Welt. Seit die Elfen fällen, passiert auch weit weg etwas.
+func play_at(sound: StringName, at: Vector3, volume_db := -10.0, pitch_variation := 0.08) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var fade := fade_db(camera.global_position.distance_to(at)) if camera != null else 0.0
+	if fade > -INF:
+		play(sound, volume_db + fade, pitch_variation)
+
+
+## Um so viele Dezibel ist etwas in dieser Entfernung leiser. -INF heißt: nicht mehr zu hören.
+static func fade_db(distance: float) -> float:
+	if distance > EARSHOT:
+		return -INF
+	return -FADE_DB * clampf((distance - FULL_VOLUME) / (EARSHOT - FULL_VOLUME), 0.0, 1.0)
 
 
 ## Motorbrummen als Schleife. Das Fahrzeug spielt es selbst ab und dreht die Tonhöhe mit dem Tempo.

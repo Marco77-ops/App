@@ -76,7 +76,7 @@ report "Unit-Tests: $(gut_count "Passing Tests" "$log") von $(gut_count "Tests" 
 
 echo "Stufe 3 von 3: Rauchtest"
 log="$LOG_DIR/3_smoke.log"
-run_godot "$log" res://tests/smoke_test.tscn --quit-after 7000
+run_godot "$log" res://tests/smoke_test.tscn --quit-after 14000
 code=$?
 ok=1
 { [ "$code" -ne 0 ] || ! grep -q "RAUCHTEST: BESTANDEN" "$log" || has_engine_errors "$log"; } && ok=0

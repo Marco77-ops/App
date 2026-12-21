@@ -143,7 +143,7 @@ func _obstacles() -> Array[Vector3]:
 	for rock: Node3D in get_tree().get_nodes_in_group("rock"):
 		found.append(_circle(rock.global_position, rock.get_meta(&"radius")))
 	for node: Node3D in get_tree().get_nodes_in_group("building"):
-		if node is LoadingSpot:
+		if node is LoadingSpot or node is ElfFlag:
 			found.append(_circle(node.global_position, 1.0))
 			continue
 		# Gebäude sind breiter als tief, deshalb drei Kreise nebeneinander.

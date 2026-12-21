@@ -6,11 +6,12 @@ class_name FlowStatus
 enum State { RUNS, WAITS, STUCK }
 
 
+## "with_truck" heißt, dass der LKW hier abholt: am Sägewerk immer, am Polter nur in Reichweite (truck_empties).
 static func building_state(building: Dictionary, with_truck: bool) -> State:
 	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
 	if not recipe.has("logs_in"):
 		if FactorySim.is_full(building):
-			return State.STUCK
+			return State.WAITS if with_truck else State.STUCK
 		return State.RUNS if building["input"] > 0 else State.WAITS
 	if FactorySim.can_work(building):
 		return State.RUNS
@@ -19,11 +20,21 @@ static func building_state(building: Dictionary, with_truck: bool) -> State:
 	return State.STUCK if has_logs and not with_truck else State.WAITS
 
 
-## Eine Hütte ohne Elfen wartet darauf, dass jemand einzieht.
-static func hut_state(building: Dictionary, paused: bool) -> State:
+## Ob der LKW dieses Polter leert, weil sein Ladeplatz nah genug steht.
+static func truck_empties(storage: Dictionary, truck: Dictionary) -> bool:
+	if truck.is_empty():
+		return false
+	var only: Array[Dictionary] = [storage]
+	return not TruckSim.storage_in_reach(TruckSim.bay(truck["sign"], truck["turn"]), only).is_empty()
+
+
+## Eine Hütte ohne Elfen wartet darauf, dass jemand einzieht. "status" kommt aus GameState.elf_status.
+static func hut_state(building: Dictionary, paused: bool, status := {}) -> State:
 	if building["elves"] == 0:
 		return State.WAITS
-	return State.STUCK if paused else State.RUNS
+	if paused or status.get("idle", false):
+		return State.STUCK
+	return State.WAITS if status.get("waiting", 0) >= building["elves"] else State.RUNS
 
 
 static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> State:
@@ -42,22 +53,35 @@ static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> Stat
 
 
 ## Wobei der Spieler gebraucht wird: "title" und "why" sind Textschlüssel, "at" ist der Ort. Leer heißt,
-## dass alles von selbst läuft. Ein volles Polter gehört nicht dazu, solange nur der Spieler es füllt.
+## dass alles von selbst läuft. Ein volles Polter gehört erst dazu, wenn Elfen davor warten und kein LKW es leert.
+## Fehlendes Holz meldet sich nicht selbst. Liegt es an einem leeren Revier, steht dort der Grund.
 ## Gemeldet wird immer nur eins. Was Geld bringt, kommt zuerst, denn davon wird auch der Lohn bezahlt.
-static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_paused := false) -> Dictionary:
+static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_paused := false, elf_status := {}) -> Dictionary:
 	for building in buildings:
 		if building["type"] == "sawmill" and building_state(building, not truck.is_empty()) == State.STUCK:
-			var spot: Array = building["position"]
-			return {
-				"title": "HUD_ALERT_SAWMILL", "why": "HUD_ALERT_SAWMILL_WHY",
-				"at": Vector3(spot[0], spot[1], spot[2]),
-			}
+			return {"title": "HUD_ALERT_SAWMILL", "why": "HUD_ALERT_SAWMILL_WHY", "at": _place(building["position"])}
 	if not truck.is_empty() and truck_state(truck, buildings) == State.STUCK:
 		return {"title": "HUD_ALERT_TRUCK", "why": "HUD_ALERT_TRUCK_WHY", "at": truck["position"]}
+	var waiting := 0
+	for status: Dictionary in elf_status.values():
+		waiting += status["waiting"]
+	for building in buildings:
+		if waiting > 0 and building["type"] == "storage" \
+				and building_state(building, truck_empties(building, truck)) == State.STUCK:
+			return {"title": "HUD_ALERT_STORAGE", "why": "HUD_ALERT_STORAGE_WHY", "at": _place(building["position"])}
 	if elves_paused:
 		# Ohne Ort: An der Hütte gibt es nichts zu tun, es fehlt nur Geld.
 		return {"title": "HUD_ALERT_ELVES", "why": "HUD_ALERT_ELVES_WHY"}
+	for hut: int in elf_status:
+		if elf_status[hut]["idle"]:
+			return {
+				"title": "HUD_ALERT_TERRITORY", "why": "HUD_ALERT_TERRITORY_WHY", "at": _place(buildings[hut]["flag"]),
+			}
 	return {}
+
+
+static func _place(spot: Array) -> Vector3:
+	return Vector3(spot[0], spot[1], spot[2])
 
 
 ## Ein einzelner freier Platz zählt als voll. Der LKW füllt ihn sofort wieder, sonst flackerte seine

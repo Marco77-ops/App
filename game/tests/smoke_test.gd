@@ -512,8 +512,9 @@ func _check_overview(main: Node, sawmill: Sawmill) -> void:
 ## Elfen-Hütte (docs/specs/elfenhuette.md): bauen, mit E einstellen, Lohn zahlen, Pause und weiter.
 func _check_elves(main: Node, driver: Player) -> void:
 	var spot := Vector3(48.0, 0.0, -48.0)
+	# So weit frei, dass die Elfen an der Hütte nichts zu fällen finden.
 	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
-		if tree.global_position.distance_to(spot) < 14.0:
+		if tree.global_position.distance_to(spot) < Balance.ELF_WORK["radius"] + 6.0:
 			tree.remove_from_group("tree")
 			tree.queue_free()
 	await _frames(2)
@@ -548,10 +549,8 @@ func _check_elves(main: Node, driver: Player) -> void:
 	await _press_interact()
 	await _frames(2)
 	var elves: Array[ElfView] = []
-	for child in hut.get_children():
-		if child is ElfView:
-			elves.append(child)
-	_check(crew["elves"] == 2 and elves.size() == 2 and not elves[0].sitting, "E stellt Elfen ein, und sie stehen vor der Hütte")
+	elves.assign(hut.find_children("*", "ElfView", true, false))
+	_check(crew["elves"] == 2 and elves.size() == 2 and elves[0].pose != ElfView.Pose.SIT, "E stellt Elfen ein, und sie stehen vor der Hütte")
 	if elves.size() != 2:
 		return
 
@@ -560,19 +559,104 @@ func _check_elves(main: Node, driver: Player) -> void:
 	_check(GameState.money == 0 and not GameState.elves_paused, "Am Zahltag geht der Lohn ab")
 	GameState.wage_left = 0.1
 	await get_tree().create_timer(0.6).timeout
-	_check(GameState.elves_paused and elves[0].sitting and crew["elves"] == 2, "Ohne Geld machen die Elfen Pause, keiner geht")
+	_check(GameState.elves_paused and elves[0].pose == ElfView.Pose.SIT and crew["elves"] == 2, "Ohne Geld machen die Elfen Pause, keiner geht")
 	await get_tree().create_timer(Balance.ALERT_DELAY + 0.3).timeout
 	var alert: AlertView = main.get_node("HUD").get("_alert")
 	var mark: Node2D = alert.get("_mark")
 	_check(alert.is_showing() and not mark.visible, "Die Meldung nennt den fehlenden Lohn, ohne Pfeil")
 	GameState.money = 2 * Balance.ELF["wage"] + 1
 	await get_tree().create_timer(0.8).timeout
-	_check(GameState.money == 1 and not GameState.elves_paused and not elves[0].sitting and not alert.is_showing(),
+	_check(GameState.money == 1 and not GameState.elves_paused and elves[0].pose != ElfView.Pose.SIT,
 			"Mit Geld zahlt sich der Lohn von selbst, und es geht weiter")
+	await _check_elf_work(main, driver, hut, alert)
 	# Der Rest des Tests rechnet ohne Lohn.
 	crew["elves"] = 0
 	GameState.money = kept
 	GameState.changed.emit()
+
+
+## Arbeit der Elfen (docs/specs/elfen.md): Das Revier ist leer und meldet sich, die Fahne zieht um, ein Elf fällt,
+## trägt ins Polter, wartet am vollen und liefert den Rest, sobald Platz ist.
+func _check_elf_work(main: Node, driver: Player, hut: ElfHut, alert: AlertView) -> void:
+	var crew: Dictionary = GameState.buildings[hut.index]
+	crew["elves"] = 1
+	GameState.wage_left = Balance.ELF["payday"]
+	# Schneller, damit der Test nicht auf Fußwege wartet. Timer und Physik laufen gleich schnell mit.
+	Engine.time_scale = 3.0
+	var flag: ElfFlag = get_tree().get_first_node_in_group("elf_flag")
+	await get_tree().create_timer(Balance.ALERT_DELAY + 1.5).timeout
+	var problem := FlowStatus.problem(GameState.buildings, GameState.truck, false, GameState.elf_status)
+	_check(alert.is_showing() and problem.get("title") == "HUD_ALERT_TERRITORY", "Ein leeres Revier meldet sich")
+
+	# Der Baum, der neue Platz der Fahne und das Polter liegen dicht beieinander, damit der Test kurz bleibt.
+	var storage := GameState.elf_storage()
+	var store_at := GameState.building_position(GameState.buildings.find(storage))
+	var tree: Node3D = null
+	for other: Node3D in get_tree().get_nodes_in_group("tree"):
+		if not other.golden and (tree == null or other.global_position.distance_to(store_at)
+				< tree.global_position.distance_to(store_at)):
+			tree = other
+	driver.global_position = flag.global_position + Vector3(0.0, 0.1, 2.5)
+	driver.rotation.y = 0.0
+	await _frames(3)
+	_check(GameState.building_hint == "HUD_HINT_MOVE_FLAG", "An der Fahne steht der Hinweis zum Versetzen")
+	await _press_interact()
+	var outline: BuildMode = main.get_node_or_null("Bauplatz")
+	_check(outline != null and outline.spot_free and not flag.visible, "E nimmt die Fahne auf, der Umriss ist grün")
+	if outline == null:
+		return
+	var money := GameState.money
+	outline.confirm()
+	await _frames(3)
+	_check(flag.visible and GameState.money == money and flag.global_position.distance_to(_outline_spot(driver)) < 0.5,
+			"Die Fahne steht am neuen Platz, das ist gratis")
+	GameState.move_flag(hut.index, tree.global_position + Vector3(1.5, 0.0, 0.0))
+	await _frames(2)
+
+	storage["level"] = 0
+	storage["input"] = FactorySim.input_capacity(storage) - 1
+	var fir_id := tree.get_instance_id()
+	var worker: Dictionary = hut.find_children("*", "ElfCrew", true, false)[0].get("_elves")[0]
+	# Der Weg von der Hütte ist weit, er beginnt deshalb gleich neben dem Baum.
+	worker["position"] = tree.global_position + Vector3(0.0, 0.0, 1.5)
+	worker["task"] = ElfSim.Task.SEEK
+	tree.hp = ElfSim.hit_damage() * 2.0
+	_check(await _elf_reaches(worker, ElfSim.Task.FELL, 10.0) and worker["target"] == fir_id, "Der Elf geht zum nächsten Baum und fällt ihn")
+	_check(await _elf_reaches(worker, ElfSim.Task.TO_DROP, 25.0) and worker["logs"] == Balance.ELF_WORK["carry"],
+			"Der Baum fällt, der Elf sammelt seine Stämme ein")
+	_check(await _elf_reaches(worker, ElfSim.Task.WAIT, 40.0), "Er kommt mit dem Holz am Polter an")
+	await get_tree().create_timer(1.0).timeout
+	_check(FactorySim.is_full(storage) and worker["logs"] == Balance.ELF_WORK["carry"] - 1
+			and worker["task"] == ElfSim.Task.WAIT, "Ins volle Polter passt nur einer, mit dem Rest wartet er")
+	await get_tree().create_timer(Balance.ALERT_DELAY + 0.5).timeout
+	problem = FlowStatus.problem(GameState.buildings, GameState.truck, false, GameState.elf_status)
+	_check(alert.is_showing() and problem.get("title") == "HUD_ALERT_STORAGE", "Das volle Polter meldet sich")
+	storage["input"] = 0
+	await get_tree().create_timer(1.0).timeout
+	_check(storage["input"] == Balance.ELF_WORK["carry"] - 1 and worker["task"] != ElfSim.Task.WAIT,
+			"Ist wieder Platz, gibt er den Rest ab und geht weiter")
+	var flag_at := GameState.flag_position(hut.index)
+	main.save()
+	_check(GameState.load_game() and GameState.flag_position(hut.index).distance_to(flag_at) < 0.01, "Der Spielstand kennt die Fahne")
+	GameState.elf_storage()["input"] = 0
+	Engine.time_scale = 1.0
+
+
+## Wo der Umriss vor dem Spieler steht.
+func _outline_spot(driver: Player) -> Vector3:
+	var at := driver.global_position - driver.global_basis.z * BuildMode.DISTANCE
+	return Vector3(at.x, 0.0, at.z)
+
+
+## Wartet, bis der Elf bei dieser Aufgabe ist.
+func _elf_reaches(elf: Dictionary, task: ElfSim.Task, seconds: float) -> bool:
+	var left := seconds
+	while left > 0.0:
+		if elf["task"] == task:
+			return true
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+	return false
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.

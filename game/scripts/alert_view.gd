@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 
 
 func _check() -> void:
-	var now := FlowStatus.problem(GameState.buildings, GameState.truck, GameState.elves_paused)
+	var now := FlowStatus.problem(GameState.buildings, GameState.truck, GameState.elves_paused, GameState.elf_status)
 	if now.get("title") != _problem.get("title"):
 		_since = 0.0
 		_hide_all()

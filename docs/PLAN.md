@@ -269,10 +269,21 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   `docs/entwuerfe/phase4-automation/index.html` (Original https://claude.ai/artifact/7vmWiJfuCxAWNzH9kLFjD2).
   Gewählt am 21.12.2026 (Alexandros): Arbeiter B und Forst-Elf (E24, E25), Holz-LKW A (E26), Lager B (E27),
   Übersicht A und C zusammen (E28). Wie Elfen ins Spiel kommen, hängt weiter an O12.
-- [ ] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse. Revier mit
-  Fahne (E24), Forst-Elf (E25). Wartet auf O12.
-  - Alexandros' Meinung zu O12 (21.12.2026): Elfen werden einzeln gegen einen Preis eingestellt und bekommen
-    einen festen Lohn. Marco und Emre fehlen noch.
+- [x] `P4-01` Elfen als Arbeiter mit Aufgaben (fällen, tragen), mit Wegfindung um Hindernisse. Revier mit
+  Fahne (E24), Forst-Elf (E25). O12 ist weiter offen, Marco und Emre fehlen noch. Spec mit Zahlen, Regeln und
+  allem, was ohne Rückfrage entschieden wurde: `docs/specs/elfen.md`.
+  - **Gebaut:** Jede Hütte hat eine Fahne, im Kreis darum (20 m) fällen ihre Elfen, sammeln die Stämme auf und
+    bringen sie ins Polter, ohne Polter zur Zentrale. **E** an der Fahne oder an der vollen Hütte versetzt sie.
+    Auf der Tafel steht, wie viele Bäume noch da sind.
+  - **Übersicht neu angesehen:** Neue Meldungen für ein leeres Revier und für ein volles Polter, vor dem Elfen
+    warten. Holt der LKW dort ab, ist ein volles Polter nur noch gelb. Fehlendes Holz bleibt still.
+  - **Für `P4-06`:** Der Wald wächst nicht nach. Im Probelauf fällten zwölf Elfen rund zwölf Bäume je Minute,
+    dann sind die 380 Bäume nach gut einer halben Stunde weg.
+  - Geändert: `game_state.gd` (Fahne, Abgabe der Elfen, Spielstand), dazu `truck_route.gd` (Raster für Elfen
+    mitbenutzbar). `main.gd`, `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_elf_sim.gd`, `test_territory.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [x] `P4-02` Elfen-Hütte, Einstellen und Lohn, nach Alexandros' Vorgabe (E29). O12 ist weiter offen, Marco und
   Emre fehlen noch. Spec mit Zahlen, Regeln und allem, was ohne Rückfrage entschieden wurde:
   `docs/specs/elfenhuette.md`.
@@ -280,8 +291,6 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
     Elf ein (300 €). Jede Minute gehen 10 € Lohn je Elf ab. Fehlt das Geld, machen alle Pause, keiner kündigt.
     Eingestellte Elfen stehen vor der Hütte, in der Pause sitzen sie auf dem Baumstamm.
   - **Laden umgebaut:** "Transport" und "Fahrzeuge" sind jetzt eine Reihe, dafür hat die Hütte Platz.
-  - **Für `P4-01`:** Elfen arbeiten noch nicht. Zustand in `GameState` (`"elves"` je Hütte, `elves_paused`), Figur
-    in `scripts/elf_view.gd`. Danach `"goal": false` an der Reihe in `shop_model.gd` entfernen und den Lohn prüfen.
   - Geändert: `game_state.gd` (Einstellen, Lohn, Spielstand), `main.gd` (stellt die Hütte auf, Takt für den Lohn).
     `main.tscn` und `project.godot` sind unberührt.
   - Fertig, wenn:
@@ -320,8 +329,7 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - **Gebaut:** Signalsäule (Grün läuft, Gelb wartet, Rot steht) auf Sägewerk, Polter und Holz-LKW. Steht eine
     Maschine und braucht den Spieler, kommen nach 3 s links eine kurze Meldung und ein Pfeil mit Entfernung.
   - **Für `P4-01`, `P4-02`:** Neue Gebäude bekommen die Säule mit `_add_lamp` aus `building.gd`, neue Gründe
-    gehören in `FlowStatus.problem`. Fehlendes Holz und ein volles Polter melden sich bewusst noch nicht, weil
-    nur der Spieler Holz bringt. Mit den Elfen neu ansehen.
+    gehören in `FlowStatus.problem`. Mit den Elfen neu angesehen, siehe `P4-01`.
   - Geändert: `hud.gd`, `building.gd`, `truck.gd`. `game_state.gd`, `main.gd`, `main.tscn` und `project.godot`
     sind unberührt.
   - Fertig, wenn:

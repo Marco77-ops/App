@@ -28,14 +28,16 @@ nachzusehen. Aus der Nähe reicht ein Blick, aus der Ferne kommt eine kurze Meld
 | | Grün | Gelb | Rot |
 |---|------|------|-----|
 | **Sägewerk** | sägt | keine Stämme, oder Bretter voll und der LKW holt sie | Bretter voll, und es gibt keinen LKW |
-| **Polter** | Holz liegt bereit | leer | voll |
-| **Elfenhütte** (`P4-02`) | Elfen eingestellt | noch leer | Pause, das Geld für den Lohn fehlt |
+| **Polter** | Holz liegt bereit | leer, oder voll und der LKW holt dort ab | voll, und kein LKW holt dort ab |
+| **Elfenhütte** (`P4-02`, `P4-01`) | Elfen arbeiten | noch leer, oder alle warten am vollen Polter | Pause, das Geld für den Lohn fehlt, oder das Revier ist leer |
 | **Holz-LKW** | fährt, lädt, verkauft | kein Holz am Ladeplatz, oder das Sägewerk ist voll | steht ohne Holz da, während das Polter außer Reichweite steht |
 
 | Meldung | Grund | Was hilft |
 |---------|-------|-----------|
 | Das Sägewerk steht | Bretter voll | Bretter mitnehmen |
 | Der Holz-LKW steht | Polter zu weit weg | Ladeplatz versetzen |
+| Das Polter ist voll (`P4-01`) | Die Elfen warten davor | Holz holen, LKW hinstellen oder ausbauen |
+| Das Revier ist leer (`P4-01`) | Kein Baum mehr um die Fahne | Fahne versetzen |
 | Die Elfen machen Pause (`P4-02`) | Kein Geld für den Lohn | Geld verdienen, deshalb ohne Pfeil |
 
 ## Zahlen
@@ -50,9 +52,9 @@ nachzusehen. Aus der Nähe reicht ein Blick, aus der Ferne kommt eine kurze Meld
 ## Ohne Rückfrage entschieden, leicht zurückzunehmen
 
 1. **Eine Meldung gibt es nur, wenn der Spieler gebraucht wird.** Was sich von selbst löst, ist gelb und still.
-2. **Fehlendes Holz ist gelb, keine Meldung.** Noch bringt nur der Spieler Holz, die Meldung stünde sonst
-   beim Fällen dauernd da. Mit den Elfen (`P4-01`) neu ansehen.
-3. **Das volle Polter ist rot, aber ohne Meldung**, aus demselben Grund: Nur der Spieler füllt es und sieht es dort.
+2. **Fehlendes Holz ist gelb, keine Meldung.** Die Meldung stünde sonst beim Fällen dauernd da. Seit `P4-01`
+   nennt die Meldung "Das Revier ist leer" den Grund, wenn die Elfen kein Holz mehr finden.
+3. **Das volle Polter meldet sich nur, wenn Elfen davor warten** (seit `P4-01`). Füllt es der Spieler, sieht er es dort.
 4. **Die Lampe des LKW sitzt auf dem Fahrerhaus**, nicht am Schild. Am Schild steht schon, was er tut.
 5. **Keine Tafel "Du schaust gerade auf"** aus Entwurf A. Unten im Bild steht am Gebäude schon ein Hinweis,
    und es soll wenig Text bleiben.
@@ -74,8 +76,8 @@ Jede Zeile ist ein Unit-Test in `test_flow_status.gd` oder `test_waypoint.gd`.
 - `scripts/sim/flow_status.gd` rechnet Zustände und das Problem aus, ohne Szenen. Nichts davon steht im Spielstand.
 - `scripts/signal_lamp.gd` ist die Säule. Ein neues Gebäude bekommt sie mit `_add_lamp` aus `building.gd`.
 - `scripts/alert_view.gd` zeigt Meldung und Pfeil, `scripts/waypoint.gd` rechnet aus, wo der Pfeil steht.
-- **Für `P4-01`:** Neue Gründe kommen als weiterer Fall in `FlowStatus.problem`. Gemeldet wird immer nur einer,
-  in dieser Reihenfolge: Sägewerk, LKW, Elfen.
+- Neue Gründe kommen als weiterer Fall in `FlowStatus.problem`. Gemeldet wird immer nur einer, in dieser
+  Reihenfolge: Sägewerk, LKW, volles Polter, Pause der Elfen, leeres Revier.
 
 ## Zurücknehmen
 

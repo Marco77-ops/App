@@ -62,8 +62,7 @@ static func rows() -> Array[Dictionary]:
 		{"title": "BUILDING_SAWMILL", "steps": _building_steps("sawmill", "saegewerk")},
 		# Ohne Rückewagen bringt das Polter wenig. Kaufen geht, als nächstes Ziel steht es erst danach da.
 		{"title": "BUILDING_STORAGE", "steps": _building_steps("storage", "polter"), "goal": GameState.has_vehicle},
-		# Solange die Elfen noch nicht arbeiten (P4-01), rät das Spiel nicht zum Kauf.
-		{"title": "BUILDING_ELF_HUT", "steps": _elf_hut_steps(), "goal": false},
+		{"title": "BUILDING_ELF_HUT", "steps": _elf_hut_steps()},
 		{"title": "BUILDING_HUT", "steps": _hut_steps()},
 	]
 

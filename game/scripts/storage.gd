@@ -47,6 +47,21 @@ func interact() -> void:
 		Sfx.play(&"thud", -12.0, 0.2)
 
 
+func footprint() -> Array[Vector3]:
+	return [
+		Vector3(-2.2, 0.0, 1.4), Vector3(-0.75, 0.0, 1.4), Vector3(0.75, 0.0, 1.4), Vector3(2.2, 0.0, 1.4),
+		Vector3(SIGN_AT.x, SIGN_AT.z, 0.3),
+	]
+
+
+## Ein volles Polter steht nur dann still, wenn der LKW es nicht leert.
+func _lamp_state() -> FlowStatus.State:
+	if index < 0 or index >= GameState.buildings.size():
+		return FlowStatus.State.WAITS
+	var building := GameState.buildings[index]
+	return FlowStatus.building_state(building, FlowStatus.truck_empties(building, GameState.truck))
+
+
 func _hint() -> String:
 	return StorageModel.hint(index, _vehicle_parked())
 

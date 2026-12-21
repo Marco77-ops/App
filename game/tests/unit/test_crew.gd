@@ -224,5 +224,5 @@ func test_shop_offers_one_hut_after_the_other() -> void:
 	assert_eq(_states(), [ShopModel.State.OWNED, ShopModel.State.BUY, ShopModel.State.LOCKED])
 
 
-func test_hut_is_not_suggested_as_the_next_goal_yet() -> void:
-	assert_false(ShopModel.rows()[ShopModel.ROW_ELVES]["goal"])
+func test_hut_can_be_the_next_goal_now_that_elves_work() -> void:
+	assert_true(ShopModel.rows()[ShopModel.ROW_ELVES].get("goal", true))

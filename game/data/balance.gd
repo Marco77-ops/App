@@ -93,6 +93,13 @@ const BUILDINGS := {
 }
 ## Elfen: Preis fürs Einstellen, Lohn je Elf und Zahltag, Sekunden zwischen zwei Zahltagen.
 const ELF := {"name": "CREW_ELF", "cost": 300, "wage": 10, "payday": 60.0}
+## Arbeit der Elfen (docs/specs/elfen.md): Radius des Reviers um die Fahne in Metern, Gehen in Metern pro Sekunde,
+## Stämme je Weg, Sekunden für einen Baum, für einen Schlag und zum Aufheben eines Stamms.
+const ELF_WORK := {
+	"radius": 20.0, "speed": 3.0, "carry": 3, "fell_seconds": 18.0, "hit_seconds": 1.2, "pick_seconds": 0.5,
+	# So weit rollen Stämme über den Rand des Reviers, und so weit geht, wer schon Holz trägt, noch für einen mehr.
+	"log_reach": 8.0,
+}
 ## Mindestabstände eines Bauplatzes in Metern: zu stehenden Bäumen, zu anderen Gebäuden
 ## und zur Zentrale.
 const BUILD_DISTANCE_TREE := 5.0

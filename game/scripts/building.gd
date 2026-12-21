@@ -2,7 +2,7 @@ class_name Building
 extends StaticBody3D
 ## Was alle Gebäude gemeinsam haben: Nähe des Spielers, Hinweis unten im Bild, Taste E und der
 ## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd, storage.gd,
-## elf_hut.gd oder loading_spot.gd.
+## elf_hut.gd, elf_flag.gd oder loading_spot.gd.
 ## Der Zustand steht in GameState.buildings, hier wird nur angezeigt.
 
 const REACH := 7.0
@@ -54,6 +54,12 @@ func _build() -> void:
 ## Zeigt den Zustand aus GameState an. Überschreibt jedes Gebäude.
 func _refresh() -> void:
 	pass
+
+
+## Wo man nicht durchkommt, als Kreise vom Gebäude aus gesehen: x, z und Radius. Danach suchen die Elfen
+## ihren Weg. Überschreibt jedes Gebäude.
+func footprint() -> Array[Vector3]:
+	return []
 
 
 ## Was E am Gebäude tut. Überschreibt jedes Gebäude.

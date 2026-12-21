@@ -74,7 +74,7 @@ func _start_fall(from: Vector3) -> void:
 	angular_damp = 2.0
 	_fall_direction = direction
 	set_physics_process(true)
-	Sfx.play(&"crack", -8.0)
+	Sfx.play_at(&"crack", global_position, -8.0)
 	if golden:
 		Fx.burst(global_position + Vector3.UP * 3.0 * size, LowPoly.GOLD, 40, 5.0, 0.08)
 		Sfx.play(&"sell", -4.0)

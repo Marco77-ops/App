@@ -135,7 +135,7 @@ func _hint_text(aiming_at_tree: bool) -> String:
 	if GameState.menu_open:
 		return ""
 	if GameState.build_mode:
-		return tr("HUD_HINT_BUILD")
+		return tr(GameState.build_hint)
 	if GameState.driving:
 		return tr("HUD_HINT_DRIVE")
 	if GameState.building_hint != "":

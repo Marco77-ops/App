@@ -5,7 +5,7 @@ Aufgabe im Plan: `P4-02` · Stand: gebaut, Selberspielen steht aus · 21.12.2026
 ## Wozu
 
 Der Spieler holt sich Hilfe. Er baut eine Hütte, stellt Elfen ein und zahlt ihnen Lohn. Damit gibt es zum
-ersten Mal laufende Kosten. Was die Elfen arbeiten, kommt mit `P4-01`.
+ersten Mal laufende Kosten. Was die Elfen arbeiten, steht in `elfen.md` (`P4-01`).
 
 ## Vorgabe (Alexandros, 21.12.2026, E29)
 
@@ -23,8 +23,8 @@ einem Commit und lässt sich als Ganzes zurücknehmen.
 1. Im Laden steht die Reihe "Elfenhütte" mit drei Hütten. Der Kauf schließt den Laden und zeigt den Umriss,
    wie bei jedem Gebäude. Bezahlt wird beim Bauen.
 2. Jede Hütte hat vier Plätze und ist nach dem Bauen leer.
-3. An der Hütte stellt **E** einen Elf ein. Der Preis steht im Hinweis. Ist die Hütte voll, steht das dort.
-4. Eingestellte Elfen stehen vor ihrer Hütte. Das Schild zeigt, wie viele es sind und was sie pro Minute kosten.
+3. An der Hütte stellt **E** einen Elf ein. Der Preis steht im Hinweis. Ist die Hütte voll, versetzt **E** dort die Fahne (`P4-01`).
+4. Elfen ohne Arbeit stehen vor ihrer Hütte. Das Schild zeigt, wie viele es sind und was sie pro Minute kosten.
 5. Einmal pro Minute ist Zahltag für alle Elfen zusammen. Neben dem Kontostand steigt kurz der Betrag auf.
 6. Reicht das Geld nicht für alle, machen alle Pause: Sie sitzen auf dem Baumstamm, die Lampe der Hütte wird
    rot, und die Meldung sagt, warum. Sobald der Betrag auf dem Konto ist, wird er abgezogen, und es geht weiter.
@@ -50,8 +50,7 @@ einem Commit und lässt sich als Ganzes zurücknehmen.
 4. **Alle oder keiner:** Reicht das Geld nur für einen Teil, machen trotzdem alle Pause. Das versteht man ohne
    Erklärung, und es braucht keine Regel, wer zuerst Geld bekommt.
 5. **Während der Pause läuft keine Uhr.** Schulden sammeln sich nicht an, offen ist immer nur ein Zahltag.
-6. **Die Hütte ist noch kein "Nächstes Ziel".** Solange Elfen nichts tun, soll das Spiel nicht zum Kauf raten.
-   Mit `P4-01` in `ShopModel.rows()` das `"goal": false` entfernen.
+6. **Die Hütte war kein "Nächstes Ziel"**, solange Elfen nichts taten. Seit `P4-01` schlägt das Spiel sie vor.
 7. **Entlassen geht nicht.** Falls das gewünscht ist, eigene kleine Aufgabe.
 
 ## Regeln und Sonderfälle
@@ -74,9 +73,8 @@ Jede Zeile ist ein Unit-Test in `test_crew.gd`.
 
 - `scripts/sim/crew.gd` rechnet Elfen, Plätze und Lohn zusammen, ohne Szenen. `GameState` hält den Zustand:
   `"elves"` je Hütte im Eintrag des Gebäudes, dazu `wage_left` und `elves_paused`.
-- `scripts/elf_hut.gd` ist das Gebäude, `scripts/elf_view.gd` die Figur. Die Figur kennt nur Stehen und Sitzen.
-- **Für `P4-01`:** Ein Elf arbeitet nur, wenn `GameState.elves_paused` falsch ist. Die Figur aus `elf_view.gd`
-  ist wiederverwendbar. Wer unterwegs ist, muss vor der Hütte fehlen (`ElfHut._refresh`).
+- `scripts/elf_hut.gd` ist das Gebäude, `scripts/elf_view.gd` die Figur.
+- Seit `P4-01` bewegt `scripts/elf_crew.gd` die Elfen. Sie arbeiten nur, wenn `GameState.elves_paused` falsch ist.
 
 ## Zurücknehmen
 

@@ -56,6 +56,10 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "elfen_bauplatz", "setup": &"_shot_elves_build"},
 	{"name": "elfen_huette", "setup": &"_shot_elves"},
 	{"name": "elfen_pause", "setup": &"_shot_elves_paused"},
+	{"name": "revier_leer", "setup": &"_shot_territory_empty"},
+	{"name": "fahne_setzen", "setup": &"_shot_flag_build"},
+	{"name": "elfen_arbeit", "setup": &"_shot_elves_felling"},
+	{"name": "elfen_tragen", "setup": &"_shot_elves_carrying"},
 	{"name": "ladeplatz_bauplatz", "setup": &"_shot_loading_build"},
 	{"name": "lkw_laedt", "setup": &"_shot_truck_loading"},
 	{"name": "lkw_saegewerk", "setup": &"_shot_truck_sawmill"},
@@ -70,6 +74,9 @@ const SHOTS: Array[Dictionary] = [
 	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
 	{"name": "testmodus", "setup": &"_shot_test_mode"},
 ]
+
+## Hier steht die Fahne auf den Bildern im Wald.
+const FOREST_SPOT := Vector3(40.0, 0.0, -30.0)
 
 var _main: Node3D
 ## Ob die gerade aufgebaute Welt mit Hauptmenü gestartet wurde.
@@ -177,6 +184,7 @@ func _reset_game() -> void:
 		if building.has("elves"):
 			building["elves"] = 0
 	GameState.elves_paused = false
+	GameState.elf_status.clear()
 	GameState.wage_left = Balance.ELF["payday"]
 	get_tree().call_group(&"payout_view", &"clear")
 	GameState.changed.emit()
@@ -377,7 +385,8 @@ func _jam_sawmill() -> bool:
 
 
 func _shot_elves_build() -> bool:
-	_clear_trees(Vector3(35.0, 0.0, 10.0), 13.0)
+	# So weit frei, dass die Elfen auf den nächsten Bildern vor der Hütte bleiben.
+	_clear_trees(Vector3(35.0, 0.0, 10.0), Balance.ELF_WORK["radius"] + 6.0)
 	_place_player(Vector3(25.0, 0.1, 10.0), Vector3(35.0, 0.0, 10.0))
 	_player().camera.rotation.x = -0.12
 	GameState.money = Balance.BUILDINGS["elf_hut"]["cost"]
@@ -407,6 +416,89 @@ func _shot_elves_paused() -> bool:
 		return false
 	await _wait(Balance.ALERT_DELAY + 0.6)
 	return GameState.elves_paused
+
+
+## Rund um die Fahne steht kein Baum mehr: rote Lampe, Meldung links, Pfeil zur Fahne.
+func _shot_territory_empty() -> bool:
+	if not _move_in(4, 1240):
+		return false
+	GameState.wage_left = Balance.ELF["payday"]
+	_place_player(Vector3(22.0, 0.1, 16.0), Vector3(35.0, 0.0, 8.0))
+	await _wait(Balance.ALERT_DELAY + 1.5)
+	return true
+
+
+## Die Fahne in der Hand, mitten im Wald: grüner Kreis und die Zahl der Bäume darin.
+func _shot_flag_build() -> bool:
+	var hut := _elf_hut()
+	if hut == null:
+		return false
+	_place_player(FOREST_SPOT + Vector3(0.0, 0.1, 10.0), FOREST_SPOT)
+	_clear_trees(FOREST_SPOT, 3.0)
+	_player().camera.rotation.x = -0.1
+	GameState.build_requested.emit(Territory.build_type(hut.index))
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	return build != null and build.spot_free
+
+
+## Vier Elfen im neuen Revier, einer davon nah vor der Kamera am Baum.
+func _shot_elves_felling() -> bool:
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	if build == null or not _move_in(4, 1240):
+		return false
+	build.confirm()
+	GameState.wage_left = Balance.ELF["payday"]
+	await _wait(0.2)
+	var elves := _elves()
+	for i in elves.size():
+		elves[i]["position"] = FOREST_SPOT + Vector3(i - 1.5, 0.0, 0.0)
+		elves[i]["task"] = ElfSim.Task.SEEK
+	for i in 100:
+		if elves[0]["task"] == ElfSim.Task.FELL:
+			break
+		await _wait(0.1)
+	_look_at_elf(elves[0], 3.4)
+	return elves[0]["task"] == ElfSim.Task.FELL
+
+
+## Alle vier tragen ihr Holz weg.
+func _shot_elves_carrying() -> bool:
+	if not _move_in(4, 1240):
+		return false
+	GameState.wage_left = Balance.ELF["payday"]
+	await _wait(0.2)
+	var elves := _elves()
+	for i in elves.size():
+		elves[i]["position"] = Vector3(20.0 + i * 1.2, 0.0, i % 2 * 1.3)
+		elves[i]["logs"] = 3 - i % 2
+		elves[i]["task"] = ElfSim.Task.SEEK
+	_place_player(Vector3(14.5, 0.1, 4.5), Vector3(18.0, 0.0, 0.0))
+	_player().camera.rotation.x = -0.15
+	return true
+
+
+func _elf_hut() -> ElfHut:
+	for building in get_tree().get_nodes_in_group("building"):
+		if building is ElfHut:
+			return building
+	return null
+
+
+func _elves() -> Array[Dictionary]:
+	return _elf_hut().find_children("*", "ElfCrew", true, false)[0].get("_elves")
+
+
+## Schräg von vorn auf einen Elf, der etwas tut. Bäume im Weg verschwinden aus dem Bild.
+func _look_at_elf(elf: Dictionary, distance: float) -> void:
+	var at: Vector3 = elf["position"]
+	var ahead := (elf["look"] as Vector3 - at).normalized()
+	var stand := at + ahead.rotated(Vector3.UP, PI * 0.6) * distance
+	_place_player(stand + Vector3.UP * 0.1, at + ahead * 0.5)
+	_player().camera.rotation.x = -0.25
+	for other: Node3D in get_tree().get_nodes_in_group("tree"):
+		if other.get_instance_id() != elf["target"] and other.global_position.distance_to(stand) < 3.0:
+			other.visible = false
 
 
 func _move_in(elves: int, money: int) -> bool:

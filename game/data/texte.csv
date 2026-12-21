@@ -102,6 +102,12 @@ HUD_ELVES,Elfen: %d / %d
 HUD_ELVES_PAUSED,Elfen: %d / %d (Pause)
 HUD_WAGES,-%s € Lohn
 HUD_HINT_HIRE,[E] Elf einstellen: %s €
-HUD_HINT_HUT_FULL,Die Hütte ist voll
+HUD_HINT_MOVE_FLAG,[E] Fahne versetzen
+HUD_HINT_PLACE_FLAG,"Linksklick: Fahne setzen, Rechtsklick: abbrechen"
 HUD_ALERT_ELVES,Die Elfen machen Pause
 HUD_ALERT_ELVES_WHY,Kein Geld für den Lohn
+BUILDING_FLAG_TREES,Bäume: %d
+HUD_ALERT_STORAGE,Das Polter ist voll
+HUD_ALERT_STORAGE_WHY,Die Elfen warten
+HUD_ALERT_TERRITORY,Das Revier ist leer
+HUD_ALERT_TERRITORY_WHY,Fahne versetzen

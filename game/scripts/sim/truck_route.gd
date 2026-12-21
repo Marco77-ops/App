@@ -17,14 +17,14 @@ const CORNER_POINTS := 5
 ## Gibt es gar keinen Weg, ist es die gerade Linie. Quer durch ist besser als ein LKW, der für immer steht.
 static func plan(from: Vector2, to: Vector2, obstacles: Array[Vector3]) -> PackedVector2Array:
 	for clearance in CLEARANCES:
-		var route := _search(from, to, obstacles, clearance)
+		var route := path(grid(obstacles, clearance), from, to)
 		if not route.is_empty():
-			return route
+			return _round_corners(route)
 	return PackedVector2Array([from, to])
 
 
-static func _search(from: Vector2, to: Vector2, obstacles: Array[Vector3], clearance: float) -> PackedVector2Array:
-	var grid := _grid(obstacles, clearance)
+## Der Weg durch ein fertiges Raster, mit Ecken statt Bögen. Leer heißt: Es gibt keinen.
+static func path(grid: AStarGrid2D, from: Vector2, to: Vector2) -> PackedVector2Array:
 	var start := _nearest_free(grid, _cell(from))
 	var goal := _nearest_free(grid, _cell(to))
 	if not grid.is_in_boundsv(start) or not grid.is_in_boundsv(goal):
@@ -36,15 +36,16 @@ static func _search(from: Vector2, to: Vector2, obstacles: Array[Vector3], clear
 	for i in range(1, cells.size() - 1):
 		points.append(Vector2(cells[i]) * CELL)
 	points.append(to if goal == _cell(to) else Vector2(goal) * CELL)
-	return _round_corners(_straighten(grid, points))
+	return _straighten(grid, points)
 
 
-static func _grid(obstacles: Array[Vector3], clearance: float) -> AStarGrid2D:
+## Raster der Welt, in dem alles gesperrt ist, was näher als "clearance" an einem Hindernis liegt.
+static func grid(obstacles: Array[Vector3], clearance: float) -> AStarGrid2D:
 	var half := ceili(Balance.WORLD_SIZE / 2.0 / CELL) + 4
-	var grid := AStarGrid2D.new()
-	grid.region = Rect2i(-half, -half, half * 2 + 1, half * 2 + 1)
-	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	grid.update()
+	var result := AStarGrid2D.new()
+	result.region = Rect2i(-half, -half, half * 2 + 1, half * 2 + 1)
+	result.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	result.update()
 	for obstacle in obstacles:
 		var center := Vector2(obstacle.x, obstacle.y)
 		var radius := obstacle.z + clearance
@@ -53,9 +54,9 @@ static func _grid(obstacles: Array[Vector3], clearance: float) -> AStarGrid2D:
 		for x in range(low.x, high.x + 1):
 			for y in range(low.y, high.y + 1):
 				var cell := Vector2i(x, y)
-				if grid.is_in_boundsv(cell) and center.distance_to(Vector2(cell) * CELL) < radius:
-					grid.set_point_solid(cell)
-	return grid
+				if result.is_in_boundsv(cell) and center.distance_to(Vector2(cell) * CELL) < radius:
+					result.set_point_solid(cell)
+	return result
 
 
 static func _cell(point: Vector2) -> Vector2i:

@@ -1,7 +1,8 @@
 class_name ElfHut
 extends Building
 ## Unterkunft für Elfen (P4-02, docs/specs/elfenhuette.md): kleine Blockhütte mit Schild und einem Baumstamm
-## als Bank davor. E stellt einen Elf ein. Wer hier wohnt, steht davor und sitzt in der Pause auf dem Stamm.
+## als Bank davor. E stellt einen Elf ein. Ist die Hütte voll, versetzt E die Fahne (elf_flag.gd). Die Elfen
+## selbst bewegt elf_crew.gd. Wer nichts zu tun hat, steht vor der Hütte und sitzt in der Pause auf dem Stamm.
 
 const LOG_WOOD := Color(0.6, 0.42, 0.23)
 const DOOR := Color(0.36, 0.24, 0.12)
@@ -27,7 +28,6 @@ const PLACE_GAP := 0.85
 const SIGN_AT := Vector3(2.9, 1.9, 2.3)
 const SIGN_SIZE := Vector3(1.8, 0.9, 0.1)
 
-var _elves: Array[ElfView] = []
 var _counts: Array[Label3D] = []
 var _notes: Array[Label3D] = []
 
@@ -39,30 +39,64 @@ func _build() -> void:
 	for turn: float in [0.0, PI]:
 		_build_sign_face(turn)
 	_add_lamp(SIGN_AT + Vector3.UP * 0.45)
+	var flag := ElfFlag.new()
+	flag.index = index
+	add_child(flag)
+	var crew := ElfCrew.new()
+	crew.hut = self
+	add_child(crew)
 
 
 func interact() -> void:
-	if Crew.free_places(GameState.buildings[index]) > 0 and not GameState.hire_elf(index):
+	if Crew.free_places(GameState.buildings[index]) <= 0:
+		GameState.build_requested.emit(Territory.build_type(index))
+	elif not GameState.hire_elf(index):
 		GameState.toast.emit(tr("TOAST_NO_MONEY"))
+
+
+## Die Blockhütte, die Bank und der Pfosten des Schilds.
+func footprint() -> Array[Vector3]:
+	return [
+		Vector3(-1.1, 0.0, 1.9), Vector3(1.1, 0.0, 1.9), Vector3(SIGN_AT.x, SIGN_AT.z, 0.3),
+		Vector3(BENCH_AT.x - 1.5, BENCH_AT.z, 0.3), Vector3(BENCH_AT.x, BENCH_AT.z, 0.3),
+		Vector3(BENCH_AT.x + 1.5, BENCH_AT.z, 0.3),
+	]
+
+
+## Wo der soundsovielte Elf steht, wenn er nichts zu tun hat. Leicht versetzt und verdreht, sonst stünden sie
+## da wie beim Appell.
+func stand_place(place: int) -> Transform3D:
+	var spot := Vector3(_place_x(place), 0.0, STAND_Z + (0.18 if place % 2 == 0 else -0.12))
+	return global_transform * Transform3D(Basis(Vector3.UP, (1.5 - place) * 0.22), spot)
+
+
+## Wo er in der Pause auf dem Stamm sitzt.
+func sit_place(place: int) -> Transform3D:
+	var height := BENCH_AT.y + BENCH_RADIUS - ElfView.HIP + 0.06
+	return global_transform * Transform3D(Basis.IDENTITY, Vector3(_place_x(place), height, BENCH_AT.z))
+
+
+static func _place_x(place: int) -> float:
+	return BENCH_AT.x + (place - (Balance.BUILDINGS["elf_hut"]["places"] - 1) / 2.0) * PLACE_GAP
 
 
 func _hint() -> String:
 	if Crew.free_places(GameState.buildings[index]) <= 0:
-		return "HUD_HINT_HUT_FULL"
+		return "HUD_HINT_MOVE_FLAG"
 	return tr("HUD_HINT_HIRE") % ShopModel.thousands(Balance.ELF["cost"])
 
 
 func _lamp_state() -> FlowStatus.State:
 	if index < 0 or index >= GameState.buildings.size():
 		return FlowStatus.State.WAITS
-	return FlowStatus.hut_state(GameState.buildings[index], GameState.elves_paused)
+	return FlowStatus.hut_state(GameState.buildings[index], GameState.elves_paused,
+			GameState.elf_status.get(index, {}))
 
 
 func _refresh() -> void:
 	if index < 0 or index >= GameState.buildings.size():
 		return
 	var elves: int = GameState.buildings[index]["elves"]
-	_show_elves(elves)
 	var paused := GameState.elves_paused and elves > 0
 	for label in _counts:
 		label.text = tr("BUILDING_ELF_HUT_SIGN") % [elves, Balance.BUILDINGS["elf_hut"]["places"]]
@@ -74,27 +108,6 @@ func _refresh() -> void:
 			label.text = tr("BUILDING_ELF_HUT_EMPTY")
 		else:
 			label.text = tr("BUILDING_ELF_HUT_WAGE") % roundi(Crew.wages(elves) * 60.0 / Balance.ELF["payday"])
-
-
-## Stellt so viele Elfen vor die Hütte, wie darin wohnen, und setzt sie in der Pause auf den Stamm.
-func _show_elves(count: int) -> void:
-	while _elves.size() > count:
-		_elves.pop_back().queue_free()
-	while _elves.size() < count:
-		var elf := ElfView.new()
-		elf.phase = _elves.size() * 1.9
-		add_child(elf)
-		_elves.append(elf)
-	for i in _elves.size():
-		var x := BENCH_AT.x + (i - (Balance.BUILDINGS["elf_hut"]["places"] - 1) / 2.0) * PLACE_GAP
-		_elves[i].sitting = GameState.elves_paused
-		if GameState.elves_paused:
-			_elves[i].position = Vector3(x, BENCH_AT.y + BENCH_RADIUS - ElfView.HIP + 0.06, BENCH_AT.z)
-			_elves[i].rotation.y = 0.0
-		else:
-			# Leicht versetzt und verdreht, sonst stünden sie da wie beim Appell.
-			_elves[i].position = Vector3(x, 0.0, STAND_Z + (0.18 if i % 2 == 0 else -0.12))
-			_elves[i].rotation.y = (1.5 - i) * 0.22
 
 
 func _build_bench_collision() -> void:

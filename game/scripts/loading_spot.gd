@@ -25,6 +25,10 @@ func _build() -> void:
 	_add_collision(Vector3(0.3, 2.6, 0.3))
 
 
+func footprint() -> Array[Vector3]:
+	return [Vector3(0.0, 0.0, 1.0)]
+
+
 func _reach() -> float:
 	return SIGN_REACH
 
