@@ -1,0 +1,81 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T03:30:00Z"
+ },
+ "title": "Baumarten: drei Entwürfe",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1200,
+   "h": 720,
+   "title": "Die Arten: Winter, Sommer und Werkzeug",
+   "is_interactive": true
+  },
+  "Zonen.dc.html": {
+   "x": 1040,
+   "y": 920,
+   "w": 960,
+   "h": 540,
+   "title": "B: Nach Zonen (Empfehlung)",
+   "is_interactive": true
+  },
+  "Gemischt.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 960,
+   "h": 540,
+   "title": "A: Alles gemischt"
+  },
+  "Riesen.dc.html": {
+   "x": 2080,
+   "y": 920,
+   "w": 960,
+   "h": 540,
+   "title": "C: Nur Optik, dazu Riesenbäume"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Gemischt.dc.html",
+  "Zonen.dc.html",
+  "Riesen.dc.html"
+ ],
+ "notes": {
+  "titel": {
+   "x": 0,
+   "y": -300,
+   "text": "Baumarten: Wie kommt Abwechslung in den Wald?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "entscheidung": {
+   "x": 1280,
+   "y": 0,
+   "w": 520,
+   "fill": "orange",
+   "text": "Deine Entscheidung: A, B oder C?\n\nA Gemischt: Alle Arten stehen durcheinander. Bunt, aber es ist egal, wohin man geht.\n\nB Nach Zonen: Je weiter draußen, desto härter und wertvoller das Holz. Jedes neue Werkzeug öffnet die nächste Zone.\n\nC Nur Optik: Alle Bäume bringen gleich viel, dazu ein paar Riesenbäume als Fund. Schnell gebaut, ändert aber am Spiel wenig."
+  },
+  "empfehlung": {
+   "x": 1880,
+   "y": 0,
+   "w": 520,
+   "fill": "green",
+   "text": "Ich würde B nehmen.\n\nMan hat immer ein nächstes Ziel, und die Axt und die Kettensäge lohnen sich mehr. Die weiten Wege nach draußen zahlen sich dann auch aus.\n\nDein Spielstand bleibt heil: Der alte Wald in der Mitte sind weiter Tannen, die neuen Arten stehen nur außen herum."
+  },
+  "recherche": {
+   "x": 2480,
+   "y": 0,
+   "w": 520,
+   "fill": "blue",
+   "text": "Was sich bewährt hat:\n\n1. Neue Holzart heißt neue Gegend. In Lumber Tycoon 2 stehen Birken in den Bergen und Kiefern im Schnee, und das teuerste Holz braucht ein eigenes Werkzeug. (robloxden.com)\n\n2. Man muss sie auch ohne Farbe auseinanderhalten können. Deshalb hat jede Art eine eigene Form und Helligkeit. (gamedeveloper.com, How to reduce visual confusion)\n\nPreise und Härte sind Vorschläge. Die Bilder sind mit dem Licht des Spiels gerendert, gebaut ist noch nichts."
+  }
+ },
+ "designSystems": []
+}

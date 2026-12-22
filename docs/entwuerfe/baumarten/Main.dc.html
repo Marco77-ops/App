@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Die Arten: Winter, Sommer und Werkzeug</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 15px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.leg{display:flex;align-items:center;gap:8px}
+</style>
+</helmet>
+<div style="width: 1200px; height: 720px; box-sizing: border-box; padding: 24px 28px; background: #cfd6e6; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px"><h1 style="margin: 0; font-size: 28px">Vier Arten</h1><div style="display: flex; gap: 8px"><button class="b" aria-pressed="{{winter}}" onClick="{{setWinter}}">Winter</button><button class="b" aria-pressed="{{sommer}}" onClick="{{setSommer}}">Sommer</button></div></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<div style="background: #ffffff; border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{winter}}" hint-placeholder-val="{{ true }}"><img src="bilder/tanne_winter.png" alt="Tanne im Winter" style="height: 330px; width: 100%; object-fit: contain"></sc-if><sc-if value="{{sommer}}" hint-placeholder-val="{{ false }}"><img src="bilder/tanne_sommer.png" alt="Tanne im Sommer" style="height: 330px; width: 100%; object-fit: contain"></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 24px">Tanne</h2><b style="font-size: 22px">15 €</b></div>
+<div style="font-size: 15px; color: #4a4a4a; min-height: 42px">Der Baum, den es schon gibt.<br>3 Stämme zu 5 €</div>
+<div style="border-top: 1px solid #dcdfe8; padding-top: 10px; font-size: 16px; display: flex; justify-content: space-between"><span>Ein Baum dauert</span><b>{{tanne}}</b></div>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{winter}}" hint-placeholder-val="{{ true }}"><img src="bilder/birke_winter.png" alt="Birke im Winter" style="height: 330px; width: 100%; object-fit: contain"></sc-if><sc-if value="{{sommer}}" hint-placeholder-val="{{ false }}"><img src="bilder/birke_sommer.png" alt="Birke im Sommer" style="height: 330px; width: 100%; object-fit: contain"></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 24px">Birke</h2><b style="font-size: 22px">24 €</b></div>
+<div style="font-size: 15px; color: #4a4a4a; min-height: 42px">Weißer Stamm, gut zu sehen.<br>3 Stämme zu 8 €</div>
+<div style="border-top: 1px solid #dcdfe8; padding-top: 10px; font-size: 16px; display: flex; justify-content: space-between"><span>Ein Baum dauert</span><b>{{birke}}</b></div>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{winter}}" hint-placeholder-val="{{ true }}"><img src="bilder/kiefer_winter.png" alt="Kiefer im Winter" style="height: 330px; width: 100%; object-fit: contain"></sc-if><sc-if value="{{sommer}}" hint-placeholder-val="{{ false }}"><img src="bilder/kiefer_sommer.png" alt="Kiefer im Sommer" style="height: 330px; width: 100%; object-fit: contain"></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 24px">Kiefer</h2><b style="font-size: 22px">36 €</b></div>
+<div style="font-size: 15px; color: #4a4a4a; min-height: 42px">Hoch und schlank, viele Stämme.<br>6 Stämme zu 6 €</div>
+<div style="border-top: 1px solid #dcdfe8; padding-top: 10px; font-size: 16px; display: flex; justify-content: space-between"><span>Ein Baum dauert</span><b>{{kiefer}}</b></div>
+</div>
+<div style="background: #ffffff; border-radius: 12px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{winter}}" hint-placeholder-val="{{ true }}"><img src="bilder/eiche_winter.png" alt="Eiche im Winter" style="height: 330px; width: 100%; object-fit: contain"></sc-if><sc-if value="{{sommer}}" hint-placeholder-val="{{ false }}"><img src="bilder/eiche_sommer.png" alt="Eiche im Sommer" style="height: 330px; width: 100%; object-fit: contain"></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 24px">Eiche</h2><b style="font-size: 22px">100 €</b></div>
+<div style="font-size: 15px; color: #4a4a4a; min-height: 42px">Dick und zäh, das wertvollste Holz.<br>4 Stämme zu 25 €</div>
+<div style="border-top: 1px solid #dcdfe8; padding-top: 10px; font-size: 16px; display: flex; justify-content: space-between"><span>Ein Baum dauert</span><b>{{eiche}}</b></div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: auto"><span style="font-size: 16px; margin-right: 8px">Gefällt mit:</span><sc-for list="{{tools}}" as="t" hint-placeholder-count="4"><button class="b" aria-pressed="{{t.on}}" onClick="{{t.pick}}">{{t.name}}</button></sc-for></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":720}}'>
+class Component extends DCLogic {
+state = { winter: true, tool: 2 };
+renderVals() {
+const names = ['Nagelfeile', 'Handsäge', 'Axt', 'Kettensäge'], perSecond = [4, 9, 15, 60];
+const time = (hp) => { const s = hp / perSecond[this.state.tool]; return s >= 100 ? Math.round(s / 60) + ' Minuten' : (s < 10 ? String(Math.round(s * 10) / 10).replace('.', ',') : Math.round(s)) + (s === 1 ? ' Sekunde' : ' Sekunden'); };
+return {
+winter: this.state.winter, sommer: !this.state.winter,
+setWinter: () => this.setState({ winter: true }), setSommer: () => this.setState({ winter: false }),
+tanne: time(60), birke: time(90), kiefer: time(150), eiche: time(480),
+tools: names.map((name, i) => ({ name, on: i === this.state.tool, pick: () => this.setState({ tool: i }) })),
+};
+}
+}
+</script>
+</body>
+</html>

@@ -358,6 +358,8 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 - [ ] `P5-03` Förderstrecken zwischen Gebäuden
 - [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
 - [ ] `P5-05` Zweites Waldgebiet mit neuer Baumart
+  - Drei Entwürfe liegen bereit, noch nichts gewählt: `docs/entwuerfe/baumarten/index.html`
+    (Original https://claude.ai/artifact/17pBG8bA3ccSdx6WeVXAXq). Empfehlung: B, Arten nach Zonen.
 - [ ] `P5-06` Weihnachts-Optik für Upgrades: Lichterketten, Zuckerstangen, Geschenke
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
