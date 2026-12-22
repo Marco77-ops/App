@@ -85,6 +85,11 @@ var near_sled := false
 var buildings: Array[Dictionary] = []
 ## Sekunden bis zum nächsten Zahltag der Elfen. Wie viele es sind, steht als "elves" bei jeder Hütte.
 var wage_left: float = Balance.ELF["payday"]
+## true, sobald die Elfen Holz für ihren ersten Lohn abgeliefert haben. Vorher läuft die Lohnuhr nicht: Eine
+## Eiche dauert länger als eine Minute, und ohne Geld säßen sonst alle in der Pause, bevor sie etwas verdienen.
+var wages_started := false
+## Was das Holz bis dahin wert ist, zum Preis der Stämme.
+var first_wood := 0
 ## true, solange das Geld für den Lohn fehlt. Dann arbeitet kein Elf, es geht aber auch keiner.
 var elves_paused := false
 ## Was die Elfen je Hütte gerade aufhält: "idle" (Revier leer) und "waiting" (so viele stehen am Polter an).
@@ -613,15 +618,25 @@ func move_flag(hut: int, at: Vector3) -> bool:
 func deliver_from_elf(count: int, kinds := {}) -> int:
 	var storage := elf_storage()
 	var brought := {"logs": count, "logs_kinds": kinds, "boards": 0}
+	var worth := Wood.value(brought, "logs", "log_price")
 	if storage.is_empty():
 		money += roundi(Wood.value(brought, "logs", "log_price") * price_factor())
 		money += _count_for_order(brought)
 	else:
 		count = mini(count, FactorySim.input_capacity(storage) - storage["input"])
 		Wood.move(brought, "logs", storage, "input", count)
+		worth -= Wood.value(brought, "logs", "log_price")
 	if count > 0:
+		_count_first_wood(worth)
 		changed.emit()
 	return count
+
+
+func _count_first_wood(worth: int) -> void:
+	if wages_started:
+		return
+	first_wood += worth
+	wages_started = first_wood >= Crew.wages(Crew.count(buildings))
 
 
 ## Das Polter, in das die Elfen liefern, oder ein leeres Dictionary, solange es keins gibt.
@@ -632,11 +647,11 @@ func elf_storage() -> Dictionary:
 	return {}
 
 
-## Lässt die Lohnuhr weiterlaufen. Am Zahltag bekommen alle Elfen Geld oder, wenn es nicht reicht,
-## keiner. Dann machen alle Pause, und die Uhr steht, bis der Betrag da ist.
+## Lässt die Lohnuhr weiterlaufen, sobald die Elfen den ersten Lohn verdient haben. Am Zahltag bekommen alle
+## Elfen Geld oder, wenn es nicht reicht, keiner. Dann machen alle Pause, und die Uhr steht, bis der Betrag da ist.
 func tick_wages(seconds: float) -> void:
 	var elves := Crew.count(buildings)
-	if elves == 0 or in_main_menu:
+	if elves == 0 or in_main_menu or not wages_started:
 		return
 	if not elves_paused:
 		wage_left -= seconds
@@ -720,6 +735,8 @@ func new_game() -> void:
 	near_sled = false
 	buildings.clear()
 	wage_left = Balance.ELF["payday"]
+	wages_started = false
+	first_wood = 0
 	elves_paused = false
 	elf_status.clear()
 	truck = {}
@@ -758,6 +775,8 @@ func save_game() -> void:
 		"vehicle_boards": vehicle_boards,
 		"buildings": buildings,
 		"wage_left": wage_left,
+		"wages_started": wages_started,
+		"first_wood": first_wood,
 		"elves_paused": elves_paused,
 		"truck": TruckSim.to_save(truck),
 		"order": order,
@@ -818,6 +837,9 @@ func load_game() -> bool:
 	_load_buildings(data.get("buildings", []))
 	elf_status.clear()
 	elves_paused = bool(data.get("elves_paused", false))
+	# Ältere Spielstände kennen den Wert nicht. Dort lief die Uhr ab dem ersten Elf, also läuft sie weiter.
+	wages_started = bool(data.get("wages_started", Crew.count(buildings) > 0))
+	first_wood = maxi(0, int(data.get("first_wood", 0)))
 	# In der Pause steht die Uhr auf null, damit sofort bezahlt wird, wenn das Geld da ist.
 	wage_left = 0.0 if elves_paused else clampf(float(data.get("wage_left", Balance.ELF["payday"])), 0.0, Balance.ELF["payday"])
 	truck = TruckSim.from_save(data.get("truck", {}))

@@ -564,6 +564,10 @@ func _check_elves(main: Node, driver: Player) -> void:
 
 	GameState.wage_left = 0.1
 	await get_tree().create_timer(0.6).timeout
+	_check(GameState.money == 2 * Balance.ELF["wage"], "Vor dem ersten Holz kostet kein Elf Lohn")
+	# Ein Lager voll echtem Holz würde die Prüfungen danach stören, deshalb nur der Schalter.
+	GameState.wages_started = true
+	await get_tree().create_timer(0.6).timeout
 	_check(GameState.money == 0 and not GameState.elves_paused, "Am Zahltag geht der Lohn ab")
 	GameState.wage_left = 0.1
 	await get_tree().create_timer(0.6).timeout

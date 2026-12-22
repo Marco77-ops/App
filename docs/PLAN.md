@@ -350,9 +350,10 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - **Gebaut:** Ein Kettentest schaut im Prüfbefehl fünf Spielminuten lang nur zu. Dabei fiel auf: Stand der Spieler auf
     der Strecke, blieb der Holz-LKW für immer stehen. Jetzt fährt er nach drei Sekunden um ihn herum.
   - **Grenze:** Vier Elfen fällen in fünf Minuten rund 20 Bäume. Ist das Revier leer, muss der Spieler die Fahne nachsetzen.
-  - **Offen:** Mit 0 € und der Fahne bei den Eichen kann die Kette vor dem ersten Verkauf in der Lohn-Pause hängen bleiben.
+  - **Danach behoben:** Mit 0 € und der Fahne bei den Eichen blieb die Kette in der Lohn-Pause hängen. Jetzt läuft die
+    Lohnuhr erst, wenn das abgelieferte Holz den ersten Lohn deckt. Dafür geändert: `game_state.gd`.
   - Ein versetzbares Polter ist dafür nicht nötig, weite Wege machen die Kette nur langsamer.
-  - Geändert: `truck.gd`, `truck_sim.gd`, `flow_status.gd`, `check.sh`. `game_state.gd`, `main.gd`, `main.tscn` und
+  - Geändert: `truck.gd`, `truck_sim.gd`, `flow_status.gd`, `check.sh`. `main.gd`, `main.tscn` und
     `project.godot` sind unberührt.
   - Fertig, wenn:
     - [x] Der Spieler kann fünf Minuten zuschauen, und das Geld steigt trotz Lohn (`chain_test.gd`)

@@ -26,6 +26,7 @@ einem Commit und lässt sich als Ganzes zurücknehmen.
 3. An der Hütte stellt **E** einen Elf ein. Der Preis steht im Hinweis. Ist die Hütte voll, versetzt **E** dort die Fahne (`P4-01`).
 4. Elfen ohne Arbeit stehen vor ihrer Hütte. Das Schild zeigt, wie viele es sind und was sie pro Minute kosten.
 5. Einmal pro Minute ist Zahltag für alle Elfen zusammen. Neben dem Kontostand steigt kurz der Betrag auf.
+   Die Uhr dafür läuft erst, wenn die Elfen Holz für ihren ersten Lohn abgeliefert haben.
 6. Reicht das Geld nicht für alle, machen alle Pause: Sie sitzen auf dem Baumstamm, die Lampe der Hütte wird
    rot, und die Meldung sagt, warum. Sobald der Betrag auf dem Konto ist, wird er abgezogen, und es geht weiter.
 
@@ -52,6 +53,9 @@ einem Commit und lässt sich als Ganzes zurücknehmen.
 5. **Während der Pause läuft keine Uhr.** Schulden sammeln sich nicht an, offen ist immer nur ein Zahltag.
 6. **Die Hütte war kein "Nächstes Ziel"**, solange Elfen nichts taten. Seit `P4-01` schlägt das Spiel sie vor.
 7. **Entlassen geht nicht.** Falls das gewünscht ist, eigene kleine Aufgabe.
+8. **Der erste Lohn kommt erst nach dem ersten Holz** (22.12.2026, mit `P4-06`). Die Uhr startet, wenn das abgelieferte
+   Holz zum Preis der Stämme so viel wert ist wie ein Zahltag für alle Elfen. Vorher startete sie beim Einstellen.
+   Höhe des Lohns und Pause sind gleich geblieben. Warum: `erste-kette.md`.
 
 ## Regeln und Sonderfälle
 
@@ -59,20 +63,22 @@ Jede Zeile ist ein Unit-Test in `test_crew.gd`.
 
 - Eine neue Hütte ist leer. Einstellen zieht den Preis ab und belegt einen Platz.
 - Kein Einstellen ohne Geld, ohne Platz oder an einem anderen Gebäude.
-- Ohne Elfen läuft keine Uhr. Der erste Elf startet eine volle Minute.
+- Ohne Elfen läuft keine Uhr. Sie startet mit einer vollen Minute, sobald das erste Holz den Lohn aller Elfen deckt.
+  Lieferungen zählen zusammen, wertvolles Holz zählt mehr, und was nicht mehr ins Polter passt, zählt nicht.
+- Läuft die Uhr einmal, halten neue Elfen sie nicht mehr an.
 - Am Zahltag zahlt der Spieler für alle Elfen in allen Hütten. Der Kontostand wird nie negativ.
 - Genau passendes Geld reicht.
 - Fehlt Geld, bleibt es auf dem Konto, alle machen Pause, und kein Elf verschwindet.
 - Ist der Betrag wieder da, wird er einmal abgezogen, und die nächste volle Minute beginnt.
 - Im Hauptmenü läuft keine Uhr, sonst kostete das Nachdenken dort Lohn.
 - Elfen, Uhr und Pause stehen im Spielstand. Ein alter Spielstand ohne Elfen lädt wie bisher, zu viele Elfen
-  werden auf die Plätze gekürzt.
+  werden auf die Plätze gekürzt. In einem alten Spielstand mit Elfen läuft die Uhr weiter wie vorher.
 - Mehr als drei Hütten lassen sich nicht bauen.
 
 ## Technik
 
 - `scripts/sim/crew.gd` rechnet Elfen, Plätze und Lohn zusammen, ohne Szenen. `GameState` hält den Zustand:
-  `"elves"` je Hütte im Eintrag des Gebäudes, dazu `wage_left` und `elves_paused`.
+  `"elves"` je Hütte im Eintrag des Gebäudes, dazu `wage_left`, `elves_paused`, `wages_started` und `first_wood`.
 - `scripts/elf_hut.gd` ist das Gebäude, `scripts/elf_view.gd` die Figur.
 - Seit `P4-01` bewegt `scripts/elf_crew.gd` die Elfen. Sie arbeiten nur, wenn `GameState.elves_paused` falsch ist.
 

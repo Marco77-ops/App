@@ -100,7 +100,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz. Stehst du ihm im
   Weg, wartet er kurz und fährt dann um dich herum
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
-  ein. Jede Minute geht Lohn ab. Fehlt das Geld, machen alle Pause, bis es da ist
+  ein. Jede Minute geht Lohn ab, zum ersten Mal, wenn die Elfen genug Holz dafür gebracht haben. Fehlt
+  das Geld, machen alle Pause, bis es da ist
 - **Fahne der Elfen**: Im roten Kreis darum fällen die Elfen und bringen das Holz ins Polter, ohne Polter zur
   Zentrale. **E** an der Fahne oder an der vollen Hütte nimmt sie auf, **Linksklick** setzt sie
 - **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht

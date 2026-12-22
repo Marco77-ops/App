@@ -21,11 +21,13 @@ schaut fünf Minuten zu, und das Geld steigt, auch nach Abzug des Lohns.
 Seine Lampe zeigte dabei Grün, und eine Meldung gab es nicht. Nach drei Minuten fehlte das Geld für den Lohn, dann
 machten auch die Elfen Pause.
 
-**Offen, nicht geändert:** Fehlt schon am ersten Zahltag das Geld, machen alle Pause (E29). Meist kommt die Kette mit dem
-Holz, das schon unterwegs ist, von selbst wieder in Gang. In einem von fünf Läufen mit 0 € und der Fahne ganz außen
-blieb sie stehen: Dort stehen Eichen, an denen ein Elf 144 s fällt, der erste Lohn ist aber nach 60 s fällig. Dann muss
-der Spieler selbst etwas verkaufen. Die Meldung "Kein Geld für den Lohn" sagt das. Ob es so bleiben soll, entscheidet
-Alexandros.
+**Danach behoben:** Mit 0 € und der Fahne ganz außen blieb die Kette in einem von fünf Läufen für immer in der Pause
+stehen. Dort stehen Eichen, an denen ein Elf 144 s fällt, der erste Lohn war aber nach 60 s fällig. Jetzt läuft die
+Lohnuhr erst, wenn die Elfen Holz für ihren ersten Lohn abgeliefert haben. Nur "nach dem ersten Holz" reichte nicht:
+In einem von zehn Läufen kam zuerst eine einzelne Tanne an, die 36 € brachte, und vier Elfen kosten 40 €.
+
+**Bleibt so:** Fehlt später einmal das Geld, machen alle Pause (E29). Dann hilft das Holz, das schon unterwegs ist, oder
+der Spieler verkauft selbst etwas. Die Meldung "Kein Geld für den Lohn" sagt das.
 
 ## Messungen
 
@@ -40,6 +42,7 @@ Alle Beträge nach Lohn.
 | 12 Elfen, Sägewerk Stufe 3, Fahnen werden nachgesetzt | 20 min | 0 € auf 5.520 € |
 | 12 Elfen im äußeren Wald, Fahnen werden nachgesetzt | 20 min | 0 € auf 4.488 € |
 | 4 Elfen, Revier rund 95 m vom Polter | 10 min | 0 € auf 676 € |
+| 4 Elfen bei den Eichen, 20 verschiedene Welten, neue Lohnuhr | 10 min | 0 € auf 448 € bis 1.676 €, keine bleibt hängen |
 | 12 Elfen, Sägewerk Stufe 1 | 20 min | 0 € auf 3.468 €, das Sägewerk kommt nicht nach, und das Polter füllt sich |
 
 **Daraus folgt:**
@@ -61,6 +64,7 @@ Alle Beträge nach Lohn.
 2. **Drei Sekunden Wartezeit.**
 3. **Die neue Meldung "Du stehst im Weg".** Sie kommt nur, wenn es keinen Weg um den Spieler herum gibt.
 4. **Der Prüfbefehl hat eine vierte Stufe**, den Kettentest. Er dauert etwa 15 bis 40 Sekunden länger.
+5. **Die Lohnuhr startet erst mit dem ersten verdienten Lohn.** Regeln dazu in `elfenhuette.md`, eigener Commit.
 
 ## Regeln und Sonderfälle
 
@@ -73,7 +77,7 @@ Jede Zeile ist ein Unit-Test in `test_truck.gd` oder `test_flow_status.gd`, der 
 ## Nicht Teil dieser Aufgabe
 
 Versetzbares Polter. Fahnen, die von selbst weiterwandern. Neue Preise, Löhne oder eine andere
-Regel für die Pause.
+Regel für die Pause, wenn später das Geld ausgeht.
 
 ## Zurücknehmen
 

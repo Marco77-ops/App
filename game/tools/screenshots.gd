@@ -557,6 +557,7 @@ func _move_in(elves: int, money: int) -> bool:
 			building["elves"] = elves
 			GameState.money = money
 			GameState.wage_left = 0.2
+			GameState.wages_started = true
 			GameState.changed.emit()
 			_place_player(Vector3(28.4, 0.1, 10.6), Vector3(35.0, 0.0, 9.6))
 			_player().camera.rotation.x = -0.1
