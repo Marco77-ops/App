@@ -42,6 +42,7 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "schlitten_abgestellt", "setup": &"_shot_sled_parked"},
 	{"name": "ziel", "setup": &"_shot_goal"},
 	{"name": "ziel_kaufbar", "setup": &"_shot_goal_ready"},
+	{"name": "auftrag", "setup": &"_shot_order"},
 	{"name": "zahltag_summe", "setup": &"_shot_payout_sum"},
 	{"name": "zahltag", "setup": &"_shot_payout"},
 	{"name": "laden", "setup": &"_shot_shop"},
@@ -180,6 +181,7 @@ func _reset_game() -> void:
 	GameState.money = 0
 	GameState.carry_level = 0
 	GameState.hut_level = 0
+	GameState.order = {}
 	GameState.carrying = 0
 	GameState.sled_parked = false
 	GameState.sled_load = 0
@@ -736,6 +738,16 @@ func _shot_sled_parked() -> bool:
 func _shot_goal() -> bool:
 	_place_player(GameState.START_POSITION, Vector3.ZERO)
 	GameState.money = 45
+	GameState.changed.emit()
+	return true
+
+
+## Der laufende Auftrag auf der Tafel an der Zentrale und in der Anzeige.
+func _shot_order() -> bool:
+	_place_player(Vector3(-1.6, 0.1, 9.0), Vector3(-2.2, 0.0, 0.0))
+	GameState.money = 45
+	GameState.tool_level = 1
+	GameState.order = {"kind": "birch", "count": 30, "parts": 48}
 	GameState.changed.emit()
 	return true
 

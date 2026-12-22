@@ -27,6 +27,8 @@ signal building_placed(index: int)
 signal wages_paid(amount: int)
 ## Ein Gebäude hat einen Durchgang fertig (zum Beispiel einen Stamm zersägt).
 signal building_worked
+## Ein Auftrag der Zentrale ist erfüllt, der Bonus ist schon gebucht.
+signal order_done(bonus: int)
 
 const SAVE_VERSION := 1
 ## Namenszusatz für die Kopie eines Spielstands, den diese Fassung nicht lesen kann.
@@ -90,6 +92,9 @@ var elves_paused := false
 var elf_status := {}
 ## Holz-LKW samt Ladeplatz, leer heißt: noch keiner gekauft. Die Felder stehen in sim/truck_sim.gd.
 var truck := {}
+## Der laufende Auftrag der Zentrale (siehe sim/orders.gd), leer heißt: keiner. Dazu, wie viele schon erfüllt sind.
+var order := {}
+var orders_done := 0
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
 var building_hint := ""
 ## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
@@ -258,10 +263,28 @@ func _sell(holder: Variant, logs_key: String, logs: int, boards_key: String) -> 
 	Wood.move(holder, logs_key, goods, "logs", logs)
 	Wood.move(holder, boards_key, goods, "boards", boards)
 	var earned := roundi((Wood.value(goods, "logs", "log_price") + Wood.value(goods, "boards", "board_price")) * price_factor())
+	earned += _count_for_order(goods)
 	money += earned
 	sold.emit(earned)
 	payout.emit(earned, logs + boards)
 	return true
+
+
+## Rechnet verkauftes Holz auf den Auftrag an und gibt den Bonus zurück, falls er damit erfüllt ist. Dann hängt sofort
+## der nächste da.
+func _count_for_order(goods: Dictionary) -> int:
+	if not Orders.deliver(order, Wood.tally(goods, "logs"), Wood.tally(goods, "boards")):
+		return 0
+	var bonus := Orders.bonus(order, price_factor())
+	orders_done += 1
+	_new_order(order["kind"])
+	order_done.emit(bonus)
+	toast.emit(tr("TOAST_ORDER_DONE") % ShopModel.thousands(bonus))
+	return bonus
+
+
+func _new_order(last := "") -> void:
+	order = Orders.next(orders_done, last, tool_level, ForestPlan.standing(world_seed, felled), world_seed)
 
 
 func buy_tool() -> void:
@@ -270,6 +293,8 @@ func buy_tool() -> void:
 		return
 	money -= item["cost"]
 	tool_level += 1
+	if order.is_empty():
+		_new_order()
 	bought.emit(item["name"])
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(item["name"]))
 	changed.emit()
@@ -506,9 +531,10 @@ func move_flag(hut: int, at: Vector3) -> bool:
 ## waren. "kinds" sagt, welche Arten er trägt. Hier gibt es keinen Zahltag, er käme sonst alle paar Sekunden.
 func deliver_from_elf(count: int, kinds := {}) -> int:
 	var storage := elf_storage()
-	var brought := {"logs": count, "logs_kinds": kinds}
+	var brought := {"logs": count, "logs_kinds": kinds, "boards": 0}
 	if storage.is_empty():
 		money += roundi(Wood.value(brought, "logs", "log_price") * price_factor())
+		money += _count_for_order(brought)
 	else:
 		count = mini(count, FactorySim.input_capacity(storage) - storage["input"])
 		Wood.move(brought, "logs", storage, "input", count)
@@ -616,6 +642,8 @@ func new_game() -> void:
 	elves_paused = false
 	elf_status.clear()
 	truck = {}
+	order = {}
+	orders_done = 0
 	building_hint = ""
 	build_mode = false
 	felled.clear()
@@ -651,6 +679,8 @@ func save_game() -> void:
 		"wage_left": wage_left,
 		"elves_paused": elves_paused,
 		"truck": TruckSim.to_save(truck),
+		"order": order,
+		"orders_done": orders_done,
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
@@ -710,6 +740,11 @@ func load_game() -> bool:
 	# In der Pause steht die Uhr auf null, damit sofort bezahlt wird, wenn das Geld da ist.
 	wage_left = 0.0 if elves_paused else clampf(float(data.get("wage_left", Balance.ELF["payday"])), 0.0, Balance.ELF["payday"])
 	truck = TruckSim.from_save(data.get("truck", {}))
+	orders_done = maxi(0, int(data.get("orders_done", 0)))
+	order = Orders.from_save(data.get("order"))
+	# Steht kein Baum der verlangten Art mehr, könnte den Auftrag niemand mehr erfüllen.
+	if order.is_empty() or not ForestPlan.standing(world_seed, felled).has(order["kind"]):
+		_new_order()
 	building_hint = ""
 	build_mode = false
 	changed.emit()

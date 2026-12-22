@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise,
-## dazu das nächste Ziel (goal_view.gd), der Zahltag beim Verkauf (payout_view.gd) und die Meldung,
-## wenn etwas steht (alert_view.gd).
+## dazu das nächste Ziel (goal_view.gd), der Auftrag (order_view.gd), der Zahltag beim Verkauf (payout_view.gd)
+## und die Meldung, wenn etwas steht (alert_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
 ## So lange fällt der abgezogene Lohn neben dem Kontostand.
@@ -15,6 +15,7 @@ var _tree_bar: ProgressBar
 var _tree_name: Label
 var _toast_time := 0.0
 var _goal: GoalView
+var _order: OrderView
 var _payout: PayoutView
 var _alert: AlertView
 
@@ -60,6 +61,8 @@ func _ready() -> void:
 
 	_goal = GoalView.new()
 	add_child(_goal)
+	_order = OrderView.new()
+	add_child(_order)
 	_alert = AlertView.new()
 	add_child(_alert)
 	_payout = PayoutView.new()
@@ -120,7 +123,10 @@ func _refresh() -> void:
 	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
 	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)
 	_goal.show_money(shown_money)
-	_alert.below = _goal.position.y + (_goal.get_combined_minimum_size().y if _goal.visible else 0.0)
+	var below := _goal.position.y + (_goal.get_combined_minimum_size().y + 6.0 if _goal.visible else 0.0)
+	_order.position = Vector2(_stats.position.x + 9.0, below)
+	_order.refresh()
+	_alert.below = below + (_order.get_combined_minimum_size().y if _order.visible else 0.0)
 
 
 ## Der Lohn fällt neben dem Kontostand herunter, ohne Ton, weil er jede Minute kommt.

@@ -8,6 +8,12 @@ class_name ForestPlan
 ## deshalb immer ans Ende der Liste und nur außerhalb des Waldes, den es schon gab.
 
 
+## Die Arten aus dem zuletzt gerechneten Plan samt Startwert. Den Plan neu zu rechnen dauert mehrere Bilder lang, und
+## mitten im Spiel wird nur nach den Arten gefragt.
+static var _last_seed := 0
+static var _last_kinds: Array[String] = []
+
+
 ## Alle Bäume der Welt in der Reihenfolge, in der sie gepflanzt werden. Die Stelle in der Liste
 ## ist die Nummer des Baums. Je Baum: "spot" (Ort als Vector2 aus x und z), "size", "shape"
 ## (Zufallszahl, aus der die Ansicht eine Baumform wählt), "golden" und "kind" (Baumart aus Balance.TREE_KINDS).
@@ -22,6 +28,10 @@ static func trees(world_seed: int) -> Array[Dictionary]:
 	_plant(plan, taken, Balance.CORE_TREE_COUNT, Balance.CORE_SIZE, 0.0, rng, gold_rng)
 	_plant(plan, taken, Balance.TREE_COUNT, Balance.WORLD_SIZE, Balance.CORE_SIZE, rng, gold_rng)
 	_choose_kinds(plan, world_seed)
+	_last_seed = world_seed
+	_last_kinds.clear()
+	for tree in plan:
+		_last_kinds.append(tree["kind"])
 	return plan
 
 
@@ -116,6 +126,21 @@ static func _has_room(taken: Dictionary, spot: Vector2) -> bool:
 				if spot.distance_to(other) < Balance.MIN_TREE_DISTANCE:
 					return false
 	return true
+
+
+## Wie viele Stämme je Baumart noch im Wald stehen.
+static func standing(world_seed: int, felled: Array[int]) -> Dictionary:
+	var gone := {}
+	for index in felled:
+		gone[index] = true
+	var logs := {}
+	if _last_seed != world_seed or _last_kinds.is_empty():
+		trees(world_seed)
+	for index in _last_kinds.size():
+		if not gone.has(index):
+			var kind := _last_kinds[index]
+			logs[kind] = logs.get(kind, 0) + Balance.TREE_KINDS[kind]["logs"]
+	return logs
 
 
 ## Die Nummern der Bäume, die einem Punkt am nächsten stehen, der nächste zuerst.

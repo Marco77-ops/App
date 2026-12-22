@@ -54,6 +54,7 @@ func _ready() -> void:
 	GameState.log_picked.connect(func() -> void: play(&"pickup"))
 	# Den Verkaufston spielt payout_view.gd am Ende der Abrechnung.
 	GameState.bought.connect(func(_item: String) -> void: play(&"buy"))
+	GameState.order_done.connect(func(_bonus: int) -> void: play(&"goal", -6.0, 0.0))
 	GameState.impact.connect(func(at: Vector3, strength: float) -> void:
 		play_at(&"thud", at, lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
 

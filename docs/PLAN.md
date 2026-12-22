@@ -369,7 +369,14 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
     - [x] Unit-Tests (`test_forest_kinds.gd`, `test_wood.gd`, `test_wood_chain.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-06` Weihnachts-Optik für Upgrades: Lichterketten, Zuckerstangen, Geschenke
-- [ ] `P5-07` Aufträge an der Zentrale: Immer eine Holzart ist gerade mehr wert (E31)
+- [x] `P5-07` Aufträge an der Zentrale: Immer eine Holzart ist gerade mehr wert (E31). Spec: `docs/specs/auftraege.md`.
+  - **Gebaut:** Ab der Handsäge hängt immer ein Auftrag da, auf einer Tafel an der Zentrale und als Zeile in der Anzeige.
+    Verkauftes Holz zählt von selbst, auch vom LKW und von den Elfen, auch als Bretter. Am Ende kommt ein Bonus.
+  - **Zu prüfen:** Mit dem Bonus geht der Anfang ab der Handsäge schneller als in `balance-anfang.md` gerechnet.
+  - Geändert: `game_state.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_orders.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31)
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei

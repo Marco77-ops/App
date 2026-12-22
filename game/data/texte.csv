@@ -115,3 +115,7 @@ TREE_FIR,Tanne
 TREE_BIRCH,Birke
 TREE_PINE,Kiefer
 TREE_OAK,Eiche
+HUD_ORDER,"Auftrag: %d / %d %s, +%s €"
+TOAST_ORDER_DONE,Auftrag erfüllt: +%s €
+BUILDING_BOARD_TITLE,Auftrag
+BUILDING_BOARD_WANTS,"%s, +%s €"

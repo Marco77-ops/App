@@ -18,19 +18,23 @@ const BOARDS_PER_SLOT := 4
 ## Baumarten (docs/specs/baumarten.md), von der Mitte nach außen. Alle Zahlen dürfen sich ändern, Spielstände bleiben
 ## gültig. "hp" ist die Härte, "logs" die Stämme je Baum, die Preise gelten je Stamm und je Brett. "from" ist der Abstand
 ## zur Mitte in Metern, ab dem die Art die häufigste ist, "stray" ihr Gewicht unter den Bäumen, die überall stehen.
+## Ab der Werkzeugstufe "order_from" darf ein Auftrag die Art verlangen.
 const TREE_KINDS := {
 	"fir": {
 		"name": "TREE_FIR", "hp": TREE_HP, "logs": LOGS_PER_TREE, "log_price": LOG_PRICE, "board_price": BOARD_PRICE,
-		"from": 0.0, "stray": 4.0,
+		"from": 0.0, "stray": 4.0, "order_from": 1,
 	},
 	"birch": {
 		"name": "TREE_BIRCH", "hp": 90.0, "logs": 3, "log_price": 8, "board_price": 5, "from": 72.0, "stray": 4.0,
+		"order_from": 1,
 	},
 	"pine": {
 		"name": "TREE_PINE", "hp": 150.0, "logs": 6, "log_price": 6, "board_price": 4, "from": 97.0, "stray": 3.0,
+		"order_from": 1,
 	},
 	"oak": {
 		"name": "TREE_OAK", "hp": 480.0, "logs": 4, "log_price": 25, "board_price": 15, "from": 120.0, "stray": 1.0,
+		"order_from": 2,
 	},
 }
 ## Wie weich die Gegenden ineinander übergehen: Um bis zu so viele Meter schlängelt sich die Grenze, um bis zu so viele
@@ -38,6 +42,14 @@ const TREE_KINDS := {
 const KIND_WOBBLE := 12.0
 const KIND_BLUR := 9.0
 const KIND_STRAYS := 0.2
+
+## Aufträge an der Zentrale (docs/specs/auftraege.md): ab welcher Werkzeugstufe es sie gibt, wie viele Stämme der erste,
+## zweite, dritte ... verlangt, wie hoch der Bonus ist (1.0 heißt: noch einmal der rohe Wert der Stämme) und wievielmal so
+## viel von der Art noch im Wald stehen muss.
+const ORDER_FROM_TOOL := 1
+const ORDER_SIZES: Array[int] = [6, 12, 20, 30, 45, 60]
+const ORDER_BONUS := 1.0
+const ORDER_RESERVE := 2
 
 ## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
 ## und Mindestabstand zwischen zwei Bäumen (docs/specs/grosser-wald.md).
