@@ -12,10 +12,13 @@ const LOGS_PER_TREE := 3
 const TREE_HP := 60.0
 
 ## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
-## und Mindestabstand zwischen zwei Bäumen. Gemessen läuft die Darstellung auch mit
-## 2.000 Bäumen auf 340 Metern flüssig (siehe docs/PLAN.md, P2-10).
-const TREE_COUNT := 380
-const WORLD_SIZE := 150.0
+## und Mindestabstand zwischen zwei Bäumen (docs/specs/grosser-wald.md).
+const TREE_COUNT := 2000
+const WORLD_SIZE := 280.0
+## Der innere Wald, so groß wie die ganze Welt vor P4-11. Alte Spielstände hängen daran, deshalb diese
+## beiden Zahlen nicht ändern. Alle übrigen Bäume stehen außen herum.
+const CORE_TREE_COUNT := 380
+const CORE_SIZE := 150.0
 const CLEARING_RADIUS := 13.0
 const MIN_TREE_DISTANCE := 2.3
 
@@ -107,7 +110,7 @@ const BUILD_DISTANCE_BUILDING := 12.0
 const BUILD_DISTANCE_HUT := 14.0
 
 ## Goldene Tanne: ein seltener Fund mit Sofort-Bonus. Jede Tanne im Wald ist mit dieser Chance
-## golden, egal wo sie steht. Bei 380 Bäumen sind das im Schnitt etwa elf.
+## golden, egal wo sie steht. Bei 2.000 Bäumen sind das im Schnitt etwa sechzig.
 const GOLD_TREE_CHANCE := 0.03
 const GOLD_TREE_BONUS := 50
 

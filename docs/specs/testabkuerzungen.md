@@ -60,7 +60,7 @@ Fertige Spielstände (`PRESETS`). Gefällt sind immer die Bäume, die der Zentra
 | Transport | Großer Schlitten | Großer Schlitten und Rückewagen |
 | Zentrale | Stufe 1 | Stufe 3 |
 | Sägewerk | keins | Stufe 2, mit 20 Stämmen und 40 Brettern |
-| Gefällte Bäume | 190 von 380 | 250 von 380 |
+| Gefällte Bäume | 190 von 2.000 | 250 von 2.000 |
 
 Die Werte sind geschätzt. Anhaltspunkt für Stunde eins ist `docs/specs/balance-anfang.md`: Die
 Kettensäge ist nach 35 Minuten erreichbar, bis alle Werkzeuge und Schlitten gekauft sind, fallen 184 Bäume.

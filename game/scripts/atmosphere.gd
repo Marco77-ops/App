@@ -5,19 +5,23 @@ class_name Atmosphere
 static var current: StringName = Moods.DEFAULT
 
 
+static func preset(mood: StringName = current) -> Dictionary:
+	return Moods.PRESETS.get(mood, Moods.PRESETS[Moods.DEFAULT])
+
+
 static func apply(environment: Environment, sun: DirectionalLight3D, mood: StringName = current) -> void:
-	var preset: Dictionary = Moods.PRESETS.get(mood, Moods.PRESETS[Moods.DEFAULT])
-	sun.rotation_degrees = Vector3(-preset["sun_height"], preset["sun_turn"], 0.0)
-	sun.light_color = preset["sun_color"]
-	sun.light_energy = preset["sun_energy"]
+	var values := preset(mood)
+	sun.rotation_degrees = Vector3(-values["sun_height"], values["sun_turn"], 0.0)
+	sun.light_color = values["sun_color"]
+	sun.light_energy = values["sun_energy"]
 
 	var sky := environment.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = preset["sky_top"]
-	sky.sky_horizon_color = preset["sky_horizon"]
-	sky.ground_horizon_color = preset["sky_horizon"]
-	sky.ground_bottom_color = preset["sky_horizon"]
+	sky.sky_top_color = values["sky_top"]
+	sky.sky_horizon_color = values["sky_horizon"]
+	sky.ground_horizon_color = values["sky_horizon"]
+	sky.ground_bottom_color = values["sky_horizon"]
 
-	environment.ambient_light_color = preset["ambient_color"]
-	environment.ambient_light_energy = preset["ambient_energy"]
-	environment.fog_light_color = preset["fog_color"]
-	environment.fog_density = preset["fog_density"]
+	environment.ambient_light_color = values["ambient_color"]
+	environment.ambient_light_energy = values["ambient_energy"]
+	environment.fog_light_color = values["fog_color"]
+	environment.fog_density = values["fog_density"]

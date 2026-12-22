@@ -92,7 +92,7 @@ das Fällen von Hand sich nicht gut anfühlt, hilft später keine Fabrik.
     Schatten auf 60 m rund 11,5 ms (ohne Schatten 4,5 ms). Das Ziel von 16,6 ms ist damit erreicht.
   - Nicht gemessen: Vollbild in höherer Auflösung und die Rechenzeit der Physik. Wird es dort eng,
     ist der nächste Schritt, ferne Bäume als MultiMesh zu zeichnen.
-  - Der Wald bleibt bei 380 Bäumen. Größe und Anzahl stehen in `game/data/balance.gd`.
+  - Seit `P4-11` stehen 2.000 Bäume. Größe und Anzahl stehen in `game/data/balance.gd`.
 
 Fertig, wenn: Ein neuer Spieler versteht ohne Erklärung, was zu tun ist, kauft
 innerhalb von zehn Minuten die Axt und will weiterspielen. Spielstand übersteht
@@ -278,7 +278,7 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - **Übersicht neu angesehen:** Neue Meldungen für ein leeres Revier und für ein volles Polter, vor dem Elfen
     warten. Holt der LKW dort ab, ist ein volles Polter nur noch gelb. Fehlendes Holz bleibt still.
   - **Für `P4-06`:** Der Wald wächst nicht nach. Im Probelauf fällten zwölf Elfen rund zwölf Bäume je Minute,
-    dann sind die 380 Bäume nach gut einer halben Stunde weg.
+    dann waren die 380 Bäume nach gut einer halben Stunde weg. Gelöst mit `P4-11`.
   - Geändert: `game_state.gd` (Fahne, Abgabe der Elfen, Spielstand), dazu `truck_route.gd` (Raster für Elfen
     mitbenutzbar). `main.gd`, `main.tscn` und `project.godot` sind unberührt.
   - Fertig, wenn:
@@ -334,6 +334,16 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
     sind unberührt.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_flow_status.gd`, `test_waypoint.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
+- [x] `P4-11` Großer Wald: 2.000 statt 380 Bäume (E30). Spec mit Zahlen, Messungen und allem, was ohne Rückfrage
+  entschieden wurde: `docs/specs/grosser-wald.md`.
+  - **Gebaut:** Der alte Wald steht unverändert in der Mitte, 1.620 Bäume kommen dichter außen herum dazu. Die Welt ist
+    280 m breit. Bestehende Spielstände laden weiter, gefällte Bäume bleiben gefällt.
+  - **Für `P4-06`:** Im äußeren Wald sind die Wege zum Polter lang, und es lässt sich nicht versetzen. Reviere sind nach
+    einigen Minuten leer, dann muss der Spieler die Fahne nachsetzen.
+  - Geändert: `main.tscn` (nur die Größe des Bodens). `game_state.gd`, `main.gd` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_forest_plan.gd`, `test_scenery.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)

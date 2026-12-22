@@ -27,7 +27,7 @@ fog_light_color = Color(0.8, 0.87, 0.94, 1)
 fog_density = 0.006
 
 [sub_resource type="PlaneMesh" id="ground_mesh"]
-size = Vector2(500, 500)
+size = Vector2(1200, 1200)
 
 [sub_resource type="StandardMaterial3D" id="mat_snow"]
 albedo_color = Color(0.96, 0.97, 0.99, 1)

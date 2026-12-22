@@ -33,6 +33,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "einstellungen", "setup": &"_shot_settings", "menu": true},
 	{"name": "start_zentrale", "setup": &"_shot_start"},
 	{"name": "wald", "setup": &"_shot_forest"},
+	{"name": "wald_aussen", "setup": &"_shot_outer_forest"},
+	{"name": "wald_ecke", "setup": &"_shot_forest_corner"},
 	{"name": "tragen", "setup": &"_shot_carrying"},
 	{"name": "schlitten_abgestellt", "setup": &"_shot_sled_parked"},
 	{"name": "ziel", "setup": &"_shot_goal"},
@@ -253,6 +255,19 @@ func _shot_forest() -> bool:
 	# Vom Baum aus ein Stück Richtung Lichtung zurücktreten und ihn ansehen.
 	var back := (Vector3.ZERO - tree.global_position).normalized() * 4.0
 	_place_player(tree.global_position + back + Vector3.UP * 0.1, tree.global_position)
+	return true
+
+
+## Mitten im neuen, dichteren Wald außen herum.
+func _shot_outer_forest() -> bool:
+	_place_player(Vector3(100.0, 0.1, 20.0), Vector3(130.0, 0.0, -20.0))
+	return true
+
+
+## Ganz am Ende der Welt, Blick über die Ecke hinaus: Hier zeigt sich, ob die Berge weit genug weg stehen.
+func _shot_forest_corner() -> bool:
+	var corner := Balance.WORLD_SIZE / 2.0
+	_place_player(Vector3(corner - 25.0, 0.1, corner - 25.0), Vector3(corner, 0.0, corner))
 	return true
 
 

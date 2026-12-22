@@ -45,7 +45,7 @@ Werte aus dem Entwurf. Nach 10 € Lohn bleibt also immer etwas übrig, aber wei
 
 Probelauf im Zeitraffer (zwölf Elfen, drei Reviere, ohne Polter, sechs Spielminuten): 61 Bäume, 183 Stämme, 915 €.
 Kein Stamm ging verloren, kein Elf blieb hängen. Bei rund zwölf Bäumen je Minute ist der ganze Wald nach gut einer
-halben Stunde weg, denn er wächst nicht nach.
+halben Stunde weg, denn er wächst nicht nach. (Stand mit 380 Bäumen, seit `P4-11` sind es 2.000.)
 
 ## Aussehen, Animation, Ton
 

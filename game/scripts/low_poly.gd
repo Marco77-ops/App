@@ -100,6 +100,21 @@ static func mountain() -> ArrayMesh:
 	return _cache["mountain"]
 
 
+## Material für Berge weit hinter dem Wald. Der echte Nebel würde sie dort ganz verschlucken. Hier ist er
+## eingerechnet, als stünden sie nur "distance" Meter weg, dafür nimmt das Material keinen echten Nebel an.
+static func hazy_material(fog_color: Color, fog_density: float, distance: float) -> StandardMaterial3D:
+	var clear := exp(-distance * fog_density)
+	var material := StandardMaterial3D.new()
+	material.vertex_color_use_as_albedo = true
+	material.roughness = 1.0
+	material.disable_fog = true
+	material.albedo_color = Color(clear, clear, clear).linear_to_srgb()
+	material.emission_enabled = true
+	material.emission = fog_color
+	material.emission_energy_multiplier = 1.0 - clear
+	return material
+
+
 static func _build_fir(shape: Dictionary) -> ArrayMesh:
 	var tool := _begin()
 	var trunk_height: float = shape["trunk"]
