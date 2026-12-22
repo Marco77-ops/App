@@ -367,7 +367,18 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 ## Phase 5: Fabrik, Story und Welt
 
 - [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten
-- [ ] `P5-02` Harvester und Skidder
+- [x] `P5-02` Harvester und Skidder (E33 bis E36). Spec: `docs/specs/maschinen.md`. Entwürfe: `docs/entwuerfe/maschinen/`.
+  - **Gebaut:** Der Harvester fällt mit einem Klick und legt die Stämme als Bündel ab, der Skidder zieht ein ganzes Bündel
+    ins Polter. Ein Elf aus einer Hütte kann den Harvester im Revier seiner Fahne fahren.
+  - **Vorläufig (E34):** die Rolle des Skidders neben dem Rückewagen, Alexandros denkt noch darüber nach. Sie hängt nur an
+    `SKIDDER` in `balance.gd`.
+  - **Für neue Fahrzeuge:** Was der Spieler selbst fährt, erbt von `Drivable`. LKW und Elfen weichen allem in der Gruppe
+    "drivable" aus, "vehicle" ist nur der Rückewagen.
+  - Stämme am Boden stehen jetzt im Spielstand.
+  - Geändert: `game_state.gd`, `main.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_machines.gd`, `test_harvester_sim.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-03` Förderstrecken zwischen Gebäuden
 - [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
 - [x] `P5-05` Baumarten: Tanne, Birke, Kiefer und Eiche in weichen Gegenden (E31). Spec: `docs/specs/baumarten.md`.

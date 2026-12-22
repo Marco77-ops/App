@@ -90,6 +90,31 @@ const VEHICLE := {
 ## Hier steht der Rückewagen nach dem Kauf, links neben der Zentrale.
 const VEHICLE_START := Vector3(-10.0, 0.0, 2.0)
 
+## Harvester (docs/specs/maschinen.md). Fahrwerte wie beim Rückewagen. "reach" ist die Reichweite des Krans in Metern, "aim"
+## der Winkel neben der Blickrichtung in Grad, in dem noch ein Baum gewählt wird.
+const HARVESTER := {
+	"name": "VEHICLE_HARVESTER", "cost": 12000, "start": Vector3(-7.5, 0.0, -6.0),
+	"speed": 9.0, "reverse_speed": 4.0, "acceleration": 6.0, "brake": 16.0, "turn": 70.0,
+	"reach": 10.0, "aim": 25.0,
+	# Sekunden: greifen, eine Tanne durchsägen (hartes Holz dauert länger), kippen, entasten je Stamm.
+	"grab_seconds": 0.4, "saw_seconds": 0.4, "tip_seconds": 0.6, "limb_seconds": 0.25,
+	# So viele Stämme liegen auf einem Bündel.
+	"bundle": 20,
+	# Mit einem Elf am Steuer: Meter pro Sekunde, Sekunden Pause nach jedem Baum, und wie lange er auf jemanden im Weg wartet.
+	"elf_speed": 3.0, "elf_pause": 4.0, "elf_patience": 3.0,
+}
+## Skidder. Was er kann und wofür er gut ist, hängt nur an diesen Zahlen (E34 ist vorläufig). "grab_reach" gilt ab dem
+## Greifer am Heck, "storage_reach" ab der Mitte der Maschine bis zur Mitte des Polters.
+const SKIDDER := {
+	"name": "VEHICLE_SKIDDER", "cost": 5000, "start": Vector3(7.5, 0.0, -6.0), "capacity": 20,
+	"speed": 10.0, "loaded_speed": 7.0, "reverse_speed": 4.0, "acceleration": 7.0, "brake": 16.0, "turn": 80.0,
+	"grab_reach": 5.0, "grab_seconds": 2.0, "drop_seconds": 1.0, "storage_reach": 11.0,
+}
+## Alle Maschinen unter dem Namen, unter dem sie im Spielstand stehen.
+const MACHINES := {"harvester": HARVESTER, "skidder": SKIDDER}
+## So viele Stämme am Boden merkt sich der Spielstand höchstens.
+const LYING_MOST := 600
+
 ## Holz-LKW mit festem Ladeplatz (docs/specs/holz-lkw.md). "logs" und "boards" sind getrennte Plätze.
 const TRUCK := {
 	"name": "VEHICLE_TRUCK", "cost": 3500, "logs": 60, "boards": 240,

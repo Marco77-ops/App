@@ -110,6 +110,8 @@ func _refresh() -> void:
 	]
 	if GameState.has_vehicle:
 		_stats.text += "\n" + tr("HUD_VEHICLE") % [GameState.vehicle_used(), Balance.VEHICLE["capacity"]]
+	if GameState.has_machine("skidder"):
+		_stats.text += "\n" + tr("HUD_SKIDDER") % [GameState.machines["skidder"]["logs"], Balance.SKIDDER["capacity"]]
 	if GameState.sled_parked:
 		_stats.text += "\n" + tr("HUD_SLED_PARKED") % [GameState.sled_used(), GameState.sled_capacity()]
 	var boards := GameState.carrying_boards + GameState.vehicle_boards + GameState.sled_boards
@@ -151,14 +153,12 @@ func _hint_text(aiming_at_tree: bool) -> String:
 		return ""
 	if GameState.build_mode:
 		return tr(GameState.build_hint)
-	if GameState.driving:
-		return tr("HUD_HINT_DRIVE")
+	if GameState.driving and Drivable.driven != null:
+		return tr(Drivable.driven.hint())
 	if GameState.building_hint != "":
 		return tr(GameState.building_hint)
-	if GameState.near_vehicle:
-		if GameState.carry_used() > 0 and GameState.vehicle_used() < Balance.VEHICLE["capacity"]:
-			return tr("HUD_HINT_LOAD")
-		return tr("HUD_HINT_ENTER")
+	if GameState.near_vehicle and Drivable.near != null:
+		return tr(Drivable.near.hint())
 	if GameState.near_sled:
 		# Steht der Schlitten im Ring, gelten beide Tasten. Dann stehen beide Hinweise da.
 		var take := tr("HUD_HINT_SLED_TAKE")

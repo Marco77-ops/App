@@ -8,5 +8,5 @@ Release danach (E17). Eintragen: Nein, oder Ja mit dem Namen des Werkzeugs.
 
 | Was | Wo im Repo | Quelle | Lizenz | Mit KI erzeugt? |
 |-----|-----------|--------|--------|-----------------|
-| Icons im Laden und in der Anzeige (17 SVG: Werkzeuge, Schlitten, Rückewagen, Holz-LKW, Gebäude, Elfenhütte, Münze, Haken, Schloss, Auftrag) | `game/assets/icons/` | Für dieses Spiel gezeichnet, keine fremde Vorlage | Eigenes Werk, keine fremde Lizenz | Ja, Claude (Anthropic) |
+| Icons im Laden und in der Anzeige (19 SVG: Werkzeuge, Schlitten, Rückewagen, Harvester, Skidder, Holz-LKW, Gebäude, Elfenhütte, Münze, Haken, Schloss, Auftrag) | `game/assets/icons/` | Für dieses Spiel gezeichnet, keine fremde Vorlage | Eigenes Werk, keine fremde Lizenz | Ja, Claude (Anthropic) |
 | GUT 9.7.1 (Test-Werkzeug, nur für die Entwicklung) | `game/addons/gut/` | https://github.com/bitwes/Gut | MIT | Nein |

@@ -14,6 +14,10 @@ const ROW_HUT := 5
 ## In der Reihe "Transport" stehen die Fahrzeuge hinter den Schlitten aus Balance.CARRY.
 const STEP_FORWARDER := 3
 const STEP_TRUCK := 4
+const STEP_SKIDDER := 5
+
+## In der Reihe der Werkzeuge steht der Harvester hinter der letzten Säge.
+const STEP_HARVESTER := 4
 
 ## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
 const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
@@ -37,6 +41,9 @@ static func rows() -> Array[Dictionary]:
 		tools.append(_step(TOOL_ICONS[i], tool["name"], tool["name"], 0, tool["cost"],
 				_ladder_state(i, GameState.tool_level, tool["cost"]), GameState.buy_tool))
 
+	# Der Harvester fällt, deshalb steht er bei den Werkzeugen. Unter "Transport" wäre auch kein Platz mehr.
+	tools.append(_machine_step("harvester"))
+
 	var transport: Array[Dictionary] = []
 	for i in Balance.CARRY.size():
 		var item: Dictionary = Balance.CARRY[i]
@@ -56,6 +63,10 @@ static func rows() -> Array[Dictionary]:
 	# Der Kauf stellt draußen den Ladeplatz auf und wird erst dort bezahlt, wie bei einem Gebäude.
 	transport.append(_step("holz_lkw", truck["name"], truck["name"], 0, truck["cost"], truck_state,
 			GameState.build_requested.emit.bind(TruckSim.BUILD_TYPE), true))
+	# Den Skidder gibt es auch ohne LKW.
+	var skidder := _machine_step("skidder")
+	skidder["new_chain"] = true
+	transport.append(skidder)
 
 	return [
 		{"title": "SHOP_TOOLS", "steps": tools},
@@ -107,6 +118,15 @@ static func _building_steps(type: String, icon: String) -> Array[Dictionary]:
 		steps.append(_upgrade_step(levels[i], icon, recipe["name"], i + 2,
 				_ladder_state(i + 1, owned_level, levels[i]["cost"]), GameState.upgrade_building.bind(index)))
 	return steps
+
+
+## Harvester oder Skidder. Ihre Symbole heißen wie sie selbst.
+static func _machine_step(type: String) -> Dictionary:
+	var machine: Dictionary = Balance.MACHINES[type]
+	var owned := 0 if GameState.machine_unlocked(type) else -1
+	return _step(type, machine["name"], machine["name"], 0, machine["cost"],
+			State.OWNED if GameState.has_machine(type) else _ladder_state(1, owned, machine["cost"]),
+			GameState.buy_machine.bind(type))
 
 
 ## Hier ist jede Stufe eine weitere Hütte, kein Ausbau.

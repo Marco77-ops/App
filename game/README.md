@@ -99,6 +99,11 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   neben dem Polter. Der LKW fährt dann von selbst Ladeplatz, Sägewerk, Zentrale. Er lädt aus dem Polter und
   Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz. Stehst du ihm im
   Weg, wartet er kurz und fährt dann um dich herum
+- **Harvester** (im Laden hinter der Kettensäge): einsteigen mit **E**. Der Baum, zu dem du schaust, trägt einen gelben
+  Ring, ein **Linksklick** fällt ihn, und die Stämme liegen als Bündel daneben. **F** am Harvester setzt einen Elf aus
+  einer Hütte ans Steuer. Er fällt dann allein im Revier der Fahne. Noch einmal **F** schickt ihn zurück
+- **Skidder** (im Laden nach dem Rückewagen): mit dem Heck an Stämme heranfahren, **Linksklick** greift bis zu 20 auf einmal.
+  Am Polter zieht **Linksklick** das ganze Bündel hinein, **G** legt es an Ort und Stelle ab
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
   ein. Jede Minute geht Lohn ab, zum ersten Mal, wenn die Elfen genug Holz dafür gebracht haben. Fehlt
   das Geld, machen alle Pause, bis es da ist
@@ -120,8 +125,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 ### Testmodus (nur für uns, Spieler bekommen ihn nicht)
 
 **F1** schaltet ihn ein und aus, oben rechts stehen dann die Tasten: **1** gibt 1.000 €, **2** spult
-vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei". Ab der ersten
-Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
+vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei",
+**5** "Stunde drei" (mit Harvester und Skidder). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
 nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffentlichung abschaltet:
 `docs/specs/testabkuerzungen.md`.
 
@@ -162,6 +167,8 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
 | `scripts/elf_hut.gd`, `scripts/elf_view.gd` | Elfenhütte und die Figur des Forst-Elfs: Modell und Anzeige |
 | `scripts/elf_crew.gd`, `scripts/elf_flag.gd`, `scripts/walk_map.gd` | Elfen bei der Arbeit, die Fahne ihres Reviers und ihre Wege um Hindernisse |
+| `scripts/drivable.gd` | Gemeinsames aller Fahrzeuge zum Selberfahren: einsteigen, Gas, Lenkung, Kamera, Bauteile |
+| `scripts/vehicle.gd`, `scripts/harvester.gd`, `scripts/skidder.gd` | Rückewagen, Harvester und Skidder: Modell und Arbeit |
 | `scripts/truck.gd`, `scripts/loading_spot.gd` | Holz-LKW und das Schild am Ladeplatz: Modell und Anzeige |
 | `scripts/shop.gd` | Laden an der Zentrale als Stufenleiter mit Icons und Rückmeldung beim Kauf, zeigt nur an |
 | `scripts/shop_model.gd` | Was der Laden zeigt: Reihen, Stufen und ihr Zustand (gekauft, kaufbar, zu teuer, gesperrt) |

@@ -44,8 +44,8 @@ func _bring_wood(step: Dictionary) -> void:
 func test_six_rows_with_one_step_per_balance_entry() -> void:
 	var rows := ShopModel.rows()
 	assert_eq(rows.size(), 6)
-	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size())
-	assert_eq(rows[ShopModel.ROW_TRANSPORT]["steps"].size(), Balance.CARRY.size() + 2)
+	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size() + 1)
+	assert_eq(rows[ShopModel.ROW_TRANSPORT]["steps"].size(), Balance.CARRY.size() + 3)
 	assert_eq(rows[ShopModel.ROW_SAWMILL]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_ELVES]["steps"].size(), Balance.BUILDINGS["elf_hut"]["most"])
@@ -64,6 +64,7 @@ func test_every_step_has_an_icon_file_and_a_text() -> void:
 func test_new_game_owns_first_tool_and_cannot_afford_the_next() -> void:
 	assert_eq(_states(ShopModel.ROW_TOOLS), [
 		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
+		ShopModel.State.LOCKED,
 	])
 
 
@@ -80,6 +81,7 @@ func test_buying_a_step_takes_money_and_moves_the_ladder_on() -> void:
 	assert_eq(GameState.money, 10)
 	assert_eq(_states(ShopModel.ROW_TOOLS), [
 		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
+		ShopModel.State.LOCKED,
 	])
 
 
@@ -107,21 +109,36 @@ func test_carry_ladder() -> void:
 
 func test_vehicle_goes_from_too_expensive_to_owned() -> void:
 	var forwarder := ShopModel.STEP_FORWARDER
-	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder), [ShopModel.State.POOR, ShopModel.State.LOCKED])
+	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder, ShopModel.STEP_SKIDDER), [ShopModel.State.POOR, ShopModel.State.LOCKED])
 	GameState.money = Balance.VEHICLE["cost"]
-	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder), [ShopModel.State.BUY, ShopModel.State.LOCKED],
+	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder, ShopModel.STEP_SKIDDER), [ShopModel.State.BUY, ShopModel.State.LOCKED],
 			"Der Rückewagen braucht keinen Schlitten")
 	_step(ShopModel.ROW_TRANSPORT, forwarder)["buy"].call()
 	assert_true(GameState.has_vehicle)
-	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder), [ShopModel.State.OWNED, ShopModel.State.POOR])
+	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder, ShopModel.STEP_SKIDDER), [ShopModel.State.OWNED, ShopModel.State.POOR])
 
 
-func test_only_the_first_vehicle_starts_a_new_chain() -> void:
+func test_forwarder_and_skidder_start_a_new_chain() -> void:
 	for row: Dictionary in ShopModel.rows():
 		var steps: Array = row["steps"]
 		for i in steps.size():
-			var expected: bool = row["title"] == "SHOP_TRANSPORT" and i == ShopModel.STEP_FORWARDER
+			var expected: bool = row["title"] == "SHOP_TRANSPORT" and i in [ShopModel.STEP_FORWARDER, ShopModel.STEP_SKIDDER]
 			assert_eq(steps[i].get("new_chain", false), expected)
+
+
+func test_machines_unlock_and_can_be_bought() -> void:
+	var skidder := Vector2i(ShopModel.ROW_TRANSPORT, ShopModel.STEP_SKIDDER)
+	var harvester := Vector2i(ShopModel.ROW_TOOLS, ShopModel.STEP_HARVESTER)
+	GameState.money = 100000
+	for at: Vector2i in [skidder, harvester]:
+		assert_eq(_step(at.x, at.y)["state"], ShopModel.State.LOCKED)
+	GameState.has_vehicle = true
+	GameState.tool_level = Balance.TOOLS.size() - 1
+	for at: Vector2i in [skidder, harvester]:
+		assert_eq(_step(at.x, at.y)["state"], ShopModel.State.BUY)
+		_step(at.x, at.y)["buy"].call()
+		assert_eq(_step(at.x, at.y)["state"], ShopModel.State.OWNED)
+	assert_eq(GameState.money, 100000 - Balance.HARVESTER["cost"] - Balance.SKIDDER["cost"])
 
 
 func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:

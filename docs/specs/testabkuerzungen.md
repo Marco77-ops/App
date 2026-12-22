@@ -15,8 +15,8 @@ ein Werkzeug für uns und kein Teil des Spiels: Spieler bekommen ihn nie zu sehe
 2. **1** gibt 1.000 €. Das geht auch bei offenem Laden.
 3. **2** schaltet das Vorspulen um: Alles läuft viermal so schnell, auch der Spieler, das Sägewerk
    und der Kran. Noch einmal **2** oder **F1** stellt das normale Tempo wieder her.
-4. **3** lädt den fertigen Spielstand "Stunde eins", **4** lädt "Stunde zwei". Die Welt wird dafür neu
-   aufgebaut, man steht danach an der Zentrale.
+4. **3** lädt den fertigen Spielstand "Stunde eins", **4** lädt "Stunde zwei", **5** lädt "Stunde drei".
+   Die Welt wird dafür neu aufgebaut, man steht danach an der Zentrale, bei "Stunde drei" am Waldrand bei den Maschinen.
 5. **F1** schaltet den Testmodus wieder aus.
 
 Im Hauptmenü und in der Pause wirken die Tasten nicht.
@@ -52,15 +52,15 @@ Alle in `game/scripts/dev_tools.gd`. Es sind keine Spielzahlen, deshalb stehen s
 
 Fertige Spielstände (`PRESETS`). Gefällt sind immer die Bäume, die der Zentrale am nächsten stehen.
 
-| | Stunde eins | Stunde zwei |
-|---|---|---|
-| Gedacht für | Phase 3 testen: Fahrzeug, Sägewerk | Phase 4 testen: Automation |
-| Geld | 300 € | 2.500 € |
-| Werkzeug | Kettensäge | Kettensäge |
-| Transport | Großer Schlitten | Großer Schlitten und Rückewagen |
-| Zentrale | Stufe 1 | Stufe 3 |
-| Sägewerk | keins | Stufe 2, mit 20 Stämmen und 40 Brettern |
-| Gefällte Bäume | 190 von 2.000 | 250 von 2.000 |
+| | Stunde eins | Stunde zwei | Stunde drei |
+|---|---|---|---|
+| Gedacht für | Phase 3 testen: Fahrzeug, Sägewerk | Phase 4 testen: Automation | Phase 5 testen: Harvester und Skidder (`maschinen.md`) |
+| Geld | 300 € | 2.500 € | 5.000 € |
+| Werkzeug | Kettensäge | Kettensäge | Kettensäge und Harvester |
+| Transport | Großer Schlitten | Großer Schlitten und Rückewagen | dazu Holz-LKW und Skidder |
+| Zentrale | Stufe 1 | Stufe 3 | Stufe 4 |
+| Sägewerk | keins | Stufe 2, mit 20 Stämmen und 40 Brettern | Stufe 2, dazu Polter und Hütte mit vier Elfen |
+| Gefällte Bäume | 190 von 2.000 | 250 von 2.000 | 320 von 2.000 |
 
 Die Werte sind geschätzt. Anhaltspunkt für Stunde eins ist `docs/specs/balance-anfang.md`: Die
 Kettensäge ist nach 35 Minuten erreichbar, bis alle Werkzeuge und Schlitten gekauft sind, fallen 184 Bäume.

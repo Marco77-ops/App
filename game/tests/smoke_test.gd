@@ -307,6 +307,7 @@ func _ready() -> void:
 		_check(GameState.money == money_before + Balance.GOLD_TREE_BONUS and GameState.gold_found == 1,
 				"Goldene Tanne bringt den Bonus und zählt mit")
 	await _check_kinds(reloaded, driver)
+	await _check_machines(reloaded, driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -714,11 +715,123 @@ func _check_kinds(main: Node, driver: Player) -> void:
 			"Birkenstämme bringen ihren eigenen Preis, der Auftrag noch einmal so viel, danach hängt ein neuer da")
 
 
+## Harvester und Skidder (docs/specs/maschinen.md): mit einem Klick fällen, das Bündel greifen und ins Polter ziehen,
+## dann einen Elf ans Steuer setzen.
+func _check_machines(main: Node, driver: Player) -> void:
+	GameState.tool_level = Balance.TOOLS.size() - 1
+	GameState.money = Balance.HARVESTER["cost"] + Balance.SKIDDER["cost"]
+	_check(GameState.buy_machine("harvester") and GameState.buy_machine("skidder"), "Harvester und Skidder gekauft")
+	await _frames(3)
+	var harvester: Harvester = main.get_node_or_null("Harvester")
+	var skidder: Skidder = main.get_node_or_null("Skidder")
+	_check(harvester != null and skidder != null, "Beide Maschinen stehen in der Welt")
+	if harvester == null or skidder == null:
+		return
+
+	var fir: Node3D = null
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.kind == "fir" and not tree.golden and tree.global_position.length() > 20.0:
+			fir = tree
+			break
+	var root := fir.global_position
+	# Freie Bahn, damit der Test nicht davon abhängt, was sonst noch hier steht.
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree != fir and tree.global_position.distance_to(root) < 18.0:
+			tree.remove_from_group("tree")
+			tree.queue_free()
+	harvester.global_position = root + Vector3(0.0, 0.0, 7.0)
+	driver.global_position = harvester.global_position + Vector3(-3.5, 0.1, 0.0)
+	driver.look_at(harvester.global_position + Vector3.UP * 0.1)
+	await _frames(3)
+	_check(Drivable.near == harvester and GameState.near_vehicle, "Der Spieler steht am Harvester")
+	await _press_interact()
+	_check(harvester.is_driven() and driver.collision.disabled, "In den Harvester eingestiegen")
+	await _frames(3)
+	_check(harvester.target == fir, "Der Kran nimmt den Baum, zu dem der Spieler schaut")
+	var standing := GameState.trees_left
+	_check(harvester.cut_target() and not harvester.cut_target(), "Ein Klick startet, bis zum Ende zählt kein zweiter")
+	await get_tree().create_timer(HarvesterSim.seconds_per_tree("fir") + 0.8).timeout
+	var bundle: Array[Node3D] = []
+	for piece: Node3D in get_tree().get_nodes_in_group("log"):
+		if piece.global_position.distance_to(harvester.global_position) < 7.0:
+			bundle.append(piece)
+	_check(GameState.trees_left == standing - 1 and not is_instance_valid(fir), "Der Baum ist gefällt und zählt")
+	_check(bundle.size() == Balance.LOGS_PER_TREE, "Seine Stämme liegen als Bündel neben der Maschine (%d)" % bundle.size())
+	await _press_interact()
+	_check(not GameState.driving, "Aus dem Harvester ausgestiegen")
+
+	if bundle.is_empty():
+		return
+	var pile := bundle[0].global_position
+	skidder.global_position = Vector3(pile.x, 0.0, pile.z) - Skidder.GRAPPLE - Vector3(0.0, 0.0, 1.0)
+	harvester.global_position = root + Vector3(-12.0, 0.0, 7.0)
+	driver.global_position = root + Vector3(0.0, 0.1, 25.0)
+	skidder.enter()
+	await _frames(2)
+	_check(skidder.use() == Machines.SkidderAction.GRAB, "Der Skidder greift das Bündel")
+	await get_tree().create_timer(Balance.SKIDDER["grab_seconds"] + 0.3).timeout
+	_check(GameState.machines["skidder"]["logs"] == bundle.size() and get_tree().get_nodes_in_group("log").filter(
+			func(piece: Node3D) -> bool: return piece.global_position.distance_to(pile) < 3.0).is_empty(),
+			"Das ganze Bündel hängt am Greifer")
+	var storage := GameState.elf_storage()
+	storage["input"] = 0
+	storage["input_kinds"] = {}
+	skidder.speed = 0.0
+	skidder.global_position = GameState.building_position(GameState.buildings.find(storage)) + Vector3(0.0, 0.0, 6.0)
+	await _frames(2)
+	_check(skidder.hint() == "HUD_HINT_SKIDDER_STORE" and skidder.use() == Machines.SkidderAction.STORE,
+			"Am Polter zieht er es hinein")
+	_check(storage["input"] == bundle.size() and GameState.machines["skidder"]["logs"] == 0, "Die Stämme liegen im Polter")
+	await get_tree().create_timer(Balance.SKIDDER["drop_seconds"] + 0.2).timeout
+	skidder.leave()
+
+	# Ein Elf am Steuer: Die Fahne steht bei Bäumen, die Maschine ein Stück daneben.
+	var hut := -1
+	for i in GameState.buildings.size():
+		if GameState.buildings[i]["type"] == "elf_hut":
+			hut = i
+	GameState.buildings[hut]["elves"] = 1
+	GameState.money = 1000
+	var away: Node3D = null
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if not tree.golden and tree.global_position.distance_to(root) > 40.0:
+			away = tree
+			break
+	GameState.move_flag(hut, away.global_position + Vector3(1.5, 0.0, 0.0))
+	# Weit genug weg, dass vom Start aus kein Baum des Reviers in Reichweite ist.
+	harvester.global_position = away.global_position.move_toward(Vector3.ZERO,
+			Balance.ELF_WORK["radius"] + Balance.HARVESTER["reach"] + 3.0)
+	driver.global_position = harvester.global_position + Vector3(-3.5, 0.1, 0.0)
+	driver.look_at(harvester.global_position + Vector3.UP * 0.1)
+	await _frames(3)
+	await _press_key(&"driver")
+	_check(GameState.machines["harvester"]["hut"] == hut, "F setzt einen Elf ans Steuer")
+	driver.global_position = harvester.global_position + Vector3(0.0, 0.1, 40.0)
+	standing = GameState.trees_left
+	var stood := harvester.global_position
+	Engine.time_scale = 3.0
+	for i in 100:
+		if GameState.trees_left <= standing - 2:
+			break
+		await get_tree().create_timer(0.5).timeout
+	Engine.time_scale = 1.0
+	_check(GameState.trees_left <= standing - 2 and harvester.global_position.distance_to(stood) > 1.0,
+			"Der Harvester fährt und fällt allein")
+	main.save()
+	_check(GameState.load_game() and GameState.machines["harvester"]["hut"] == hut and not GameState.lying.is_empty(),
+			"Der Spielstand kennt Fahrer und Stämme am Boden")
+	GameState.release_driver()
+
+
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.
 func _press_interact() -> void:
+	await _press_key(&"interact")
+
+
+func _press_key(action: StringName) -> void:
 	for down: bool in [true, false]:
 		var key := InputEventKey.new()
-		key.physical_keycode = InputSetup.KEYS[&"interact"]
+		key.physical_keycode = InputSetup.KEYS[action]
 		key.pressed = down
 		Input.parse_input_event(key)
 		# Sonst kommt die Taste auf einem ausgelasteten Rechner erst nach den nächsten Physik-Schritten an.

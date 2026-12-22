@@ -3,6 +3,9 @@ extends Node3D
 ## und speichert regelmäßig den Spielstand.
 
 const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
+const LOG_SCENE := preload("res://scenes/log.tscn")
+## Unter diesen Namen stehen die Maschinen in der Szene.
+const MACHINE_NODES := {"harvester": "Harvester", "skidder": "Skidder"}
 const AUTOSAVE_SECONDS := 20.0
 ## Takt, in dem Gebäude weiterrechnen. Viermal pro Sekunde reicht und bleibt billig.
 const FACTORY_STEP := 0.25
@@ -38,6 +41,9 @@ func _ready() -> void:
 	_place_vehicle()
 	GameState.bought.connect(_place_truck.unbind(1))
 	_place_truck()
+	GameState.bought.connect(_place_machines.unbind(1))
+	_place_machines()
+	_place_lying_logs()
 	_build_flagpole()
 	var board := OrderBoard.new()
 	board.name = "Auftragstafel"
@@ -75,15 +81,42 @@ func _notification(what: int) -> void:
 		save()
 
 
-## Speichert den Spielstand samt aktueller Position des Spielers.
-## Stämme, die noch am Boden liegen, werden nicht gespeichert.
+## Speichert den Spielstand samt aktueller Position des Spielers, der Fahrzeuge und der Stämme am Boden.
 func save() -> void:
 	GameState.player_position = player.global_position
 	var vehicle := _vehicle()
 	if vehicle != null:
 		GameState.vehicle_position = vehicle.global_position
 		GameState.vehicle_rotation = vehicle.rotation.y
+	for type: String in GameState.machines:
+		var machine: Node3D = get_node_or_null(MACHINE_NODES[type])
+		if machine != null:
+			GameState.machines[type]["position"] = machine.global_position
+			GameState.machines[type]["rotation"] = machine.rotation.y
+	_note_lying_logs()
 	GameState.save_game()
+
+
+func _note_lying_logs() -> void:
+	GameState.lying.clear()
+	for piece: Node3D in get_tree().get_nodes_in_group("log"):
+		if GameState.lying.size() >= Balance.LYING_MOST:
+			break
+		if not piece.is_queued_for_deletion():
+			# Stämme liegen in ihrer Szene entlang der X-Achse.
+			var along := piece.global_basis.x
+			GameState.lying.append({"position": piece.global_position, "turn": atan2(-along.z, along.x), "kind": piece.kind})
+
+
+## Legt die Stämme aus dem Spielstand wieder dorthin, wo sie lagen.
+func _place_lying_logs() -> void:
+	for entry in GameState.lying:
+		var piece: RigidBody3D = LOG_SCENE.instantiate()
+		piece.kind = entry["kind"]
+		piece.transform = Transform3D(Basis(Vector3.UP, entry["turn"]), entry["position"])
+		piece.linear_damp = 2.0
+		piece.angular_damp = 8.0
+		add_child(piece)
 
 
 func _vehicle() -> Vehicle:
@@ -99,6 +132,17 @@ func _place_vehicle() -> void:
 	vehicle.position = GameState.vehicle_position
 	vehicle.rotation.y = GameState.vehicle_rotation
 	add_child(vehicle)
+
+
+## Stellt Harvester und Skidder in die Welt, sobald sie gekauft sind (docs/specs/maschinen.md).
+func _place_machines() -> void:
+	for type: String in GameState.machines:
+		if get_node_or_null(MACHINE_NODES[type]) != null:
+			continue
+		var machine: Drivable = Harvester.new() if type == "harvester" else Skidder.new()
+		machine.name = MACHINE_NODES[type]
+		machine.position = GameState.machines[type]["position"]
+		add_child(machine)
 
 
 ## Stellt den Holz-LKW und sein Schild in die Welt, sobald er gekauft ist (docs/specs/holz-lkw.md).

@@ -155,8 +155,7 @@ func _obstacles() -> Array[Vector3]:
 		# Gebäude sind breiter als tief, deshalb drei Kreise nebeneinander.
 		for x: float in [-4.0, 0.0, 4.0]:
 			found.append(_circle(node.to_global(Vector3(x, 0.0, 0.0)), 3.2))
-	var vehicle := _vehicle()
-	if vehicle != null:
+	for vehicle: Node3D in get_tree().get_nodes_in_group("drivable"):
 		found.append(_circle(vehicle.global_position, VEHICLE_RADIUS))
 	if _around_player and _player != null and not GameState.driving:
 		found.append(_circle(_player.global_position, PLAYER_RADIUS))
@@ -169,16 +168,18 @@ static func _circle(at: Vector3, radius: float) -> Vector3:
 	return Vector3(at.x, at.z, radius)
 
 
-## Für den Spieler hält er an, ob zu Fuß oder im Rückewagen. Geht der nicht weg, fährt er um ihn herum.
-## Um einen geparkten Rückewagen sucht er einmal einen neuen Weg. Findet er keinen, schiebt er ihn zur
+## Für den Spieler hält er an, ob zu Fuß oder am Steuer. Geht der nicht weg, fährt er um ihn herum.
+## Um ein geparktes Fahrzeug sucht er einmal einen neuen Weg. Findet er keinen, schiebt er es zur
 ## Seite, statt für immer zu stehen.
 func _is_blocked() -> bool:
-	var vehicle := _vehicle()
 	if GameState.driving:
-		return vehicle != null and _waits_for(vehicle.global_position, VEHICLE_RADIUS)
-	if vehicle != null and not _dodged and _is_ahead(vehicle.global_position, VEHICLE_RADIUS - 0.5):
-		_dodged = true
-		_find_new_route()
+		return Drivable.driven != null and _waits_for(Drivable.driven.global_position, VEHICLE_RADIUS)
+	if not _dodged:
+		for vehicle: Node3D in get_tree().get_nodes_in_group("drivable"):
+			if _is_ahead(vehicle.global_position, VEHICLE_RADIUS - 0.5):
+				_dodged = true
+				_find_new_route()
+				break
 	return _player != null and _waits_for(_player.global_position, PLAYER_RADIUS)
 
 
@@ -206,10 +207,6 @@ func _is_ahead(at: Vector3, radius: float) -> bool:
 	var goal := TruckSim.stop_position(GameState.truck, GameState.buildings)
 	var look := minf(LOOK_AHEAD, SIZE.z / 2.0 + 0.8 + global_position.distance_to(goal))
 	return absf(spot.x) < SIZE.x / 2.0 + radius and spot.z < -1.0 and spot.z > -look - radius
-
-
-func _vehicle() -> Node3D:
-	return get_tree().get_first_node_in_group("vehicle")
 
 
 ## Gezählt ist der Stamm schon, hier fliegt nur sein Bild vom Stapel auf die Ladefläche.

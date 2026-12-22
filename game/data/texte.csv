@@ -124,3 +124,16 @@ SHOP_WOOD,%s + %d %s
 SHOP_WOOD_MISSING,%s + %d/%d %s
 HUD_GOAL_WOOD,"%s, %d / %d %s"
 TOAST_WOOD_KEPT,Bleibt für den Ausbau: %d %s
+VEHICLE_HARVESTER,Harvester
+VEHICLE_SKIDDER,Skidder
+HUD_SKIDDER,Skidder: %d / %d
+HUD_HINT_HARVEST,"Linke Maustaste: %s fällen, [E] Aussteigen"
+HUD_HINT_HARVEST_NONE,"W, A, S, D: fahren, Baum ansehen zum Fällen, [E] Aussteigen"
+HUD_HINT_DRIVER_ON,"[E] Einsteigen, [F] Elf ans Steuer"
+HUD_HINT_DRIVER_OFF,"[E] Selbst fahren, [F] Elf zurück zur Hütte"
+HUD_HINT_SKIDDER,"W, A, S, D: fahren, mit dem Heck an Stämme heran, [E] Aussteigen"
+HUD_HINT_SKIDDER_GRAB,Linke Maustaste: %d Stämme greifen
+HUD_HINT_SKIDDER_STORE,Linke Maustaste: Bündel ins Polter ziehen
+HUD_HINT_SKIDDER_LOADED,"Zum Polter ziehen oder mit [G] ablegen, [E] Aussteigen"
+TOAST_NO_DRIVER,Dafür brauchst du einen Elf in einer Hütte
+TOAST_DRIVER_ON,Ein Elf fährt jetzt den Harvester

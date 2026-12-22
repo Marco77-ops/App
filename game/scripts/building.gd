@@ -77,8 +77,8 @@ func _reach() -> float:
 	return REACH
 
 
-## Ob E gerade diesem Gebäude gilt. Stehen mehrere in Reichweite, ist es das nächste. Parkt der
-## Rückewagen daneben, gilt E dem, was der Spieler genauer ansieht. Sonst käme man nach dem
+## Ob E gerade diesem Gebäude gilt. Stehen mehrere in Reichweite, ist es das nächste. Parkt ein
+## Fahrzeug daneben, gilt E dem, was der Spieler genauer ansieht. Sonst käme man nach dem
 ## Beladen nicht mehr hinein, weil das Gebäude die Taste immer zuerst bekäme.
 func _player_in_reach() -> bool:
 	if not is_reachable():
@@ -86,9 +86,8 @@ func _player_in_reach() -> bool:
 	for other: Building in get_tree().get_nodes_in_group("building"):
 		if other != self and other.is_reachable() and other._distance() < _distance():
 			return false
-	var vehicle := _vehicle()
-	return vehicle == null or not GameState.near_vehicle \
-			or _facing(global_position) >= _facing(vehicle.global_position)
+	var vehicle := Drivable.near
+	return vehicle == null or _facing(global_position) >= _facing(vehicle.global_position)
 
 
 func is_reachable() -> bool:

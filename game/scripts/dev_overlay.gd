@@ -7,7 +7,7 @@ extends CanvasLayer
 ## sie auch nicht bei einer Übersetzung.
 
 const TEXT_TITLE := "TESTMODUS"
-const TEXT_KEYS := "[1]  +%s €\n[2]  Tempo ×%d: %s\n[3]  %s laden\n[4]  %s laden\n[F1] Testmodus aus"
+const TEXT_KEYS := "[1]  +%s €\n[2]  Tempo ×%d: %s\n[3]  %s laden\n[4]  %s laden\n[5]  %s laden\n[F1] Testmodus aus"
 const TEXT_ON := "an"
 const TEXT_OFF := "aus"
 const TEXT_TEST_SAVE := "Gespeichert wird in %s.\nDein Spielstand bleibt, wie er war."
@@ -68,6 +68,8 @@ func press(keycode: Key) -> bool:
 			_load_preset(0)
 		KEY_4:
 			_load_preset(1)
+		KEY_5:
+			_load_preset(2)
 		_:
 			return false
 	refresh()
@@ -84,7 +86,7 @@ func refresh() -> void:
 	_label.text = TEXT_TITLE + "\n" + TEXT_KEYS % [
 		ShopModel.thousands(DevTools.MONEY_STEP), int(DevTools.FAST_FORWARD),
 		TEXT_ON if DevTools.fast else TEXT_OFF,
-		DevTools.PRESETS[0]["name"], DevTools.PRESETS[1]["name"],
+		DevTools.PRESETS[0]["name"], DevTools.PRESETS[1]["name"], DevTools.PRESETS[2]["name"],
 	]
 	if DevTools.saves_to_test_file():
 		_label.text += "\n" + TEXT_TEST_SAVE % DevTools.test_save_path.get_file()

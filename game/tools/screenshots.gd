@@ -76,6 +76,11 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
 	# Steht am Ende, weil danach Stämme neben dem Rückewagen liegen bleiben können.
 	{"name": "kran", "setup": &"_shot_crane"},
+	{"name": "harvester", "setup": &"_shot_harvester"},
+	{"name": "harvester_sicht", "setup": &"_shot_harvester_seat"},
+	{"name": "harvester_elf", "setup": &"_shot_harvester_elf"},
+	{"name": "skidder", "setup": &"_shot_skidder"},
+	{"name": "skidder_sicht", "setup": &"_shot_skidder_seat"},
 	# Danach steht der Ladeplatz falsch und die Meldung bliebe auf jedem weiteren Bild.
 	{"name": "stau_lkw", "setup": &"_shot_jam_truck"},
 	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
@@ -84,6 +89,8 @@ const SHOTS: Array[Dictionary] = [
 
 ## Hier steht die Fahne auf den Bildern im Wald.
 const FOREST_SPOT := Vector3(40.0, 0.0, -30.0)
+const HARVEST_SPOT := Vector3(-55.0, 0.0, -45.0)
+const SKIDDER_SPOT := Vector3(-55.0, 0.0, -10.0)
 
 var _main: Node3D
 ## Ob die gerade aufgebaute Welt mit Hauptmenü gestartet wurde.
@@ -175,9 +182,11 @@ func _reset_game() -> void:
 	var shop: CanvasLayer = _main.get_node_or_null("Laden")
 	if shop != null and shop.visible:
 		shop.call(&"close")
-	var vehicle: Vehicle = get_tree().get_first_node_in_group("vehicle")
-	if vehicle != null and GameState.driving:
-		vehicle.leave()
+	if GameState.driving and Drivable.driven != null:
+		Drivable.driven.leave()
+	GameState.release_driver()
+	if GameState.has_machine("skidder"):
+		GameState.skidder_drop()
 	_leave_test_mode()
 	GameState.money = 0
 	GameState.carry_level = 0
@@ -379,6 +388,122 @@ func _clear_trees(center: Vector3, radius: float) -> void:
 		if tree.global_position.distance_to(center) < radius:
 			tree.remove_from_group("tree")
 			tree.queue_free()
+
+
+## Eine gekaufte Maschine an diesem Ort. Vorn ist -Z.
+func _machine(type: String, at: Vector3) -> Drivable:
+	GameState.tool_level = Balance.TOOLS.size() - 1
+	GameState.has_vehicle = true
+	GameState.money = Balance.MACHINES[type]["cost"]
+	GameState.buy_machine(type)
+	GameState.money = 0
+	await _wait(0.2)
+	var machine: Drivable = _main.get_node_or_null(_main.MACHINE_NODES[type])
+	# Vom vorigen Bild kann der Kran noch einen Baum halten.
+	while machine != null and machine._is_busy():
+		await _wait(0.2)
+	if machine != null:
+		machine.speed = 0.0
+		machine.global_position = at
+		machine.rotation.y = 0.0
+		await _wait(0.5)
+	return machine
+
+
+## Der Harvester im Wald, mit einem Baum schräg vor sich und einem halben Bündel daneben.
+func _harvester_at_work() -> Harvester:
+	var at := HARVEST_SPOT
+	var machine: Harvester = await _machine("harvester", at)
+	if machine == null:
+		return null
+	_clear_trees(at, 5.0)
+	await _wait(0.2)
+	machine.enter()
+	for i in 4:
+		# Den nächsten Baum vor der Maschine ansehen und fällen, bis das Bündel etwas hergibt.
+		await _wait(0.1)
+		if machine.target == null:
+			_turn_to_tree(machine)
+			await _wait(0.1)
+		if machine.cut_target():
+			await _wait(HarvesterSim.seconds_per_tree("oak") + 0.2)
+	_turn_to_tree(machine)
+	await _wait(0.1)
+	return machine
+
+
+func _turn_to_tree(machine: Harvester) -> void:
+	var best := INF
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		var way := tree.global_position - machine.global_position
+		# Bäume vor der Maschine zuerst, dann sieht man den Kran arbeiten.
+		var rank := way.length() + (0.0 if way.z < 0.0 else 100.0)
+		if way.length() < Balance.HARVESTER["reach"] and rank < best:
+			best = rank
+			machine._camera.rotation.y = atan2(-way.x, -way.z) - machine.rotation.y
+
+
+func _shot_harvester() -> bool:
+	var machine: Harvester = await _harvester_at_work()
+	if machine == null or not machine.cut_target():
+		return false
+	machine.leave()
+	var at := machine.global_position
+	_place_player(at + Vector3(9.0, 0.1, -9.0), at + Vector3(0.0, 0.0, -3.0))
+	return true
+
+
+func _shot_harvester_seat() -> bool:
+	var at := HARVEST_SPOT + Vector3(0.0, 0.0, -24.0)
+	_clear_trees(at, 4.5)
+	var machine: Harvester = await _machine("harvester", at)
+	if machine == null:
+		return false
+	machine.enter()
+	_turn_to_tree(machine)
+	machine._camera.rotation.x = -0.15
+	await _wait(0.2)
+	return machine.target != null
+
+
+func _shot_harvester_elf() -> bool:
+	if not await _move_in(3, 500):
+		return false
+	var hut := _elf_hut()
+	var at := hut.global_position + Vector3(9.0, 0.0, 14.0)
+	_clear_trees(at, 7.0)
+	var machine := await _machine("harvester", at)
+	GameState.money = 500
+	if machine == null or not GameState.toggle_driver():
+		return false
+	_place_player(at + Vector3(-5.0, 0.1, -5.0), at)
+	return true
+
+
+func _shot_skidder() -> bool:
+	var at := SKIDDER_SPOT
+	_clear_trees(at, 12.0)
+	var machine := await _machine("skidder", at)
+	if machine == null:
+		return false
+	GameState.skidder_grab(Wood.lineup({"logs": 18, "logs_kinds": {"oak": 4, "pine": 5}}, "logs"))
+	_place_player(at + Vector3(6.0, 0.1, 5.0), at + Vector3(0.0, 0.0, 0.8))
+	return true
+
+
+func _shot_skidder_seat() -> bool:
+	var at := SKIDDER_SPOT
+	_clear_trees(at, 12.0)
+	var machine := await _machine("skidder", at)
+	if machine == null:
+		return false
+	for i in 9:
+		var piece: RigidBody3D = LOG_SCENE.instantiate()
+		piece.position = at + Vector3((i % 3) * 0.6 - 0.6, 0.4 + floorf(i / 3.0) * 0.4, 5.5)
+		_main.add_child(piece)
+	machine.enter()
+	machine._camera.rotation = Vector3(-0.35, PI, 0.0)
+	return true
 
 
 func _shot_build() -> bool:

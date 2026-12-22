@@ -45,8 +45,15 @@ func _physics_process(delta: float) -> void:
 		_work(_elves[i], delta)
 		_show(i)
 	GameState.elf_status[hut.index] = {
-		"idle": not GameState.elves_paused and ElfSim.out_of_work(_elves), "waiting": ElfSim.waiting(_elves),
+		"idle": not GameState.elves_paused and _is_out_of_work(), "waiting": ElfSim.waiting(_elves),
 	}
+
+
+## Fährt einer der Elfen den Harvester, muss auch der nichts mehr zu tun haben.
+func _is_out_of_work() -> bool:
+	if Machines.driver_hut(GameState.machines) != hut.index:
+		return ElfSim.out_of_work(_elves)
+	return GameState.machines["harvester"]["idle"] and (_elves.is_empty() or ElfSim.out_of_work(_elves))
 
 
 ## Worauf die Elfen dieser Hütte es gerade abgesehen haben.
@@ -60,7 +67,7 @@ func targets() -> Array[int]:
 
 ## So viele Elfen, wie in der Hütte wohnen. Neue fangen an ihrem Platz vor der Hütte an.
 func _match_count() -> void:
-	var count: int = GameState.buildings[hut.index]["elves"]
+	var count := Machines.walkers(hut.index, GameState.buildings, GameState.machines)
 	while _elves.size() > count:
 		_elves.pop_back()
 		_views.pop_back().queue_free()
@@ -84,6 +91,8 @@ func _world(i: int) -> Dictionary:
 	var taken: Array[int] = []
 	for crew: ElfCrew in get_tree().get_nodes_in_group("elf_crew"):
 		taken.append_array(crew.targets())
+	for machine: Harvester in get_tree().get_nodes_in_group("harvester"):
+		taken.append(machine.target_id())
 	var trees: Array[Dictionary] = []
 	for tree in ElfFlag.trees_in_reach(get_tree(), _flag):
 		trees.append({"id": tree.get_instance_id(), "at": tree.global_position})

@@ -150,8 +150,8 @@ func test_switching_test_mode_off_ends_fast_forward() -> void:
 
 # --- Fertige Spielstände ---
 
-func test_there_are_saves_for_hour_one_and_two() -> void:
-	assert_eq(DevTools.PRESETS.size(), 2)
+func test_there_are_saves_for_three_hours() -> void:
+	assert_eq(DevTools.PRESETS.size(), 3)
 
 
 func test_preset_sets_the_state_it_describes() -> void:
@@ -167,7 +167,8 @@ func test_preset_sets_the_state_it_describes() -> void:
 		assert_eq(GameState.felled.size(), preset["felled"])
 		assert_eq(GameState.has_building("sawmill"), preset["sawmill_level"] >= 0)
 		assert_eq(GameState.world_seed, DevTools.PRESET_SEED)
-		assert_eq(GameState.player_position, GameState.START_POSITION)
+		assert_eq(GameState.player_position == GameState.START_POSITION, not preset.get("machines", false))
+		assert_eq(GameState.machines.size(), 2 if preset.get("machines", false) else 0)
 
 
 func test_preset_survives_saving_and_loading_unchanged() -> void:
@@ -227,6 +228,28 @@ func test_hour_two_is_further_than_hour_one() -> void:
 	assert_gt(two["felled"], one["felled"])
 	assert_lt(two["felled"], Balance.TREE_COUNT, "Es stehen noch Bäume zum Testen")
 	assert_true(two["vehicle"] and two["sawmill_level"] >= 0)
+
+
+func test_everything_in_hour_three_stands_on_free_ground() -> void:
+	DevTools.toggle(true)
+	DevTools.load_preset(2)
+	var standing := _standing(GameState.felled)
+	for i in GameState.buildings.size():
+		var others: Array[Vector2] = []
+		for other in GameState.buildings.size():
+			if other != i:
+				others.append(TruckSim.flat(GameState.building_position(other)))
+		assert_true(FactorySim.spot_is_free(TruckSim.flat(GameState.building_position(i)), standing, others),
+				GameState.buildings[i]["type"])
+	assert_true(TruckSim.spot_is_free(GameState.truck["sign"], GameState.truck["turn"], standing, []))
+	assert_false(TruckSim.storage_in_reach(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"]),
+			GameState.buildings).is_empty(), "Der LKW kommt ans Polter")
+	var trees := standing.filter(func(at: Vector2) -> bool:
+		return Territory.contains(DevTools.FLAG_SPOT, Vector3(at.x, 0.0, at.y)))
+	assert_gt(trees.size(), 15, "Im Revier gibt es Arbeit")
+	for spot: Vector3 in [DevTools.HARVESTER_SPOT, DevTools.SKIDDER_SPOT, GameState.player_position]:
+		for tree in standing:
+			assert_gt(tree.distance_to(TruckSim.flat(spot)), 4.0)
 
 
 func test_unknown_preset_does_nothing() -> void:

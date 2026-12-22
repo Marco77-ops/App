@@ -19,6 +19,13 @@ const DEFAULT_TEST_SAVE := "user://savegame_test.json"
 const PRESET_SEED := 20261217
 ## Hier steht das Sägewerk der fertigen Spielstände (x und z), rechts hinter der Zentrale.
 const SAWMILL_SPOT := Vector2(20.0, -12.0)
+## Polter, Hütte, Fahne, Schild des Ladeplatzes und beide Maschinen für den Spielstand mit "machines".
+const STORAGE_SPOT := Vector3(0.0, 0.0, -56.0)
+const HUT_SPOT := Vector3(20.0, 0.0, -54.0)
+const FLAG_SPOT := Vector3(2.0, 0.0, -86.0)
+const LOADING_SPOT := Vector3(-14.0, 0.0, -50.0)
+const HARVESTER_SPOT := Vector3(6.0, 0.0, -66.0)
+const SKIDDER_SPOT := Vector3(-6.0, 0.0, -66.0)
 ## Fertige Spielstände. "felled" ist die Zahl der gefällten Bäume, es sind immer die, die der
 ## Zentrale am nächsten stehen. "sawmill_level" ist die Ausbaustufe des Sägewerks, -1 heißt: keins.
 ## Die Werte sind geschätzt, die Balance über die ganze Spielzeit kommt mit P6-04.
@@ -30,6 +37,11 @@ const PRESETS: Array[Dictionary] = [
 	{
 		"name": "Stunde zwei", "money": 2500, "tool_level": 3, "carry_level": 2, "hut_level": 2,
 		"felled": 250, "vehicle": true, "sawmill_level": 1, "sawmill_input": 20, "sawmill_output": 40,
+	},
+	# Harvester und Skidder zum Ausprobieren: Polter, Hütte mit vier Elfen und Fahne am Waldrand (docs/specs/maschinen.md).
+	{
+		"name": "Stunde drei", "money": 5000, "tool_level": 3, "carry_level": 2, "hut_level": 3,
+		"felled": 320, "vehicle": true, "sawmill_level": 2, "sawmill_input": 0, "sawmill_output": 0, "machines": true,
 	},
 ]
 
@@ -100,9 +112,30 @@ static func load_preset(index: int) -> bool:
 			"input": preset["sawmill_input"], "output": preset["sawmill_output"], "progress": 0.0,
 			"level": preset["sawmill_level"],
 		})
+	if preset.get("machines", false):
+		_add_machines()
 	GameState.save_game()
 	# Das Laden ergänzt, was sich aus dem Stand ergibt, zum Beispiel den ersten Auftrag.
 	return GameState.load_game()
+
+
+## Kauft wie im Spiel, damit alle Felder so aussehen wie dort.
+static func _add_machines() -> void:
+	var money := GameState.money
+	GameState.money = 1_000_000
+	GameState.place_building("storage", STORAGE_SPOT, 0.0)
+	GameState.place_building("elf_hut", HUT_SPOT, 0.0)
+	var hut := GameState.buildings.size() - 1
+	for i: int in Balance.BUILDINGS["elf_hut"]["places"]:
+		GameState.hire_elf(hut)
+	GameState.move_flag(hut, FLAG_SPOT)
+	GameState.place_loading_spot(LOADING_SPOT, 0.0)
+	GameState.buy_machine("harvester")
+	GameState.buy_machine("skidder")
+	GameState.machines["harvester"]["position"] = HARVESTER_SPOT
+	GameState.machines["skidder"]["position"] = SKIDDER_SPOT
+	GameState.player_position = Vector3(0.0, 0.1, -62.0)
+	GameState.money = money
 
 
 ## Alles aus, wie nach dem Start. Für Tests und Werkzeuge.

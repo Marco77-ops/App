@@ -109,9 +109,9 @@ ihre Ladung sind danach weg. Nur den Skidder anders einsetzen: `SKIDDER` in `gam
 
 ## Fertig, wenn
 
-- [ ] Unit-Tests für alle Regeln sind grün
-- [ ] Rauchtest ist erweitert und grün
-- [ ] Bilder angesehen
+- [x] Unit-Tests für alle Regeln sind grün
+- [x] Rauchtest ist erweitert und grün
+- [x] Bilder angesehen
 - [ ] Checkliste zum Selberspielen (Alexandros):
   - [ ] Der Harvester fühlt sich stärker an als die Kettensäge
   - [ ] Ein Bündel mit dem Skidder zu holen macht Spaß, und man versteht, wann man lieber den Rückewagen nimmt

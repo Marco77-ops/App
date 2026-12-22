@@ -10,6 +10,7 @@ const KEYS := {
 	&"interact": KEY_E,
 	&"drop": KEY_G,
 	&"sled": KEY_R,
+	&"driver": KEY_F,
 }
 
 

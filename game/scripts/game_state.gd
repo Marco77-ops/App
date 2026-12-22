@@ -97,6 +97,10 @@ var elves_paused := false
 var elf_status := {}
 ## Holz-LKW samt Ladeplatz, leer heißt: noch keiner gekauft. Die Felder stehen in sim/truck_sim.gd.
 var truck := {}
+## Harvester und Skidder, je Art höchstens einer. Die Felder stehen in sim/machines.gd.
+var machines := {}
+## Stämme, die beim Speichern am Boden lagen: "position", "turn" und "kind". main.gd füllt das und legt sie wieder hin.
+var lying: Array[Dictionary] = []
 ## Der laufende Auftrag der Zentrale (siehe sim/orders.gd), leer heißt: keiner. Dazu, wie viele schon erfüllt sind.
 var order := {}
 var orders_done := 0
@@ -342,6 +346,86 @@ func buy_vehicle() -> void:
 	changed.emit()
 
 
+func has_machine(type: String) -> bool:
+	return machines.has(type)
+
+
+## Den Harvester gibt es nach der letzten Säge, den Skidder nach dem Rückewagen.
+func machine_unlocked(type: String) -> bool:
+	return has_vehicle if type == "skidder" else tool_level == Balance.TOOLS.size() - 1
+
+
+func buy_machine(type: String) -> bool:
+	var item: Dictionary = Balance.MACHINES[type]
+	if has_machine(type) or not machine_unlocked(type) or money < item["cost"]:
+		return false
+	money -= item["cost"]
+	machines[type] = Machines.create(type)
+	bought.emit(item["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(item["name"]))
+	changed.emit()
+	return true
+
+
+## Der Skidder greift Stämme dieser Arten, so viele wie passen. Gibt zurück, wie viele es waren.
+func skidder_grab(kinds: Array[String]) -> int:
+	if not has_machine("skidder"):
+		return 0
+	var count := mini(kinds.size(), Machines.room(machines["skidder"]))
+	for i in count:
+		Wood.add(machines["skidder"], "logs", kinds[i])
+	if count > 0:
+		changed.emit()
+	return count
+
+
+## Zieht das Bündel in dieses Lager, so viel wie hineinpasst. Gibt zurück, wie viele Stämme es waren.
+func skidder_store(index: int) -> int:
+	if not has_machine("skidder") or index < 0 or index >= buildings.size():
+		return 0
+	var free: int = FactorySim.input_capacity(buildings[index]) - buildings[index]["input"]
+	var count := mini(machines["skidder"]["logs"], free)
+	if count <= 0:
+		return 0
+	Wood.move(machines["skidder"], "logs", buildings[index], "input", count)
+	changed.emit()
+	return count
+
+
+## Lässt das Bündel los. Gibt die Arten der Stämme zurück, damit die Ansicht sie hinlegen kann.
+func skidder_drop() -> Array[String]:
+	var kinds: Array[String] = []
+	if has_machine("skidder") and machines["skidder"]["logs"] > 0:
+		kinds = Wood.lineup(machines["skidder"], "logs")
+		Wood.remove(machines["skidder"], "logs", kinds.size())
+		changed.emit()
+	return kinds
+
+
+## Setzt einen Elf ans Steuer des Harvesters oder schickt ihn zurück. Gibt false zurück, wenn es keinen Elf gibt.
+func toggle_driver() -> bool:
+	if not has_machine("harvester"):
+		return false
+	if Machines.driver_hut(machines) != Machines.NOBODY:
+		release_driver()
+		return true
+	var hut := Machines.hut_with_elf(machines["harvester"]["position"], buildings)
+	if hut == Machines.NOBODY:
+		toast.emit(tr("TOAST_NO_DRIVER"))
+		return false
+	machines["harvester"]["hut"] = hut
+	toast.emit(tr("TOAST_DRIVER_ON"))
+	changed.emit()
+	return true
+
+
+func release_driver() -> void:
+	if Machines.driver_hut(machines) != Machines.NOBODY:
+		machines["harvester"]["hut"] = Machines.NOBODY
+		machines["harvester"]["idle"] = false
+		changed.emit()
+
+
 ## Legt getragene Stämme auf den Rückewagen, bis er voll ist. Gibt zurück, wie viele es waren.
 func load_vehicle() -> int:
 	if not has_vehicle:
@@ -416,13 +500,15 @@ func upgrade_building(index: int) -> bool:
 	return true
 
 
-## Wo Stämme liegen, mit denen der Spieler ausbauen kann, in der Reihenfolge, in der sie weggehen: Polter, Rückewagen,
-## abgestellter Schlitten, Hand. Je Eintrag Behälter und Schlüssel.
+## Wo Stämme liegen, mit denen der Spieler ausbauen kann, in der Reihenfolge, in der sie weggehen: Polter, Skidder,
+## Rückewagen, abgestellter Schlitten, Hand. Je Eintrag Behälter und Schlüssel.
 func _stock() -> Array[Array]:
 	var places: Array[Array] = []
 	var storage := elf_storage()
 	if not storage.is_empty():
 		places.append([storage, "input"])
+	if has_machine("skidder"):
+		places.append([machines["skidder"], "logs"])
 	for key: String in ["vehicle_load", "sled_load", "carrying"]:
 		places.append([self, key])
 	return places
@@ -740,6 +826,8 @@ func new_game() -> void:
 	elves_paused = false
 	elf_status.clear()
 	truck = {}
+	machines = {}
+	lying.clear()
 	order = {}
 	orders_done = 0
 	building_hint = ""
@@ -779,6 +867,10 @@ func save_game() -> void:
 		"first_wood": first_wood,
 		"elves_paused": elves_paused,
 		"truck": TruckSim.to_save(truck),
+		"machines": Machines.to_save(machines),
+		"lying": lying.map(func(piece: Dictionary) -> Array:
+			var at: Vector3 = piece["position"]
+			return [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01), snappedf(piece["turn"], 0.01), piece["kind"]]),
 		"order": order,
 		"orders_done": orders_done,
 		"has_vehicle": has_vehicle,
@@ -843,6 +935,8 @@ func load_game() -> bool:
 	# In der Pause steht die Uhr auf null, damit sofort bezahlt wird, wenn das Geld da ist.
 	wage_left = 0.0 if elves_paused else clampf(float(data.get("wage_left", Balance.ELF["payday"])), 0.0, Balance.ELF["payday"])
 	truck = TruckSim.from_save(data.get("truck", {}))
+	machines = Machines.from_save(data.get("machines", {}), buildings)
+	_load_lying(data.get("lying", []))
 	orders_done = maxi(0, int(data.get("orders_done", 0)))
 	order = Orders.from_save(data.get("order"))
 	# Steht kein Baum der verlangten Art mehr, könnte den Auftrag niemand mehr erfüllen.
@@ -892,6 +986,21 @@ func _load_buildings(saved: Variant) -> void:
 			building["elves"] = clampi(int(entry.get("elves", 0)), 0, recipe["places"])
 			building["flag"] = _load_flag(entry.get("flag"), building)
 		buildings.append(building)
+
+
+## Stämme am Boden. Kaputte Einträge fallen weg, unbekannte Arten zählen als Tanne.
+func _load_lying(saved: Variant) -> void:
+	lying.clear()
+	if not saved is Array:
+		return
+	for entry: Variant in saved.slice(0, Balance.LYING_MOST):
+		if not entry is Array or entry.size() != 5 or not Machines.is_place(entry.slice(0, 3)) or not entry[3] is float:
+			continue
+		var kind: Variant = entry[4]
+		lying.append({
+			"position": Vector3(entry[0], entry[1], entry[2]), "turn": entry[3],
+			"kind": kind if Balance.TREE_KINDS.has(kind) else Wood.PLAIN,
+		})
 
 
 ## Der Ort der Fahne. Fehlt er (älterer Spielstand) oder ist er kaputt, steht sie wie nach dem Bauen an der Hütte.

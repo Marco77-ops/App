@@ -78,25 +78,51 @@ func _shake(amount: float) -> void:
 
 
 func _start_fall(from: Vector3) -> void:
-	falling = true
-	remove_from_group("tree")
+	_leave_forest()
 	var direction := global_position - from
 	direction.y = 0.0
 	direction = direction.normalized() if direction.length() > 0.01 else Vector3.FORWARD
 	collision_layer = FALLING_LAYER
 	collision_mask = WORLD_MASK
-	_leave_stump()
 	freeze = false
 	# Dämpfung, damit der Stamm nach dem Aufschlag liegen bleibt und nicht wegrollt.
 	linear_damp = 1.0
 	angular_damp = 2.0
 	_fall_direction = direction
 	set_physics_process(true)
+	_count_as_felled()
+
+
+## Ab hier ist es kein stehender Baum mehr. Zurück bleibt der Stumpf.
+func _leave_forest() -> void:
+	falling = true
+	remove_from_group("tree")
+	_leave_stump()
+
+
+func _count_as_felled() -> void:
 	Sfx.play_at(&"crack", global_position, -8.0)
 	if golden:
 		Fx.burst(global_position + Vector3.UP * 3.0 * size, LowPoly.GOLD, 40, 5.0, 0.08)
 		Sfx.play(&"sell", -4.0)
 	GameState.tree_felled(index, golden)
+
+
+## Der Harvester hat ihn durchgesägt (harvester.gd). Er zählt wie jeder gefällte Baum, fällt aber nicht selbst, sondern
+## hängt am Kran, und die Stämme legt die Maschine ab.
+func cut_by_machine() -> void:
+	if falling:
+		return
+	_leave_forest()
+	collision_layer = 0
+	collision_mask = 0
+	_count_as_felled()
+
+
+## Zeigt nur noch diesen Anteil des Stamms, während der Harvester ihn entastet.
+func shorten(share: float) -> void:
+	var left := maxf(share, 0.02)
+	model.scale = Vector3(size * sqrt(left), size * left, size * sqrt(left))
 
 
 func _leave_stump() -> void:

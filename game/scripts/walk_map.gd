@@ -4,6 +4,7 @@ class_name WalkMap
 
 ## Platz zwischen der Mitte des Elfs und einem Hindernis. Findet sich damit kein Weg, geht es enger.
 const CLEARANCES: Array[float] = [0.8, 0.45]
+const WIDE_CLEARANCES: Array[float] = [HarvesterSim.HALF_WIDTH, 1.2]
 const TREE_RADIUS := 0.4
 ## Die Zentrale samt Ecken.
 const CENTRE_RADIUS := 3.9
@@ -17,9 +18,29 @@ static var _built_at := 0
 ## Der Weg von from nach to durch die Welt, wie sie gerade ist.
 static func route(tree: SceneTree, from: Vector3, to: Vector3) -> PackedVector2Array:
 	if _grids.is_empty() or Time.get_ticks_msec() - _built_at > MAX_AGE_MS:
-		_grids = grids(_obstacles(tree))
+		_grids = grids(obstacles(tree))
 		_built_at = Time.get_ticks_msec()
 	return path(TruckSim.flat(from), TruckSim.flat(to), _grids)
+
+
+## Der Weg für den Harvester mit einem Elf am Steuer. Er ist breiter, und der Spieler zählt als Hindernis. Meist ist die
+## gerade Linie frei, das Raster kostet zu viel, um es für jedes kurze Stück zu bauen.
+static func wide_route(tree: SceneTree, from: Vector2, to: Vector2, driver: Node3D) -> Array[Vector2]:
+	var around := obstacles(tree, driver)
+	var player: Node3D = tree.get_first_node_in_group("player")
+	if player != null:
+		around.append(_circle(player.global_position, 0.6))
+	var result: Array[Vector2] = []
+	if HarvesterSim.is_clear(from, to, around):
+		result.append(to)
+		return result
+	for clearance in WIDE_CLEARANCES:
+		var points := TruckRoute.path(TruckRoute.grid(around, clearance), from, to)
+		if not points.is_empty():
+			result.assign(points)
+			return result
+	result.append(to)
+	return result
 
 
 ## Nach einem Neubau und in einer neuen Welt muss das Raster sofort stimmen.
@@ -47,8 +68,8 @@ static func path(from: Vector2, to: Vector2, by_clearance: Array[AStarGrid2D]) -
 	return PackedVector2Array([from, to])
 
 
-## Alles, worum ein Elf herumgeht, als Vector3 aus x, z und Radius.
-static func _obstacles(tree: SceneTree) -> Array[Vector3]:
+## Alles, worum ein Elf herumgeht, als Vector3 aus x, z und Radius. "except" ist ein Fahrzeug, das nicht mitzählt.
+static func obstacles(tree: SceneTree, except: Node3D = null) -> Array[Vector3]:
 	var found: Array[Vector3] = [Vector3(0.0, 0.0, CENTRE_RADIUS)]
 	for fir: Node3D in tree.get_nodes_in_group("tree"):
 		found.append(_circle(fir.global_position, TREE_RADIUS))
@@ -57,7 +78,9 @@ static func _obstacles(tree: SceneTree) -> Array[Vector3]:
 	for building: Building in tree.get_nodes_in_group("building"):
 		for part in building.footprint():
 			found.append(_circle(building.to_global(Vector3(part.x, 0.0, part.y)), part.z))
-	for vehicle: Node3D in tree.get_nodes_in_group("vehicle"):
+	for vehicle: Node3D in tree.get_nodes_in_group("drivable"):
+		if vehicle == except:
+			continue
 		for z: float in [-1.4, 0.0, 1.4]:
 			found.append(_circle(vehicle.to_global(Vector3(0.0, 0.0, z)), 1.2))
 	if GameState.sled_parked:
