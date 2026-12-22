@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wie der Harvester fällt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="position: relative; width: 1200px; height: 860px; overflow: hidden; background: #1d1d1d">
+<div style="position: absolute; left: 0; top: 0; width: 1200px; height: 675px"><sc-if value="{{p1}}" hint-placeholder-val="{{ true }}"><img src="bilder/faellen_1.jpg" alt="Greifen" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p2}}" hint-placeholder-val="{{ false }}"><img src="bilder/faellen_2.jpg" alt="Sägen" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p3}}" hint-placeholder-val="{{ false }}"><img src="bilder/faellen_3.jpg" alt="Kippen" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p4}}" hint-placeholder-val="{{ false }}"><img src="bilder/faellen_4.jpg" alt="Entasten" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p5}}" hint-placeholder-val="{{ false }}"><img src="bilder/faellen_5.jpg" alt="Ablegen" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></div><div style="position: absolute; left: 20px; right: 20px; top: 20px; display: flex; gap: 8px"><sc-for list="{{steps}}" as="s" hint-placeholder-count="5"><button class="b" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="flex: 1 1 0">{{s.name}}</button></sc-for></div><div style="position: absolute; left: 0; right: 0; top: 675px; height: 185px; box-sizing: border-box; padding: 20px; background: #1d1d1d; color: #f4f1ea; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; gap: 12px; align-items: center"><sc-for list="{{ways}}" as="w" hint-placeholder-count="3"><button class="b" aria-pressed="{{w.on}}" onClick="{{w.pick}}">{{w.name}}</button></sc-for><button class="b" onClick="{{play}}" style="margin-left: auto; background: #7fc490">Im echten Tempo abspielen</button></div><div style="font-size: 20px; font-weight: 700">{{what}}</div><div style="font-size: 17px">{{feel}}</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":860}}'>
+class Component extends DCLogic {
+state = { step: 0, way: 0 };
+componentWillUnmount() { clearTimeout(this.timer); }
+go(step) {
+const seconds = [[0.4, 0.4, 0.6, 0.75], [1.5, 1, 1.5, 2], [0.4, 0.4, 0.6, 0.75]][this.state.way];
+this.setState({ step });
+if (step < 4) this.timer = setTimeout(() => this.go(step + 1), seconds[step] * 1000);
+}
+renderVals() {
+const { step, way } = this.state;
+const names = ['Greifen', 'Sägen', 'Kippen', 'Entasten', 'Ablegen'];
+const ways = ['A: Ein Klick (Empfehlung)', 'B: Arm selbst steuern', 'C: Ganz von selbst'];
+const what = ['Baum ansehen, klicken, fertig. 2,2 Sekunden je Tanne.', 'Maus bewegt den Arm, Klick greift, Klick sägt. Rund 6 Sekunden je Tanne.', 'Du fährst nur. Im Stand holt er sich jeden Baum bis 10 m, wie der Kran.'];
+const feel = ['Du wählst jeden Baum selbst, die Maschine macht die Arbeit.', 'Fühlt sich am echtesten an, wird bei Hunderten Bäumen aber zäh.', 'Bequem, aber du schaust vor allem zu. Das macht später schon der Elf.'];
+const stop = () => clearTimeout(this.timer);
+return {
+p1: step === 0, p2: step === 1, p3: step === 2, p4: step === 3, p5: step === 4,
+steps: names.map((name, i) => ({ name, on: i === step, pick: () => { stop(); this.setState({ step: i }); } })),
+ways: ways.map((name, i) => ({ name, on: i === way, pick: () => { stop(); this.setState({ way: i, step: 0 }); } })),
+what: what[way], feel: feel[way],
+play: () => { stop(); this.go(0); },
+};
+}
+}
+</script>
+</body>
+</html>

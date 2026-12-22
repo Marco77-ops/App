@@ -1,0 +1,186 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T14:00:00Z"
+ },
+ "title": "Harvester und Skidder: Entwürfe",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Wer fährt A: Nur du"
+  },
+  "FahrerElf.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Wer fährt B: Nur Elfen"
+  },
+  "FahrerBeide.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 540,
+   "title": "Wer fährt C: Erst du, dann ein Elf (Empfehlung)",
+   "is_interactive": true
+  },
+  "SkidderBuendel.dc.html": {
+   "x": 0,
+   "y": 1000,
+   "w": 960,
+   "h": 540,
+   "title": "Skidder A: Bündel ziehen (Empfehlung)",
+   "is_interactive": true
+  },
+  "SkidderBaeume.dc.html": {
+   "x": 1040,
+   "y": 1000,
+   "w": 960,
+   "h": 540,
+   "title": "Skidder B: Ganze Bäume ziehen"
+  },
+  "SkidderKeiner.dc.html": {
+   "x": 2080,
+   "y": 1000,
+   "w": 960,
+   "h": 540,
+   "title": "Skidder C: Weglassen"
+  },
+  "Faellen.dc.html": {
+   "x": 0,
+   "y": 2000,
+   "w": 1200,
+   "h": 860,
+   "title": "Fällen A, B oder C: oben die Schritte, unten die Varianten",
+   "is_interactive": true
+  },
+  "Aussehen.dc.html": {
+   "x": 1280,
+   "y": 2000,
+   "w": 1560,
+   "h": 700,
+   "title": "Aussehen: Harvester A, B oder C"
+  },
+  "Wald.dc.html": {
+   "x": 0,
+   "y": 3320,
+   "w": 1200,
+   "h": 480,
+   "title": "Zum Rechnen: Wie lange reicht der Wald?",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "FahrerElf.dc.html",
+  "FahrerBeide.dc.html",
+  "SkidderBuendel.dc.html",
+  "SkidderBaeume.dc.html",
+  "SkidderKeiner.dc.html",
+  "Faellen.dc.html",
+  "Aussehen.dc.html",
+  "Wald.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "1. Wer fährt die Maschinen?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n1": {
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde C nehmen.\n\nDu fährst zuerst selbst. Später setzt du einen eingestellten Elf ans Steuer, und er fällt im Revier mit der Fahne. So bleibt es aktiv, bis du automatisieren willst.\n\nSelbst fahren ist etwa doppelt so schnell, lohnt sich also weiter."
+  },
+  "t2": {
+   "x": 0,
+   "y": 700,
+   "text": "2. Wofür ist der Skidder da?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n2": {
+   "x": -520,
+   "y": 1000,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nDer Harvester legt Bündel ab, der Skidder greift eins auf einmal und zieht es ins Polter.\n\nDer Rückewagen bleibt wichtig: für weite Wege, einzelne Stämme, Bretter und den Verkauf.\n\nElfen müssten dann weniger tragen und könnten mehr fällen."
+  },
+  "r2": {
+   "x": -1040,
+   "y": 1000,
+   "w": 440,
+   "fill": "blue",
+   "text": "So ist es in echt: Der Harvester arbeitet mit dem Rückewagen zusammen. Der Skidder zieht sonst ganze Bäume zu einem Platz, wo sie entastet werden.\n\nA ist also eine Vereinfachung, B wäre das Original, C das echte Paar.\n\nQuelle: extension.unh.edu, Timber Harvesting Systems"
+  },
+  "t3": {
+   "x": 0,
+   "y": 1700,
+   "text": "3. Wie fällt der Harvester?",
+   "kind": "title1",
+   "maxW": 1200
+  },
+  "n3": {
+   "x": -520,
+   "y": 2000,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nWichtig: Mit der Kettensäge fällst du eine Tanne schon in 1 Sekunde. Der Harvester muss sich deshalb anders lohnen: kein Laufen, 10 m Reichweite, fertige Bündel, und eine Eiche dauert rund 3 statt 8 Sekunden."
+  },
+  "t4": {
+   "x": 1280,
+   "y": 1700,
+   "text": "4. Wie sieht er aus?",
+   "kind": "title1",
+   "maxW": 1560
+  },
+  "n4": {
+   "x": 2920,
+   "y": 2000,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nEs geht nur um die Form. Die Bilder sind grobe Klötze wie jetzt im Spiel, der schöne Look kommt im Design-Schritt."
+  },
+  "t5": {
+   "x": 0,
+   "y": 3020,
+   "text": "Wie schnell ist der Wald leer?",
+   "kind": "title1",
+   "maxW": 1200
+  },
+  "n5": {
+   "x": -520,
+   "y": 3320,
+   "w": 440,
+   "fill": "green",
+   "text": "Hier musst du nichts wählen, nur sagen, ob dir das Tempo passt.\n\nMein Vorschlag: nur ein Harvester. Mit zwölf Elfen und einem Elf am Steuer reicht der volle Wald noch rund zwei Stunden, vorher rund vier.\n\nEin Sägewerk kommt dann nicht mehr nach. Ein zweites ist das nächste Ziel."
+  },
+  "zahlen": {
+   "x": 1280,
+   "y": 3320,
+   "w": 440,
+   "fill": "gray",
+   "text": "Preise (Vorschlag)\nSkidder 5.000 €\nHarvester 12.000 €\nZum Vergleich: Rückewagen 2.500 €, Holz-LKW 3.500 €\n\nAlle Zahlen für die neuen Maschinen sind gerechnet, nicht gespielt."
+  },
+  "recherche": {
+   "x": 1800,
+   "y": 3320,
+   "w": 520,
+   "fill": "blue",
+   "text": "Was ich gefunden habe\n\nFarming Simulator macht es wie C bei Frage 1: selbst fahren und mit einer Taste an einen Helfer übergeben. Beschwert wird sich, wenn Helfer Hindernissen nicht ausweichen. Unser LKW kann das schon.\n\nZu Harvestern selbst habe ich kaum brauchbare Spielermeinungen gefunden. Dass B bei Frage 3 zäh wird, ist meine Einschätzung.\n\nQuellen: farming-simulator.com (Introduction To AI Helper), steamcommunity.com (Farming Simulator 22 und 25)"
+  }
+ },
+ "designSystems": []
+}

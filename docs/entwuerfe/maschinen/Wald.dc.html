@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wie lange reicht der Wald?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1200px; height: 480px; box-sizing: border-box; padding: 36px 40px; background: #1f3a2e; color: #f4f1ea; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 14px; font-size: 18px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 150px">Elfen im Wald</span><sc-for list="{{elves}}" as="e" hint-placeholder-count="4"><button class="b" aria-pressed="{{e.on}}" onClick="{{e.pick}}">{{e.name}}</button></sc-for></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 150px">Harvester</span><sc-for list="{{drivers}}" as="d" hint-placeholder-count="3"><button class="b" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.name}}</button></sc-for></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 150px">Sägewerke</span><sc-for list="{{mills}}" as="m" hint-placeholder-count="2"><button class="b" aria-pressed="{{m.on}}" onClick="{{m.pick}}">{{m.name}}</button></sc-for><span style="margin-left: 8px">auf Stufe 3</span></div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 56px"><div><div style="font-size: 18px">Der volle Wald reicht</div><div style="font-size: 72px; font-weight: 800; line-height: 1.1">{{time}}</div></div><div style="padding-bottom: 10px"><div style="font-size: 18px">Bäume pro Minute</div><div style="font-size: 40px; font-weight: 700; line-height: 1.2">{{rate}}</div></div></div>
+<div style="display: grid; grid-template-columns: repeat(50, minmax(0, 1fr)); gap: 4px"><sc-for list="{{trees}}" as="t" hint-placeholder-count="0"><div style="height: 18px; background: {{t.c}}; clip-path: polygon(50% 0, 100% 100%, 0 100%)"></div></sc-for></div>
+<div style="display: flex; justify-content: space-between; gap: 24px; font-size: 18px"><span>So viel steht nach einer Stunde noch: <b>{{left}}</b></span><span>Sägewerk: <b>{{mill}}</b></span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":480}}'>
+class Component extends DCLogic {
+state = { elves: 12, driver: 1, mills: 1 };
+renderVals() {
+const { elves, driver, mills } = this.state;
+// Rund 2.000 Bäume mit 8.100 Stämmen. Elfen: Messung aus docs/specs/grosser-wald.md, zwölf brauchen rund vier Stunden.
+const rate = elves * 8 / 12 + [0, 8, 15][driver];
+const minutes = rate > 0 ? 2000 / rate : 0;
+const quarters = Math.round(minutes / 15);
+const hours = Math.floor(quarters / 4), rest = (quarters % 4) * 15;
+const left = Math.max(0, 1 - 60 * rate / 2000);
+const load = rate * 8100 / 2000 / (40 * mills);
+const pick = (key, list) => list.map(([name, value]) => ({ name, on: this.state[key] === value, pick: () => this.setState({ [key]: value }) }));
+return {
+elves: pick('elves', [['0', 0], ['4', 4], ['8', 8], ['12', 12]]),
+drivers: pick('driver', [['Keiner', 0], ['Elf fährt', 1], ['Du fährst', 2]]),
+mills: pick('mills', [['1', 1], ['2', 2]]),
+rate: String(Math.round(rate)),
+time: rate > 0 ? 'rund ' + hours + (rest ? ':' + rest : '') + ' Std.' : 'für immer',
+left: Math.round(left * 100) + ' %',
+mill: rate === 0 ? 'steht' : load > 1.05 ? 'kommt nicht nach' : 'schafft alles',
+trees: Array.from({ length: 100 }, (_, i) => ({ c: i < Math.round(left * 100) ? '#7fc490' : '#35513f' })),
+};
+}
+}
+</script>
+</body>
+</html>

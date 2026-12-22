@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wer fährt C: Erst du, dann ein Elf (Empfehlung)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 540px; overflow: hidden; background: #f0c8a8">
+<sc-if value="{{me}}" hint-placeholder-val="{{ true }}"><img src="bilder/faellen_2.jpg" alt="Blick aus der Kabine: Du fällst selbst" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{elf}}" hint-placeholder-val="{{ false }}"><img src="bilder/elf_harvester.jpg" alt="Ein Elf fährt den Harvester im Revier" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><div style="position: absolute; right: 16px; top: 16px; width: 300px; box-sizing: border-box; padding: 14px 16px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 16px; display: flex; flex-direction: column; gap: 8px"><div class="row"><span>Harvester</span><b>{{speed}}</b></div><div class="row"><span>Ohne dich</span><b>{{alone}}</b></div><div class="row"><span>Lohn</span><b>{{wage}}</b></div></div><div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; min-height: 76px; padding: 14px 20px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 18px; line-height: 1.4; display: flex; align-items: center; gap: 12px"><button class="b" aria-pressed="{{me}}" onClick="{{pickMe}}">Du fährst</button><button class="b" aria-pressed="{{elf}}" onClick="{{pickElf}}">Elf fährt</button><span style="margin-left: 8px">{{text}}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":540}}'>
+class Component extends DCLogic {
+state = { elf: false };
+renderVals() {
+const elf = this.state.elf;
+return {
+me: !elf, elf,
+speed: elf ? '8 Bäume / min' : '15 Bäume / min', alone: elf ? 'läuft er' : 'steht er', wage: elf ? '10 € / min' : 'keiner',
+text: elf ? 'Halb so schnell wie du, dafür von allein.' : 'Kaufen, einsteigen, loslegen.',
+pickMe: () => this.setState({ elf: false }), pickElf: () => this.setState({ elf: true }),
+};
+}
+}
+</script>
+</body>
+</html>
