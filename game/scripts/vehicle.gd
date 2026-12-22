@@ -7,7 +7,6 @@ extends CharacterBody3D
 const GREEN := Color(0.2, 0.45, 0.25)
 const DARK := Color(0.13, 0.14, 0.16)
 const YELLOW := Color(0.93, 0.74, 0.31)
-const WOOD := Color(0.6, 0.42, 0.23)
 const GLASS := Color(0.6, 0.8, 0.95, 0.22)
 const GRAVITY := 20.0
 ## So nah muss der Spieler stehen und dabei zum Fahrzeug schauen, um mit E etwas zu tun.
@@ -206,7 +205,7 @@ func _nearest_log() -> RigidBody3D:
 ## Zählt den Stamm sofort und lässt nur ein Bild von ihm fliegen. So kann ihn niemand
 ## gleichzeitig aufheben, und beim Speichern mitten im Flug geht nichts verloren.
 func _grab(log_body: RigidBody3D) -> void:
-	if not GameState.crane_load():
+	if not GameState.crane_load(log_body.kind):
 		return
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.2
@@ -214,7 +213,7 @@ func _grab(log_body: RigidBody3D) -> void:
 	mesh.height = 1.5
 	mesh.radial_segments = 6
 	mesh.rings = 1
-	mesh.material = _material(WOOD)
+	mesh.material = LowPoly.bark_material(log_body.kind)
 	_flying_log = MeshInstance3D.new()
 	_flying_log.mesh = mesh
 	_flight_from = to_local(log_body.global_position)
@@ -283,9 +282,10 @@ func _player_in_reach() -> bool:
 
 func _show_load() -> void:
 	# Der Stamm in der Luft ist schon gezählt, liegt aber noch nicht im Stapel.
-	var landed := GameState.vehicle_load - (1 if _flying_log != null else 0)
-	for i in _load_logs.size():
-		_load_logs[i].visible = i < landed
+	var landed := Wood.lineup(GameState, "vehicle_load")
+	if _flying_log != null:
+		landed.pop_back()
+	LowPoly.show_logs(_load_logs, landed)
 
 
 func _build_load() -> void:
@@ -295,7 +295,6 @@ func _build_load() -> void:
 	mesh.height = 1.0
 	mesh.radial_segments = 6
 	mesh.rings = 1
-	mesh.material = _material(WOOD)
 	# Erst die unterste Lage füllen, dann die nächste. So wächst der Stapel sichtbar.
 	for row in LOAD_GRID.y:
 		for depth in LOAD_GRID.z:

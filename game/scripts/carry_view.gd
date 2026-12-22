@@ -3,7 +3,6 @@ extends Node3D
 ## mit Schlitten ein Schlitten, den er wie an einem Seil hinter sich herzieht.
 ## Der Schlitten lässt sich abstellen und wieder nehmen (docs/specs/schlitten.md).
 
-const LOG_COLOR := Color(0.6, 0.42, 0.23)
 const SLED_RED := Color(0.7, 0.13, 0.16)
 const SLED_WOOD := Color(0.48, 0.32, 0.19)
 ## Mehr Stämme als das werden nicht einzeln gezeichnet.
@@ -33,7 +32,6 @@ func _ready() -> void:
 	_log_mesh.height = 1.5
 	_log_mesh.radial_segments = 6
 	_log_mesh.rings = 1
-	_log_mesh.material = _material(LOG_COLOR)
 
 	# Der Stapel im Arm hängt an der Kamera, damit er im Bild bleibt.
 	_hands = Node3D.new()
@@ -79,10 +77,13 @@ func _refresh() -> void:
 	var level := GameState.carry_level
 	var has_sled := GameState.has_sled()
 	var parked := has_sled and GameState.sled_parked
-	var on_sled := 0
+	var carried := Wood.lineup(GameState, "carrying")
+	var on_sled: Array[String] = []
 	if has_sled:
-		on_sled = GameState.sled_load if parked else GameState.carrying
-	var in_hands := 0 if has_sled and not parked else GameState.carrying
+		on_sled = Wood.lineup(GameState, "sled_load") if parked else carried
+	var in_hands: Array[String] = []
+	if not has_sled or parked:
+		in_hands = carried
 	# Im Rückewagen ist der gezogene Schlitten weg, ein abgestellter bleibt in der Welt stehen.
 	var show_sled := has_sled and (parked or not GameState.driving)
 	var state: Array = [level, on_sled, in_hands, parked, show_sled, GameState.sled_position, GameState.sled_rotation]
@@ -98,7 +99,7 @@ func _refresh() -> void:
 	_sled.visible = show_sled
 	_sled.scale = Vector3.ONE * (1.0 if level <= 1 else 1.4)
 	_fill(_hands, in_hands, true)
-	_fill(_sled_logs, mini(on_sled, MAX_VISIBLE_ON_SLED), false)
+	_fill(_sled_logs, on_sled.slice(-MAX_VISIBLE_ON_SLED), false)
 
 
 func _physics_process(_delta: float) -> void:
@@ -124,14 +125,15 @@ func _place_sled(offset: Vector3) -> void:
 	_sled.rotation.y = atan2(offset.x, offset.z)
 
 
-## Legt count Stämme als Stapel in den Halter. across: quer zur Blickrichtung (im Arm)
+## Legt je Eintrag einen Stamm dieser Art als Stapel in den Halter. across: quer zur Blickrichtung (im Arm)
 ## oder längs (auf dem Schlitten).
-func _fill(holder: Node3D, count: int, across: bool) -> void:
+func _fill(holder: Node3D, kinds: Array[String], across: bool) -> void:
 	for child in holder.get_children():
 		child.queue_free()
-	for i in count:
+	for i in kinds.size():
 		var log_mesh := MeshInstance3D.new()
 		log_mesh.mesh = _log_mesh
+		log_mesh.material_override = LowPoly.bark_material(kinds[i])
 		if across:
 			log_mesh.rotation.z = PI / 2.0
 			log_mesh.position = Vector3(0.0, i * 0.42, 0.0)

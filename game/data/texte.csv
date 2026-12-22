@@ -111,3 +111,7 @@ HUD_ALERT_STORAGE,Das Polter ist voll
 HUD_ALERT_STORAGE_WHY,Die Elfen warten
 HUD_ALERT_TERRITORY,Das Revier ist leer
 HUD_ALERT_TERRITORY_WHY,Fahne versetzen
+TREE_FIR,Tanne
+TREE_BIRCH,Birke
+TREE_PINE,Kiefer
+TREE_OAK,Eiche

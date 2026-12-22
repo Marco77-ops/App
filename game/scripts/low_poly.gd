@@ -1,5 +1,5 @@
 class_name LowPoly
-## Baut Low-Poly-Modelle im Code: Tannen in mehreren Formen, Baumstumpf, Fels, Berg.
+## Baut Low-Poly-Modelle im Code: Bäume in vier Arten und mehreren Formen, Baumstumpf, Fels, Berg.
 ## Jedes Modell ist ein einziges Mesh mit Farben pro Fläche und harten Kanten.
 ## Die Meshes werden einmal gebaut und dann von allen Bäumen geteilt.
 ## Später ersetzen Asset-Packs diese Datei.
@@ -8,6 +8,21 @@ const TRUNK := Color(0.4, 0.26, 0.15)
 const WOOD_CUT := Color(0.78, 0.62, 0.42)
 const SNOW := Color(0.96, 0.97, 0.99)
 const ROCK := Color(0.47, 0.5, 0.55)
+## Ob auf den Kronen Schnee liegt und die Eichen braunes Laub tragen. Ohne Winter sind alle Bäume grün. Boden und
+## Schneefall hängen noch nicht daran.
+const WINTER := true
+## Farbe der Rinde je Baumart (Balance.TREE_KINDS), für Stämme am Boden und in jedem Stapel.
+const BARK := {
+	"fir": Color(0.6, 0.42, 0.23), "birch": Color(0.9, 0.88, 0.84), "pine": Color(0.74, 0.4, 0.22),
+	"oak": Color(0.36, 0.26, 0.2),
+}
+const BIRCH_LEAF := Color(0.62, 0.72, 0.3)
+const BIRCH_MARK := Color(0.13, 0.13, 0.14)
+const PINE_LEAF := Color(0.1, 0.34, 0.33)
+const PINE_FOOT := Color(0.42, 0.28, 0.2)
+const OAK_LEAF := Color(0.62, 0.33, 0.16) if WINTER else Color(0.25, 0.5, 0.2)
+## So viele Formen haben die Arten, die keine eigene Liste wie die Tannen haben.
+const LEAFY_VARIANTS := 2
 const GREENS: Array[Color] = [
 	Color(0.11, 0.38, 0.22), Color(0.14, 0.44, 0.26), Color(0.09, 0.33, 0.21),
 ]
@@ -27,11 +42,36 @@ static var _gold_material: StandardMaterial3D
 const GOLD := Color(1.0, 0.8, 0.25)
 
 
-static func fir(variant: int) -> ArrayMesh:
-	var key := "fir%d" % variant
+## Wie viele Formen es von dieser Baumart gibt.
+static func variants(kind: String) -> int:
+	return FIR_VARIANTS.size() if kind == "fir" else LEAFY_VARIANTS
+
+
+## Das Modell eines Baums. "variant" darf jede Zahl sein.
+static func tree(kind: String, variant: int) -> ArrayMesh:
+	variant = posmod(variant, variants(kind))
+	var key := "%s%d" % [kind, variant]
 	if not _cache.has(key):
-		_cache[key] = _build_fir(FIR_VARIANTS[variant % FIR_VARIANTS.size()])
+		_cache[key] = _build_fir(FIR_VARIANTS[variant]) if kind == "fir" else _build_leafy(kind, variant)
 	return _cache[key]
+
+
+## Material in der Farbe der Rinde. Alle Stämme einer Art teilen es sich.
+static func bark_material(kind: String) -> StandardMaterial3D:
+	var key := "bark_" + kind
+	if not _cache.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = BARK[kind]
+		_cache[key] = material
+	return _cache[key]
+
+
+## Zeigt so viele Stücke eines Stapels, wie es Arten in der Liste gibt, jedes in der Farbe seiner Rinde.
+static func show_logs(pieces: Array[MeshInstance3D], kinds: Array[String]) -> void:
+	for i in pieces.size():
+		pieces[i].visible = i < kinds.size()
+		if i < kinds.size():
+			pieces[i].material_override = bark_material(kinds[i])
 
 
 ## Glänzendes Gold, das auch im Nebel und in der Dämmerung auffällt.
@@ -47,19 +87,24 @@ static func gold_material() -> StandardMaterial3D:
 	return _gold_material
 
 
-static func stump() -> ArrayMesh:
-	if not _cache.has("stump"):
+static func stump(kind := "fir") -> ArrayMesh:
+	var key := "stump_" + kind
+	if not _cache.has(key):
+		# Radius unten und oben, passend zum Fuß des Baums.
+		var feet := {"fir": Vector2(0.34, 0.26), "birch": Vector2(0.24, 0.19), "pine": Vector2(0.36, 0.3), "oak": Vector2(0.95, 0.66)}
+		var colors := {"fir": TRUNK, "birch": BARK["birch"], "pine": PINE_FOOT, "oak": BARK["oak"]}
+		var foot: Vector2 = feet[kind]
 		var tool := _begin()
-		_frustum(tool, 0.0, 0.35, 0.34, 0.26, 7, TRUNK)
-		_disc(tool, 0.35, 0.26, 7, WOOD_CUT)
-		_cache["stump"] = _finish(tool)
-	return _cache["stump"]
+		_frustum(tool, 0.0, 0.35, foot.x, foot.y, 7, colors[kind])
+		_disc(tool, 0.35, foot.y, 7, WOOD_CUT)
+		_cache[key] = _finish(tool)
+	return _cache[key]
 
 
 ## Ein fertiger Baumstumpf zum Einhängen in die Szene.
-static func make_stump(at: Vector3, size: float) -> MeshInstance3D:
+static func make_stump(at: Vector3, size: float, kind := "fir") -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
-	instance.mesh = stump()
+	instance.mesh = stump(kind)
 	instance.position = at
 	instance.scale = Vector3.ONE * size
 	return instance
@@ -67,18 +112,19 @@ static func make_stump(at: Vector3, size: float) -> MeshInstance3D:
 
 ## Ein Stamm im Stapel, stehend von 0 bis 1 mit Radius 1, damit er sich beliebig strecken lässt.
 ## Die Schnittflächen sind heller, daran erkennt man von vorn die einzelnen Stämme.
-static func stacked_log() -> ArrayMesh:
-	if not _cache.has("stacked_log"):
+static func stacked_log(kind := "fir") -> ArrayMesh:
+	var key := "stacked_log_" + kind
+	if not _cache.has(key):
 		var tool := _begin()
-		var bark := Color(0.6, 0.42, 0.23)
+		var bark: Color = BARK[kind]
 		_frustum(tool, 0.0, 1.0, 1.0, 1.0, 8, bark)
 		_disc(tool, 0.0, 1.0, 8, bark, true)
 		_disc(tool, 1.0, 1.0, 8, bark)
 		# Der Rand aus Rinde bleibt stehen, sonst verschwimmt der Stapel zu einer hellen Fläche.
 		_disc(tool, -0.008, 0.76, 8, WOOD_CUT.lightened(0.15), true)
 		_disc(tool, 1.008, 0.76, 8, WOOD_CUT.lightened(0.15))
-		_cache["stacked_log"] = _finish(tool)
-	return _cache["stacked_log"]
+		_cache[key] = _finish(tool)
+	return _cache[key]
 
 
 static func rock() -> ArrayMesh:
@@ -136,8 +182,107 @@ static func _build_fir(shape: Dictionary) -> ArrayMesh:
 		_disc(tool, bottom, radius, 7, green.darkened(0.25), true)
 		_frustum(tool, bottom, middle, radius, middle_radius, 7, green.darkened(0.08 * (i % 2)))
 		# Schnee liegt auf dem oberen Teil jeder Etage.
-		_frustum(tool, middle, top, middle_radius * 1.05, 0.0, 7, SNOW)
+		_frustum(tool, middle, top, middle_radius * 1.05, 0.0, 7, _cap_color(green))
 	return _finish(tool)
+
+
+## Womit die Krone oben abschließt.
+static func _cap_color(leaf: Color) -> Color:
+	return SNOW if WINTER else leaf.lightened(0.08)
+
+
+## Birke, Kiefer und Eiche: ein Stamm, ein paar Äste und kantige Laubballen darauf. Die zweite Form ist
+## gespiegelt und etwas höher.
+static func _build_leafy(kind: String, variant: int) -> ArrayMesh:
+	var tool := _begin()
+	var stretch := Vector3(1.0 if variant % 2 == 0 else -1.0, 1.0 + 0.12 * variant, 1.0)
+	var bark: Color = BARK[kind]
+	var salt := variant * 100
+	match kind:
+		"birch":
+			_limb(tool, Vector3.ZERO, Vector3(0.12, 5.2, 0.0) * stretch, 0.2, 0.1, bark, 6)
+			for height: float in [0.45, 1.1, 1.45, 2.2, 3.0]:
+				var at := Vector3(0.12 * height / 5.2, height, 0.0) * stretch
+				_limb(tool, at, at + Vector3.UP * 0.11, 0.215 - height * 0.018, 0.213 - height * 0.018, BIRCH_MARK, 6)
+			_limb(tool, Vector3(0.07, 3.0, 0.0) * stretch, Vector3(0.8, 4.1, 0.2) * stretch, 0.07, 0.04, bark, 4)
+			_limb(tool, Vector3(0.07, 3.3, 0.0) * stretch, Vector3(-0.6, 4.3, -0.1) * stretch, 0.07, 0.04, bark, 4)
+			_leaves(tool, Vector3(0.7, 4.3, 0.2) * stretch, 0.75, 1.3, BIRCH_LEAF.darkened(0.06), 3 + salt)
+			_leaves(tool, Vector3(-0.55, 4.7, -0.1) * stretch, 0.8, 1.5, BIRCH_LEAF, 9 + salt)
+			_leaves(tool, Vector3(0.15, 5.8, 0.0) * stretch, 0.8, 1.9, BIRCH_LEAF.lightened(0.06), 14 + salt)
+		"pine":
+			_limb(tool, Vector3.ZERO, Vector3(0.1, 2.6, 0.0) * stretch, 0.32, 0.25, PINE_FOOT, 6)
+			_limb(tool, Vector3(0.1, 2.6, 0.0) * stretch, Vector3(0.0, 7.6, 0.0) * stretch, 0.25, 0.14, bark, 6)
+			_limb(tool, Vector3(0.05, 5.0, 0.0) * stretch, Vector3(1.4, 6.1, 0.1) * stretch, 0.11, 0.06, bark, 4)
+			_limb(tool, Vector3(0.05, 5.7, 0.0) * stretch, Vector3(-1.2, 6.7, -0.1) * stretch, 0.1, 0.06, bark, 4)
+			_leaves(tool, Vector3(1.45, 6.35, 0.1) * stretch, 1.15, 1.15, PINE_LEAF, 21 + salt)
+			_leaves(tool, Vector3(-1.2, 7.0, -0.1) * stretch, 1.2, 1.2, PINE_LEAF.darkened(0.08), 25 + salt)
+			_leaves(tool, Vector3(0.1, 8.0, 0.0) * stretch, 1.5, 1.7, PINE_LEAF.lightened(0.04), 29 + salt)
+		"oak":
+			_limb(tool, Vector3.ZERO, Vector3(0.0, 0.5, 0.0), 0.95, 0.62, bark, 7)
+			_limb(tool, Vector3(0.0, 0.45, 0.0), Vector3(0.0, 2.4, 0.0) * stretch, 0.63, 0.52, bark, 7)
+			_limb(tool, Vector3(0.0, 2.1, 0.0) * stretch, Vector3(1.7, 3.7, 0.3) * stretch, 0.34, 0.18, bark, 5)
+			_limb(tool, Vector3(0.0, 2.1, 0.0) * stretch, Vector3(-1.7, 3.5, -0.2) * stretch, 0.34, 0.18, bark, 5)
+			_limb(tool, Vector3(0.0, 2.2, 0.0) * stretch, Vector3(0.1, 4.2, -0.3) * stretch, 0.36, 0.2, bark, 5)
+			_leaves(tool, Vector3(1.95, 4.1, 0.3) * stretch, 1.5, 1.9, OAK_LEAF.darkened(0.07), 41 + salt)
+			_leaves(tool, Vector3(-1.95, 3.9, -0.2) * stretch, 1.55, 1.9, OAK_LEAF.darkened(0.03), 45 + salt)
+			_leaves(tool, Vector3(0.1, 4.6, 1.0) * stretch, 1.5, 1.8, OAK_LEAF, 49 + salt)
+			_leaves(tool, Vector3(0.1, 5.3, -0.3) * stretch, 2.0, 2.3, OAK_LEAF.lightened(0.05), 53 + salt)
+	return _finish(tool)
+
+
+## Ein Ast oder Stammstück zwischen zwei Punkten. Oben offen, denn dort steckt es immer im Laub oder im nächsten Stück.
+static func _limb(tool: SurfaceTool, from: Vector3, to: Vector3, r0: float, r1: float, color: Color, sides: int) -> void:
+	var way := (to - from).normalized()
+	var x := way.cross(Vector3.FORWARD if absf(way.y) > 0.5 else Vector3.UP).normalized()
+	var z := x.cross(way).normalized()
+	var bottom := PackedVector3Array()
+	var top := PackedVector3Array()
+	for i in sides:
+		var out := x * cos(TAU * i / sides) + z * sin(TAU * i / sides)
+		bottom.append(from + out * r0)
+		top.append(to + out * r1)
+	_band(tool, bottom, top, color)
+
+
+## Ein kantiger Laubballen um einen Punkt, oben mit Schnee. "salt" macht jeden etwas anders.
+static func _leaves(tool: SurfaceTool, center: Vector3, radius: float, height: float, color: Color, salt: int) -> void:
+	var low := _ring(center + Vector3.DOWN * height * 0.42, radius * 0.62, salt)
+	var middle := _ring(center + Vector3.DOWN * height * 0.05, radius, salt + 1)
+	var high := _ring(center + Vector3.UP * height * 0.3, radius * 0.74, salt + 2)
+	_cone(tool, low, center + Vector3.DOWN * height * 0.5, color.darkened(0.3), true)
+	_band(tool, low, middle, color.darkened(0.14))
+	_band(tool, middle, high, color)
+	_cone(tool, high, center + Vector3.UP * height * 0.5, _cap_color(color))
+
+
+## Sechs Ecken im Kreis, jede ein wenig nach innen oder außen gerückt.
+static func _ring(center: Vector3, radius: float, salt: int) -> PackedVector3Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = salt
+	var points := PackedVector3Array()
+	for i in 6:
+		var angle := TAU * i / 6.0 + 0.3
+		points.append(center + Vector3(cos(angle), 0.0, sin(angle)) * radius * rng.randf_range(0.9, 1.1))
+	return points
+
+
+## Mantel zwischen zwei Ringen mit gleich vielen Ecken.
+static func _band(tool: SurfaceTool, bottom: PackedVector3Array, top: PackedVector3Array, color: Color) -> void:
+	tool.set_color(color)
+	for i in bottom.size():
+		var next := (i + 1) % bottom.size()
+		for point: Vector3 in [bottom[i], bottom[next], top[i], bottom[next], top[next], top[i]]:
+			tool.add_vertex(point)
+
+
+## Schließt einen Ring mit einer Spitze, nach oben oder (facing_down) nach unten.
+static func _cone(tool: SurfaceTool, ring: PackedVector3Array, tip: Vector3, color: Color, facing_down := false) -> void:
+	tool.set_color(color)
+	for i in ring.size():
+		var next := (i + 1) % ring.size()
+		tool.add_vertex(tip)
+		tool.add_vertex(ring[next] if facing_down else ring[i])
+		tool.add_vertex(ring[i] if facing_down else ring[next])
 
 
 static func _begin() -> SurfaceTool:

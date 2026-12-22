@@ -14,7 +14,7 @@ const SKIN_DARK := Color("e0b088")
 const BOOT := Color("6b4a32")
 const MUFF := Color("2b2f36")
 const EYE := Color("1d1d1d")
-const WOOD := Color("8a5a34")
+const HANDLE := Color("8a5a34")
 const WOOD_CUT := Color("d8b27c")
 const STEEL := Color("b9c0c7")
 ## Höhe der Hüfte. Um sie klappen die Beine beim Sitzen nach vorn.
@@ -37,8 +37,8 @@ var pose := Pose.STAND:
 			_take_pose()
 ## Wie weit der Schlag beim Fällen ist, von 0 bis 1. Bei 1 trifft die Axt.
 var swing := 0.0
-## So viele Stämme liegen auf der Schulter.
-var logs := 0:
+## Die Stämme auf der Schulter, je Eintrag einer mit seiner Baumart.
+var logs: Array[String] = []:
 	set(value):
 		if value != logs:
 			logs = value
@@ -50,6 +50,7 @@ var _legs: Array[Node3D] = []
 var _arms: Array[Node3D] = []
 var _axe: Node3D
 var _load: Array[Node3D] = []
+var _bark: Array[MeshInstance3D] = []
 var _head: Node3D
 var _time := 0.0
 
@@ -76,7 +77,7 @@ func _process(delta: float) -> void:
 		_legs[0].rotation.x = step
 		_legs[1].rotation.x = -step
 		_arms[1].rotation.x = step * 0.7
-		if logs == 0:
+		if logs.is_empty():
 			_arms[0].rotation.x = -step * 0.7
 	elif pose == Pose.CHOP:
 		# Langsam ausholen, schnell zuschlagen.
@@ -93,7 +94,9 @@ func _take_pose() -> void:
 	_head.rotation.x = 0.35 if pose == Pose.SIT else 0.0
 	_axe.visible = pose == Pose.CHOP
 	for i in _load.size():
-		_load[i].visible = i < logs
+		_load[i].visible = i < logs.size()
+		if i < logs.size():
+			_bark[i].material_override = LowPoly.bark_material(logs[i])
 	for i in 2:
 		var side := 1.0 - i * 2.0
 		_legs[i].rotation.x = -PI / 2.0 if pose == Pose.SIT else 0.0
@@ -103,7 +106,7 @@ func _take_pose() -> void:
 			_arms[i].rotation = Vector3(-1.35, 0.0, side * -0.55)
 		elif pose == Pose.PICK:
 			_arms[i].rotation = Vector3(-0.9, 0.0, side * -0.2)
-	if logs > 0 and pose != Pose.PICK:
+	if not logs.is_empty() and pose != Pose.PICK:
 		# Die linke Hand hält die Stämme auf der Schulter.
 		_arms[0].rotation = Vector3(-2.3, 0.0, 0.25)
 
@@ -133,7 +136,7 @@ func _build_body() -> void:
 ## Die Axt liegt vor dem Bauch in beiden Händen und zeigt nach vorn, die Schneide in Richtung des Schlags.
 func _build_axe() -> void:
 	_axe = _pivot(_body, Vector3(0.0, 0.25, 0.2))
-	_box(_axe, Vector3(0.04, 0.04, 0.62), Vector3(0.0, 0.0, 0.25), WOOD)
+	_box(_axe, Vector3(0.04, 0.04, 0.62), Vector3(0.0, 0.0, 0.25), HANDLE)
 	_box(_axe, Vector3(0.2, 0.05, 0.13), Vector3(-0.07, 0.0, 0.5), STEEL)
 
 
@@ -142,7 +145,7 @@ func _build_load() -> void:
 	for spot: Vector2 in [Vector2(0.33, 0.44), Vector2(0.52, 0.44), Vector2(0.425, 0.6)]:
 		var piece := _pivot(_body, Vector3(spot.x, spot.y, 0.0))
 		piece.rotation.x = PI / 2.0
-		_round(piece, 0.095, 0.095, 1.2, Vector3.ZERO, WOOD)
+		_bark.append(_round(piece, 0.095, 0.095, 1.2, Vector3.ZERO, HANDLE))
 		_round(piece, 0.08, 0.08, 1.22, Vector3.ZERO, WOOD_CUT)
 		_load.append(piece)
 

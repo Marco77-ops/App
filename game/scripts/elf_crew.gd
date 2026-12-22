@@ -90,7 +90,7 @@ func _world(i: int) -> Dictionary:
 	var logs: Array[Dictionary] = []
 	for log_body: Node3D in get_tree().get_nodes_in_group("log"):
 		if not log_body.is_queued_for_deletion():
-			logs.append({"id": log_body.get_instance_id(), "at": log_body.global_position})
+			logs.append({"id": log_body.get_instance_id(), "at": log_body.global_position, "kind": log_body.get(&"kind")})
 	var storage := GameState.elf_storage()
 	return {
 		"flag": _flag, "trees": trees, "logs": logs, "taken": taken, "home": hut.stand_place(i).origin,
@@ -110,7 +110,7 @@ func _work(elf: Dictionary, delta: float) -> void:
 			target.remove_from_group("log")
 			target.queue_free()
 		ElfSim.Event.DELIVER:
-			var count := GameState.deliver_from_elf(elf["logs"])
+			var count := GameState.deliver_from_elf(elf["logs"], Wood.tally(elf, "logs"))
 			ElfSim.delivered(elf, count, GameState.elves_paused)
 			if count > 0:
 				Sfx.play_at(&"thud", elf["position"], -14.0, 0.2)
@@ -143,7 +143,7 @@ func _hit(tree: Node3D, from: Vector3) -> void:
 func _show(i: int) -> void:
 	var elf := _elves[i]
 	var view := _views[i]
-	view.logs = elf["logs"]
+	view.logs = Wood.lineup(elf, "logs")
 	view.position = elf["position"]
 	view.rotation.y = elf["heading"]
 	match elf["task"]:

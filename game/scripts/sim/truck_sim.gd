@@ -4,7 +4,8 @@ class_name TruckSim
 ##
 ## Felder: "sign" und "turn" (Ort und Drehung des Schilds), "position", "heading", "speed", "stop" (Halt,
 ## an dem er steht oder zu dem er fährt), "driving", "route" (Rest der Strecke, leer heißt: noch suchen),
-## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff) und "idle" (Sekunden ohne Arbeit).
+## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit) und "wood" (Art
+## des zuletzt geladenen Stamms).
 
 enum Stop { SIGN, MILL, HUT }
 ## Was in einem Schritt passiert ist, für Ton, Bild und Kasse.
@@ -24,18 +25,19 @@ static func create(sign_at: Vector3, turn: float) -> Dictionary:
 	return {
 		"sign": sign_at, "turn": turn, "position": Balance.TRUCK_HUT_STOP, "heading": 0.0, "speed": 0.0,
 		"stop": Stop.SIGN, "driving": true, "route": PackedVector2Array(),
-		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0,
+		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "wood": Wood.PLAIN,
 	}
 
 
-## Rechnet den LKW weiter. "lying" ist die Zahl der Stämme, die am Ladeplatz am Boden liegen,
-## "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt.
-static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int, blocked: bool) -> Array[Event]:
+## Rechnet den LKW weiter. "lying" ist die Zahl der Stämme, die am Ladeplatz am Boden liegen, "lying_kind" die Art
+## des nächsten davon, "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt.
+static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int, blocked: bool,
+		lying_kind := Wood.PLAIN) -> Array[Event]:
 	if truck["driving"]:
 		return _drive(truck, seconds, blocked)
 	match truck["stop"]:
 		Stop.SIGN:
-			return _load(truck, buildings, seconds, lying)
+			return _load(truck, buildings, seconds, lying, lying_kind)
 		Stop.MILL:
 			return _trade(truck, buildings, seconds)
 	return _sell(truck, seconds)
@@ -103,7 +105,8 @@ static func send_to(truck: Dictionary, stop: Stop) -> void:
 	truck["idle"] = 0.0
 
 
-static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int) -> Array[Event]:
+static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int,
+		lying_kind: String) -> Array[Event]:
 	var mill := sawmill(buildings)
 	var next := Stop.HUT if mill.is_empty() else Stop.MILL
 	if truck["logs"] >= Balance.TRUCK["logs"]:
@@ -116,11 +119,9 @@ static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: floa
 		if truck["work"] < Balance.TRUCK["load_seconds"]:
 			return []
 		truck["work"] -= Balance.TRUCK["load_seconds"]
-		truck["logs"] += 1
-		if from_ground:
-			return [Event.LOADED_GROUND]
-		storage["input"] -= 1
-		return [Event.LOADED_STORAGE]
+		truck["wood"] = lying_kind if from_ground else Wood.remove(storage, "input", 1).keys()[0]
+		Wood.add(truck, "logs", truck["wood"])
+		return [Event.LOADED_GROUND if from_ground else Event.LOADED_STORAGE]
 	truck["work"] = 0.0
 	truck["idle"] += seconds
 	var worth_it: bool = truck["logs"] > 0 or truck["boards"] > 0 or mill.get("output", 0) > 0
@@ -140,11 +141,9 @@ static func _trade(truck: Dictionary, buildings: Array[Dictionary], seconds: flo
 	truck["work"] -= Balance.TRUCK["trade_seconds"]
 	var room: int = Balance.TRUCK["boards"] - truck["boards"]
 	var boards: int = mini(mini(Balance.BOARDS_PER_SLOT, mill["output"]), room)
-	mill["output"] -= boards
-	truck["boards"] += boards
+	Wood.move(mill, "output", truck, "boards", boards)
 	var logs := 0 if truck["logs"] == 0 or FactorySim.is_full(mill) else 1
-	truck["logs"] -= logs
-	mill["input"] += logs
+	Wood.move(truck, "logs", mill, "input", logs)
 	var events: Array[Event] = []
 	if boards + logs > 0:
 		truck["idle"] = 0.0
@@ -229,6 +228,7 @@ static func to_save(truck: Dictionary) -> Dictionary:
 		"sign": [sign_at.x, sign_at.y, sign_at.z, truck["turn"]],
 		"position": [at.x, at.y, at.z, truck["heading"]],
 		"stop": truck["stop"], "driving": truck["driving"], "logs": truck["logs"], "boards": truck["boards"],
+		"logs_kinds": truck.get("logs_kinds", {}), "boards_kinds": truck.get("boards_kinds", {}),
 	}
 
 
@@ -249,6 +249,8 @@ static func from_save(saved: Variant) -> Dictionary:
 	truck["driving"] = bool(saved.get("driving", true))
 	truck["logs"] = clampi(int(saved.get("logs", 0)), 0, Balance.TRUCK["logs"])
 	truck["boards"] = clampi(int(saved.get("boards", 0)), 0, Balance.TRUCK["boards"])
+	for key: String in ["logs", "boards"]:
+		truck[key + Wood.SUFFIX] = Wood.from_save(saved.get(key + Wood.SUFFIX), truck[key])
 	return truck
 
 

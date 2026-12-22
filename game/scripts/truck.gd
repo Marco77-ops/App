@@ -78,7 +78,8 @@ func _physics_process(delta: float) -> void:
 		var goal := TruckSim.stop_position(truck, GameState.buildings)
 		truck["route"] = TruckRoute.plan(TruckSim.flat(truck["position"]), TruckSim.flat(goal), _obstacles())
 	var lying := _lying_logs()
-	for event in GameState.tick_truck(delta, lying.size(), truck["driving"] and _is_blocked()):
+	var lying_kind: String = Wood.PLAIN if lying.is_empty() else lying[0].kind
+	for event in GameState.tick_truck(delta, lying.size(), truck["driving"] and _is_blocked(), lying_kind):
 		_react(event, lying)
 	_follow()
 	if _engine.playing != truck["driving"]:
@@ -90,14 +91,14 @@ func _react(event: TruckSim.Event, lying: Array[RigidBody3D]) -> void:
 	match event:
 		TruckSim.Event.LOADED_GROUND:
 			var log_body := lying[0]
-			_fly_log(log_body.global_position)
+			_fly_log(log_body.global_position, GameState.truck["wood"])
 			log_body.remove_from_group("log")
 			log_body.queue_free()
 		TruckSim.Event.LOADED_STORAGE:
 			var storage := TruckSim.storage_in_reach(global_position, GameState.buildings)
 			if not storage.is_empty():
 				var spot: Array = storage["position"]
-				_fly_log(Vector3(spot[0], 1.5, spot[2]))
+				_fly_log(Vector3(spot[0], 1.5, spot[2]), GameState.truck["wood"])
 		TruckSim.Event.ARRIVED, TruckSim.Event.LEFT:
 			_dodged = false
 
@@ -187,9 +188,10 @@ func _vehicle() -> Node3D:
 
 
 ## Gezählt ist der Stamm schon, hier fliegt nur sein Bild vom Stapel auf die Ladefläche.
-func _fly_log(from: Vector3) -> void:
+func _fly_log(from: Vector3, kind: String) -> void:
 	var flying := MeshInstance3D.new()
 	flying.mesh = _log_mesh
+	flying.material_override = LowPoly.bark_material(kind)
 	add_child(flying)
 	var start := to_local(from)
 	var goal := LOGS_AT + Vector3.UP * 0.6
@@ -207,9 +209,7 @@ func _fly_log(from: Vector3) -> void:
 func _show_load() -> void:
 	if not GameState.has_truck():
 		return
-	var logs := ceili(float(GameState.truck["logs"]) / LOGS_PER_PIECE)
-	for i in _logs.size():
-		_logs[i].visible = i < logs
+	LowPoly.show_logs(_logs, Wood.lineup(GameState.truck, "logs", LOGS_PER_PIECE))
 	var layers := ceili(float(GameState.truck["boards"]) / Balance.TRUCK["boards"] * BOARD_LAYERS)
 	for i in _boards.size():
 		_boards[i].visible = i < layers
@@ -242,7 +242,6 @@ func _build_model() -> void:
 	_log_mesh.height = LOG_LENGTH
 	_log_mesh.radial_segments = 8
 	_log_mesh.rings = 1
-	_log_mesh.material = _material(Sawmill.WOOD)
 	for i in ceili(float(Balance.TRUCK["logs"]) / LOGS_PER_PIECE):
 		@warning_ignore("integer_division")
 		var row := i / PIECES_PER_ROW

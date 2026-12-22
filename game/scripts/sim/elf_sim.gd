@@ -3,7 +3,7 @@ class_name ElfSim
 ## Ein Elf ist ein Dictionary. elf_crew.gd zeigt ihn an und führt aus, was hier als Ereignis herauskommt.
 ##
 ## Felder: "task", "position", "heading", "logs", "target" (Nummer des Baums oder Stamms, 0 heißt keiner), "goal" (wohin
-## er geht), "look" (wohin er dort schaut), "route" (Rest der Strecke) und "work" (angesparte Zeit für den nächsten
+## er geht), "look" (wohin er dort schaut), "wood" (Art des Stamms, den er holt), "route" (Rest der Strecke) und "work" (angesparte Zeit für den nächsten
 ## Handgriff).
 
 enum Task { SEEK, TO_TREE, FELL, WATCH, TO_LOG, PICK, TO_DROP, WAIT, TO_HOME, REST }
@@ -29,7 +29,7 @@ const COLLECT_SECONDS := 4.0
 static func create(at: Vector3, heading: float) -> Dictionary:
 	return {
 		"task": Task.SEEK, "position": at, "heading": heading, "logs": 0, "target": 0, "goal": at, "look": at,
-		"route": PackedVector2Array(), "work": 0.0,
+		"route": PackedVector2Array(), "work": 0.0, "wood": Wood.PLAIN,
 	}
 
 
@@ -39,7 +39,7 @@ static func wants_job(elf: Dictionary) -> bool:
 
 
 ## Sucht die nächste Aufgabe. Gibt true zurück, wenn der Elf dafür einen neuen Weg braucht.
-## "world" beschreibt, was er sieht: "flag", "trees" und "logs" (je "id" und "at"), "taken" (Ziele der anderen),
+## "world" beschreibt, was er sieht: "flag", "trees" und "logs" (je "id" und "at", Stämme auch "kind"), "taken" (Ziele der anderen),
 ## "home", "drop", "drop_look", "drop_full" und "paused".
 static func choose(elf: Dictionary, world: Dictionary) -> bool:
 	var paused: bool = world["paused"]
@@ -91,7 +91,7 @@ static func step(elf: Dictionary, seconds: float, target_there: bool, paused: bo
 			if not target_there:
 				_begin(elf, Task.SEEK)
 			elif _worked(elf, seconds, Balance.ELF_WORK["pick_seconds"]):
-				elf["logs"] += 1
+				Wood.add(elf, "logs", elf["wood"])
 				_begin(elf, Task.SEEK)
 				return Event.PICKED
 		Task.TO_DROP:
@@ -111,7 +111,7 @@ static func step(elf: Dictionary, seconds: float, target_there: bool, paused: bo
 
 ## Verbucht, wie viele Stämme angenommen wurden. Mit dem Rest wartet er weiter, in der Pause geht er heim.
 static func delivered(elf: Dictionary, count: int, paused: bool) -> void:
-	elf["logs"] -= count
+	Wood.remove(elf, "logs", count)
 	if elf["logs"] <= 0 or paused:
 		_begin(elf, Task.SEEK)
 
@@ -122,7 +122,7 @@ static func think_again(elf: Dictionary) -> void:
 		_begin(elf, Task.SEEK)
 
 
-## Schaden je Schlag, sodass ein ganzer Baum "fell_seconds" dauert.
+## Schaden je Schlag, sodass eine Tanne "fell_seconds" dauert. Härtere Bäume dauern entsprechend länger.
 static func hit_damage() -> float:
 	return Balance.TREE_HP * Balance.ELF_WORK["hit_seconds"] / Balance.ELF_WORK["fell_seconds"]
 
@@ -151,7 +151,7 @@ static func waiting(elves: Array) -> int:
 	return elves.filter(func(elf: Dictionary) -> bool: return elf["task"] == Task.WAIT).size()
 
 
-## Was ein Elf in der Minute einbringt, wenn er je Runde so viele Sekunden unterwegs ist. Ohne Ausbau der Zentrale.
+## Was ein Elf in der Minute mit Tannen einbringt, wenn er je Runde so viele Sekunden unterwegs ist. Ohne Ausbau der Zentrale.
 static func income_per_minute(way_seconds: float) -> float:
 	var logs := mini(Balance.ELF_WORK["carry"], Balance.LOGS_PER_TREE)
 	return logs * Balance.LOG_PRICE * 60.0 / (float(Balance.ELF_WORK["fell_seconds"]) + COLLECT_SECONDS + way_seconds)
@@ -201,6 +201,7 @@ static func _go_to(elf: Dictionary, task: Task, thing: Dictionary, reach: float)
 	var from: Vector3 = elf["position"]
 	_go(elf, task, at.move_toward(from, minf(reach, _distance(elf, at))), at)
 	elf["target"] = thing["id"]
+	elf["wood"] = thing.get("kind", Wood.PLAIN)
 	return true
 
 

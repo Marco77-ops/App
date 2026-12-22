@@ -24,7 +24,9 @@ const GROUND := 0.2
 const SIGN_AT := Vector3(3.6, 2.0, 0.9)
 const BAR_SIZE := Vector2(1.4, 0.16)
 
-var _stack: MultiMesh
+## Ein Stapel je Baumart, alle teilen sich dieselben Plätze.
+var _stacks := {}
+var _shown: Array[String] = []
 var _posts: Array[MeshInstance3D] = []
 var _labels: Array[Label3D] = []
 var _bars: Array[MeshInstance3D] = []
@@ -72,7 +74,7 @@ func _refresh() -> void:
 	var building := GameState.buildings[index]
 	var amount: int = building["input"]
 	var places := FactorySim.input_capacity(building)
-	_stack.visible_instance_count = ceili(float(amount) / LOGS_PER_PIECE)
+	_show_stack(Wood.lineup(building, "input", LOGS_PER_PIECE))
 	for post in _posts:
 		_set_post_height(post, _height_for(places))
 	var full := FactorySim.is_full(building)
@@ -104,20 +106,35 @@ static func _spot(piece: int) -> Vector2:
 func _build_stack() -> void:
 	var levels: Array = Balance.BUILDINGS["storage"]["levels"]
 	var most: int = levels[levels.size() - 1]["input_storage"]
-	_stack = MultiMesh.new()
-	_stack.transform_format = MultiMesh.TRANSFORM_3D
-	_stack.mesh = LowPoly.stacked_log()
-	_stack.instance_count = ceili(float(most) / LOGS_PER_PIECE)
+	for kind: String in Balance.TREE_KINDS:
+		var stack := MultiMesh.new()
+		stack.transform_format = MultiMesh.TRANSFORM_3D
+		stack.mesh = LowPoly.stacked_log(kind)
+		stack.instance_count = ceili(float(most) / LOGS_PER_PIECE)
+		stack.visible_instance_count = 0
+		_stacks[kind] = stack
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = stack
+		add_child(node)
+
+
+## Verteilt die gezeigten Stämme auf die Plätze, von unten nach oben.
+func _show_stack(kinds: Array[String]) -> void:
+	if kinds == _shown:
+		return
+	_shown = kinds
 	var lying := Basis(Vector3.RIGHT, PI / 2.0).scaled(Vector3(PIECE_RADIUS, PIECE_RADIUS, PIECE_LENGTH))
-	for i in _stack.instance_count:
+	var used := {}
+	for i in kinds.size():
 		var spot := _spot(i)
 		# Echte Stapel schließen nicht bündig ab. Der Versatz hängt nur an der Nummer.
 		var uneven := (i * 7 % 5 - 2) * 0.05
-		_stack.set_instance_transform(i, Transform3D(lying,
+		var number: int = used.get(kinds[i], 0)
+		_stacks[kinds[i]].set_instance_transform(number, Transform3D(lying,
 				Vector3(spot.x, GROUND + spot.y, -PIECE_LENGTH / 2.0 + uneven)))
-	var node := MultiMeshInstance3D.new()
-	node.multimesh = _stack
-	add_child(node)
+		used[kinds[i]] = number + 1
+	for kind: String in _stacks:
+		_stacks[kind].visible_instance_count = used.get(kind, 0)
 
 
 func _build_sign_face(turn: float) -> void:

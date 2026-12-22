@@ -32,6 +32,10 @@ const SAVE_VERSION := 1
 ## Namenszusatz für die Kopie eines Spielstands, den diese Fassung nicht lesen kann.
 const UNREADABLE_LABEL := "unlesbar"
 const START_POSITION := Vector3(0.0, 0.1, 11.0)
+## Alle Stückzahlen hier, bei denen dabeisteht, welche Arten es sind (siehe sim/wood.gd).
+const WOOD_KEYS: Array[String] = [
+	"carrying", "carrying_boards", "vehicle_load", "vehicle_boards", "sled_load", "sled_boards",
+]
 
 var money := 0
 var tool_level := 0
@@ -59,6 +63,13 @@ var near_vehicle := false
 ## mit den Stämmen: Balance.BOARDS_PER_SLOT Bretter brauchen so viel wie ein Stamm.
 var carrying_boards := 0
 var vehicle_boards := 0
+## Welche Arten in den Stückzahlen stecken (siehe sim/wood.gd). Was hier nicht steht, ist Tanne.
+var carrying_kinds := {}
+var carrying_boards_kinds := {}
+var vehicle_load_kinds := {}
+var vehicle_boards_kinds := {}
+var sled_load_kinds := {}
+var sled_boards_kinds := {}
 ## Abgestellter Schlitten (docs/specs/schlitten.md): Er bleibt mit seiner Ladung stehen, der Spieler
 ## trägt so lange mit bloßen Händen. Ort und Drehung nennt die Ansicht beim Abstellen.
 var sled_parked := false
@@ -140,10 +151,8 @@ func park_sled(at: Vector3, turn: float) -> bool:
 	if not has_sled() or sled_parked or driving:
 		return false
 	sled_parked = true
-	sled_load = carrying
-	sled_boards = carrying_boards
-	carrying = 0
-	carrying_boards = 0
+	Wood.move(self, "carrying", self, "sled_load", carrying)
+	Wood.move(self, "carrying_boards", self, "sled_boards", carrying_boards)
 	sled_position = at
 	sled_rotation = turn
 	changed.emit()
@@ -156,21 +165,15 @@ func park_sled(at: Vector3, turn: float) -> bool:
 func take_sled() -> bool:
 	if not sled_parked:
 		return false
-	var count := mini(carrying, sled_capacity() - sled_used())
-	carrying -= count
-	sled_load += count
+	Wood.move(self, "carrying", self, "sled_load", mini(carrying, sled_capacity() - sled_used()))
 	var free_boards := (sled_capacity() - sled_load) * Balance.BOARDS_PER_SLOT - sled_boards
-	var boards := mini(carrying_boards, maxi(0, free_boards))
-	carrying_boards -= boards
-	sled_boards += boards
+	Wood.move(self, "carrying_boards", self, "sled_boards", mini(carrying_boards, maxi(0, free_boards)))
 	if carrying > 0 or carrying_boards > 0:
 		toast.emit(tr("TOAST_SLED_FULL"))
 		changed.emit()
 		return false
-	carrying = sled_load
-	carrying_boards = sled_boards
-	sled_load = 0
-	sled_boards = 0
+	Wood.move(self, "sled_load", self, "carrying", sled_load)
+	Wood.move(self, "sled_boards", self, "carrying_boards", sled_boards)
 	sled_parked = false
 	near_sled = false
 	changed.emit()
@@ -212,11 +215,11 @@ func tree_felled(index: int, golden := false) -> void:
 		toast.emit(tr("TOAST_CLEAR_CUT"))
 
 
-## Versucht, einen Stamm aufzunehmen. Gibt false zurück, wenn man voll beladen ist.
-func add_log() -> bool:
+## Versucht, einen Stamm dieser Art aufzunehmen. Gibt false zurück, wenn man voll beladen ist.
+func add_log(kind := Wood.PLAIN) -> bool:
 	if carry_used() >= capacity():
 		return false
-	carrying += 1
+	Wood.add(self, "carrying", kind)
 	log_picked.emit()
 	changed.emit()
 	return true
@@ -225,7 +228,7 @@ func add_log() -> bool:
 ## Legt alles ab, was man trägt. Gibt zurück, wie viele Stämme es waren.
 func drop_all() -> int:
 	var count := carrying
-	carrying = 0
+	Wood.remove(self, "carrying", count)
 	if count > 0:
 		changed.emit()
 	return count
@@ -241,16 +244,24 @@ func vehicle_used() -> int:
 
 
 func sell_carried() -> void:
-	if carrying == 0 and carrying_boards == 0:
-		return
-	var earned := roundi((carrying * Balance.LOG_PRICE + carrying_boards * Balance.BOARD_PRICE) * price_factor())
-	var items := carrying + carrying_boards
+	if _sell(self, "carrying", carrying, "carrying_boards"):
+		changed.emit()
+
+
+## Verkauft so viele Stämme und alle Bretter aus einem Behälter, jede Art zu ihrem Preis. Gibt false zurück, wenn
+## nichts da ist.
+func _sell(holder: Variant, logs_key: String, logs: int, boards_key: String) -> bool:
+	var boards: int = holder[boards_key]
+	if logs + boards == 0:
+		return false
+	var goods := {"logs": 0, "boards": 0}
+	Wood.move(holder, logs_key, goods, "logs", logs)
+	Wood.move(holder, boards_key, goods, "boards", boards)
+	var earned := roundi((Wood.value(goods, "logs", "log_price") + Wood.value(goods, "boards", "board_price")) * price_factor())
 	money += earned
-	carrying = 0
-	carrying_boards = 0
 	sold.emit(earned)
-	payout.emit(earned, items)
-	changed.emit()
+	payout.emit(earned, logs + boards)
+	return true
 
 
 func buy_tool() -> void:
@@ -294,13 +305,11 @@ func load_vehicle() -> int:
 	if not has_vehicle:
 		return 0
 	var count := mini(carrying, Balance.VEHICLE["capacity"] - vehicle_used())
-	carrying -= count
-	vehicle_load += count
+	Wood.move(self, "carrying", self, "vehicle_load", count)
 	var free_boards := Balance.VEHICLE["capacity"] * Balance.BOARDS_PER_SLOT \
 			- vehicle_load * Balance.BOARDS_PER_SLOT - vehicle_boards
 	var boards := mini(carrying_boards, free_boards)
-	carrying_boards -= boards
-	vehicle_boards += boards
+	Wood.move(self, "carrying_boards", self, "vehicle_boards", boards)
 	if count + boards > 0:
 		changed.emit()
 	return count + boards
@@ -312,26 +321,18 @@ func crane_can_work(vehicle_speed: float) -> bool:
 			and absf(vehicle_speed) <= Balance.VEHICLE["crane_max_speed"]
 
 
-## Der Kran legt einen Stamm vom Boden auf die Ladefläche. Gibt false zurück, wenn kein Platz ist.
-func crane_load() -> bool:
+## Der Kran legt einen Stamm dieser Art vom Boden auf die Ladefläche. Gibt false zurück, wenn kein Platz ist.
+func crane_load(kind := Wood.PLAIN) -> bool:
 	if not has_vehicle or vehicle_used() >= Balance.VEHICLE["capacity"]:
 		return false
-	vehicle_load += 1
+	Wood.add(self, "vehicle_load", kind)
 	changed.emit()
 	return true
 
 
 func sell_vehicle_load() -> void:
-	if vehicle_load == 0 and vehicle_boards == 0:
-		return
-	var earned := roundi((vehicle_load * Balance.LOG_PRICE + vehicle_boards * Balance.BOARD_PRICE) * price_factor())
-	var items := vehicle_load + vehicle_boards
-	money += earned
-	vehicle_load = 0
-	vehicle_boards = 0
-	sold.emit(earned)
-	payout.emit(earned, items)
-	changed.emit()
+	if _sell(self, "vehicle_load", vehicle_load, "vehicle_boards"):
+		changed.emit()
 
 
 ## Faktor auf alle Verkaufspreise, je nach Ausbaustufe der Zentrale.
@@ -426,11 +427,7 @@ func deliver_logs(index: int, from_vehicle := false) -> int:
 	var count := mini(vehicle_load if from_vehicle else carrying, free)
 	if count <= 0:
 		return 0
-	if from_vehicle:
-		vehicle_load -= count
-	else:
-		carrying -= count
-	building["input"] += count
+	Wood.move(self, "vehicle_load" if from_vehicle else "carrying", building, "input", count)
 	changed.emit()
 	return count
 
@@ -447,11 +444,7 @@ func take_logs(index: int, onto_vehicle := false) -> int:
 	var count := mini(building["input"], free)
 	if count <= 0:
 		return 0
-	building["input"] -= count
-	if onto_vehicle:
-		vehicle_load += count
-	else:
-		carrying += count
+	Wood.move(building, "input", self, "vehicle_load" if onto_vehicle else "carrying", count)
 	changed.emit()
 	return count
 
@@ -469,11 +462,7 @@ func take_boards(index: int, onto_vehicle := false) -> int:
 	var count := mini(building["output"], free)
 	if count <= 0:
 		return 0
-	building["output"] -= count
-	if onto_vehicle:
-		vehicle_boards += count
-	else:
-		carrying_boards += count
+	Wood.move(building, "output", self, "vehicle_boards" if onto_vehicle else "carrying_boards", count)
 	changed.emit()
 	return count
 
@@ -514,14 +503,15 @@ func move_flag(hut: int, at: Vector3) -> bool:
 
 
 ## Ein Elf gibt Stämme ab: ins Polter, so viele wie passen, oder ohne Polter an die Zentrale. Gibt zurück, wie viele es
-## waren. Hier gibt es keinen Zahltag, er käme sonst alle paar Sekunden.
-func deliver_from_elf(count: int) -> int:
+## waren. "kinds" sagt, welche Arten er trägt. Hier gibt es keinen Zahltag, er käme sonst alle paar Sekunden.
+func deliver_from_elf(count: int, kinds := {}) -> int:
 	var storage := elf_storage()
+	var brought := {"logs": count, "logs_kinds": kinds}
 	if storage.is_empty():
-		money += roundi(count * Balance.LOG_PRICE * price_factor())
+		money += roundi(Wood.value(brought, "logs", "log_price") * price_factor())
 	else:
 		count = mini(count, FactorySim.input_capacity(storage) - storage["input"])
-		storage["input"] += count
+		Wood.move(brought, "logs", storage, "input", count)
 	if count > 0:
 		changed.emit()
 	return count
@@ -584,10 +574,10 @@ func place_loading_spot(at: Vector3, turn: float) -> bool:
 
 
 ## Lässt den Holz-LKW weiterarbeiten und gibt zurück, was dabei passiert ist (siehe TruckSim.step).
-func tick_truck(seconds: float, lying: int, blocked: bool) -> Array[TruckSim.Event]:
+func tick_truck(seconds: float, lying: int, blocked: bool, lying_kind := Wood.PLAIN) -> Array[TruckSim.Event]:
 	if not has_truck():
 		return []
-	var events := TruckSim.step(truck, buildings, seconds, lying, blocked)
+	var events := TruckSim.step(truck, buildings, seconds, lying, blocked, lying_kind)
 	if events.has(TruckSim.Event.SELL):
 		_sell_truck_load()
 	if not events.is_empty():
@@ -597,16 +587,7 @@ func tick_truck(seconds: float, lying: int, blocked: bool) -> Array[TruckSim.Eve
 
 ## Stämme verkauft der LKW nur, wenn es kein Sägewerk gibt. Sonst bleiben sie für die nächste Runde drauf.
 func _sell_truck_load() -> void:
-	var logs: int = truck["logs"] if TruckSim.sawmill(buildings).is_empty() else 0
-	var boards: int = truck["boards"]
-	if logs + boards == 0:
-		return
-	var earned := roundi((logs * Balance.LOG_PRICE + boards * Balance.BOARD_PRICE) * price_factor())
-	money += earned
-	truck["logs"] -= logs
-	truck["boards"] = 0
-	sold.emit(earned)
-	payout.emit(earned, logs + boards)
+	_sell(truck, "logs", truck["logs"] if TruckSim.sawmill(buildings).is_empty() else 0, "boards")
 
 
 ## Setzt alles auf Anfang und würfelt einen neuen Wald.
@@ -627,6 +608,8 @@ func new_game() -> void:
 	sled_parked = false
 	sled_load = 0
 	sled_boards = 0
+	for key in WOOD_KEYS:
+		set(key + Wood.SUFFIX, {})
 	near_sled = false
 	buildings.clear()
 	wage_left = Balance.ELF["payday"]
@@ -652,7 +635,7 @@ func save_game() -> void:
 		var copy := SaveFile.keep_copy(save_path, UNREADABLE_LABEL)
 		if copy != "":
 			push_warning("Unlesbarer Spielstand aufgehoben als %s" % copy)
-	SaveFile.write(save_path, {
+	var data := {
 		"version": SAVE_VERSION,
 		"money": money,
 		"tool_level": tool_level,
@@ -675,7 +658,10 @@ func save_game() -> void:
 		"sled_load": sled_load,
 		"sled_boards": sled_boards,
 		"sled": [sled_position.x, sled_position.y, sled_position.z, sled_rotation],
-	})
+	}
+	for key in WOOD_KEYS:
+		data[key + Wood.SUFFIX] = get(key + Wood.SUFFIX)
+	SaveFile.write(save_path, data)
 
 
 ## Lädt den Spielstand. Gibt false zurück, wenn es keinen brauchbaren gibt.
@@ -716,6 +702,8 @@ func load_game() -> bool:
 	hut_level = clampi(int(data.get("hut_level", 0)), 0, Balance.HUT_LEVELS.size() - 1)
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
+	for key in WOOD_KEYS:
+		set(key + Wood.SUFFIX, Wood.from_save(data.get(key + Wood.SUFFIX), get(key)))
 	_load_buildings(data.get("buildings", []))
 	elf_status.clear()
 	elves_paused = bool(data.get("elves_paused", false))
@@ -758,6 +746,10 @@ func _load_buildings(saved: Variant) -> void:
 		}
 		# Wie viel hineinpasst, hängt an der Stufe, deshalb erst danach.
 		building["input"] = clampi(int(entry.get("input", 0)), 0, FactorySim.input_capacity(building))
+		for key: String in ["input", "output"]:
+			var kinds := Wood.from_save(entry.get(key + Wood.SUFFIX), building[key])
+			if not kinds.is_empty():
+				building[key + Wood.SUFFIX] = kinds
 		if recipe.has("places"):
 			building["elves"] = clampi(int(entry.get("elves", 0)), 0, recipe["places"])
 			building["flag"] = _load_flag(entry.get("flag"), building)

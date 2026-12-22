@@ -179,13 +179,14 @@ func _plant_forest() -> void:
 		if GameState.felled.has(index):
 			if entry["golden"]:
 				gold_found += 1
-			forest.add_child(LowPoly.make_stump(at, entry["size"]))
+			forest.add_child(LowPoly.make_stump(at, entry["size"], entry["kind"]))
 			continue
 		left += 1
 		var tree: Node3D = TREE_SCENE.instantiate()
 		tree.index = index
 		tree.size = entry["size"]
-		tree.variant = entry["shape"] % LowPoly.FIR_VARIANTS.size()
+		tree.kind = entry["kind"]
+		tree.variant = entry["shape"]
 		tree.golden = entry["golden"]
 		tree.position = at
 		forest.add_child(tree)
