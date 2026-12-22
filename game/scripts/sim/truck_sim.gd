@@ -4,8 +4,8 @@ class_name TruckSim
 ##
 ## Felder: "sign" und "turn" (Ort und Drehung des Schilds), "position", "heading", "speed", "stop" (Halt,
 ## an dem er steht oder zu dem er fährt), "driving", "route" (Rest der Strecke, leer heißt: noch suchen),
-## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit) und "wood" (Art
-## des zuletzt geladenen Stamms).
+## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit),
+## "blocked" (Sekunden, die ihm unterwegs jemand im Weg steht) und "wood" (Art des zuletzt geladenen Stamms).
 
 enum Stop { SIGN, MILL, HUT }
 ## Was in einem Schritt passiert ist, für Ton, Bild und Kasse.
@@ -25,19 +25,20 @@ static func create(sign_at: Vector3, turn: float) -> Dictionary:
 	return {
 		"sign": sign_at, "turn": turn, "position": Balance.TRUCK_HUT_STOP, "heading": 0.0, "speed": 0.0,
 		"stop": Stop.SIGN, "driving": true, "route": PackedVector2Array(),
-		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "wood": Wood.PLAIN,
+		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "blocked": 0.0, "wood": Wood.PLAIN,
 	}
 
 
 ## Rechnet den LKW weiter. "lying" ist die Zahl der Stämme, die am Ladeplatz am Boden liegen, "lying_kind" die Art
-## des nächsten davon, "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt.
+## des nächsten davon, "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt. Was in "keep" steht (Stämme je
+## Art), lässt er im Polter liegen.
 static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int, blocked: bool,
-		lying_kind := Wood.PLAIN) -> Array[Event]:
+		lying_kind := Wood.PLAIN, keep := {}) -> Array[Event]:
 	if truck["driving"]:
 		return _drive(truck, seconds, blocked)
 	match truck["stop"]:
 		Stop.SIGN:
-			return _load(truck, buildings, seconds, lying, lying_kind)
+			return _load(truck, buildings, seconds, lying, lying_kind, keep)
 		Stop.MILL:
 			return _trade(truck, buildings, seconds)
 	return _sell(truck, seconds)
@@ -103,23 +104,41 @@ static func send_to(truck: Dictionary, stop: Stop) -> void:
 	truck["route"] = PackedVector2Array()
 	truck["work"] = 0.0
 	truck["idle"] = 0.0
+	truck["blocked"] = 0.0
+
+
+## Ob die Strecke auf den nächsten "ahead" Metern näher als "radius" an einem Punkt vorbeiführt.
+static func route_hits(truck: Dictionary, point: Vector2, radius: float, ahead: float) -> bool:
+	var at := flat(truck["position"])
+	for next: Vector2 in truck["route"]:
+		var end := at.move_toward(next, ahead)
+		if Geometry2D.get_closest_point_to_segment(point, at, end).distance_to(point) < radius:
+			return true
+		ahead -= at.distance_to(next)
+		if ahead <= 0.0:
+			return false
+		at = next
+	return false
 
 
 static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int,
-		lying_kind: String) -> Array[Event]:
+		lying_kind: String, keep: Dictionary) -> Array[Event]:
 	var mill := sawmill(buildings)
 	var next := Stop.HUT if mill.is_empty() else Stop.MILL
 	if truck["logs"] >= Balance.TRUCK["logs"]:
 		return _leave(truck, next)
 	var storage := storage_in_reach(bay(truck["sign"], truck["turn"]), buildings)
 	var from_ground := lying > 0
-	if from_ground or (not storage.is_empty() and storage["input"] > 0):
+	var stored := {} if storage.is_empty() else Wood.spare(storage, "input", keep)
+	if from_ground or not stored.is_empty():
 		truck["idle"] = 0.0
 		truck["work"] += seconds
 		if truck["work"] < Balance.TRUCK["load_seconds"]:
 			return []
 		truck["work"] -= Balance.TRUCK["load_seconds"]
-		truck["wood"] = lying_kind if from_ground else Wood.remove(storage, "input", 1).keys()[0]
+		truck["wood"] = lying_kind if from_ground else stored.keys()[0]
+		if not from_ground:
+			Wood.take(storage, "input", truck["wood"], 1)
 		Wood.add(truck, "logs", truck["wood"])
 		return [Event.LOADED_GROUND if from_ground else Event.LOADED_STORAGE]
 	truck["work"] = 0.0
@@ -173,6 +192,7 @@ static func _drive(truck: Dictionary, seconds: float, blocked: bool) -> Array[Ev
 	var route: PackedVector2Array = truck["route"]
 	if route.is_empty():
 		return []
+	truck["blocked"] = truck["blocked"] + seconds if blocked else 0.0
 	var at := flat(truck["position"])
 	while route.size() > 1 and at.distance_to(route[0]) < 0.05:
 		route.remove_at(0)

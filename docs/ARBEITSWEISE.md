@@ -94,7 +94,7 @@ ein Axtschlag gut anfühlt. Dafür gibt es das Selberspielen.
 bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1
 ```
 
-Das Skript startet Import, Unit-Tests und Rauchtest und endet mit `PRUEFUNG: BESTANDEN`
+Das Skript startet Import, Unit-Tests, Rauchtest und Kettentest und endet mit `PRUEFUNG: BESTANDEN`
 oder `PRUEFUNG: FEHLGESCHLAGEN`. Es ist die einzige Stelle, an der die Befehle stehen.
 Im Godot-Editor gibt es für die Unit-Tests unten auch den Reiter "GUT".
 

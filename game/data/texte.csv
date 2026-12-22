@@ -90,6 +90,7 @@ HUD_ALERT_SAWMILL,Das Sägewerk steht
 HUD_ALERT_SAWMILL_WHY,Bretter voll
 HUD_ALERT_TRUCK,Der Holz-LKW steht
 HUD_ALERT_TRUCK_WHY,Polter zu weit weg
+HUD_ALERT_TRUCK_BLOCKED_WHY,Du stehst im Weg
 HUD_ALERT_DISTANCE,%d m
 BUILDING_ELF_HUT,Elfenhütte
 BUILDING_ELF_HUT_SIGN,Elfen %d / %d
@@ -115,3 +116,11 @@ TREE_FIR,Tanne
 TREE_BIRCH,Birke
 TREE_PINE,Kiefer
 TREE_OAK,Eiche
+HUD_ORDER,"Auftrag: %d / %d %s, +%s €"
+TOAST_ORDER_DONE,Auftrag erfüllt: +%s €
+BUILDING_BOARD_TITLE,Auftrag
+BUILDING_BOARD_WANTS,"%s, +%s €"
+SHOP_WOOD,%s + %d %s
+SHOP_WOOD_MISSING,%s + %d/%d %s
+HUD_GOAL_WOOD,"%s, %d / %d %s"
+TOAST_WOOD_KEPT,Bleibt für den Ausbau: %d %s

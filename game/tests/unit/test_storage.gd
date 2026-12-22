@@ -50,6 +50,12 @@ func test_places_per_level_are_the_chosen_ones() -> void:
 	assert_eq(places, [120, 240, 480] as Array[int])
 
 
+## Legt das Holz bereit, das diese Ausbaustufe kostet.
+func _bring_wood(step: Dictionary) -> void:
+	if step.has("wood"):
+		Wood.add(GameState, "vehicle_load", step["wood"], step["wood_count"])
+
+
 func test_sawmill_keeps_its_places_on_every_level() -> void:
 	var mill := {"type": "sawmill", "input": 0, "output": 0, "progress": 0.0, "level": 2}
 	assert_eq(FactorySim.input_capacity(mill), Balance.BUILDINGS["sawmill"]["input_storage"])
@@ -60,6 +66,7 @@ func test_upgrade_costs_money_and_makes_room_again() -> void:
 	GameState.carrying = 3
 	assert_eq(GameState.deliver_logs(0), 0)
 	GameState.money = _recipe["levels"][0]["cost"]
+	_bring_wood(_recipe["levels"][0])
 	assert_true(GameState.upgrade_building(0))
 	assert_eq(GameState.money, 0)
 	assert_false(FactorySim.is_full(GameState.buildings[0]))
@@ -250,6 +257,7 @@ func test_shop_builds_outside_and_then_upgrades() -> void:
 	assert_signal_emitted_with_parameters(GameState, "build_requested", ["storage"])
 	_build()
 	GameState.money = _recipe["levels"][0]["cost"]
+	_bring_wood(_recipe["levels"][0])
 	assert_eq(_states(), [ShopModel.State.OWNED, ShopModel.State.BUY, ShopModel.State.LOCKED])
 	ShopModel.rows()[ShopModel.ROW_STORAGE]["steps"][1]["buy"].call()
 	assert_eq(GameState.buildings[0]["level"], 1)
@@ -260,6 +268,7 @@ func test_upgrades_hit_the_right_building_when_both_stand() -> void:
 	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
 	GameState.place_building("sawmill", -SPOT, 0.0)
 	GameState.money = Balance.BUILDINGS["sawmill"]["levels"][0]["cost"]
+	_bring_wood(Balance.BUILDINGS["sawmill"]["levels"][0])
 	ShopModel.rows()[ShopModel.ROW_SAWMILL]["steps"][1]["buy"].call()
 	assert_eq(GameState.buildings[0]["level"], 0)
 	assert_eq(GameState.buildings[1]["level"], 1)

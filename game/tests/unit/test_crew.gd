@@ -27,7 +27,8 @@ func after_all() -> void:
 	GameState.save_path = _real_save_path
 
 
-## Baut eine Hütte mit so vielen Elfen und lässt danach genau "money" auf dem Konto.
+## Baut eine Hütte mit so vielen Elfen und lässt danach genau "money" auf dem Konto. Die Elfen haben
+## schon Holz für ihren ersten Lohn gebracht, sonst liefe die Lohnuhr noch nicht.
 func _hut(elves := 0, money := 0) -> int:
 	GameState.money = Balance.BUILDINGS[HUT]["cost"]
 	assert_true(GameState.place_building(HUT, Vector3(30.0 + GameState.buildings.size() * 15.0, 0.0, 30.0), 0.0))
@@ -35,8 +36,24 @@ func _hut(elves := 0, money := 0) -> int:
 	for i in elves:
 		GameState.money = _cost
 		assert_true(GameState.hire_elf(index))
+	if elves > 0:
+		GameState.deliver_from_elf(_logs_for_wages(elves))
 	GameState.money = money
 	return index
+
+
+## So viele Tannenstämme decken einen Zahltag für so viele Elfen.
+func _logs_for_wages(elves: int) -> int:
+	return ceili(float(Crew.wages(elves)) / Balance.LOG_PRICE)
+
+
+## Eine Hütte mit Elfen, die noch kein Holz abgeliefert haben.
+func _fresh_hut(elves: int, money: int) -> void:
+	var index := _hut()
+	for i in elves:
+		GameState.money = _cost
+		assert_true(GameState.hire_elf(index))
+	GameState.money = money
 
 
 # --- Einstellen ---
@@ -98,10 +115,76 @@ func test_no_wages_without_elves() -> void:
 	assert_false(GameState.elves_paused)
 
 
-func test_first_elf_starts_a_full_minute() -> void:
-	var index := _hut(0, _cost + 100)
-	GameState.tick_wages(_payday * 0.9)
+func test_no_wages_before_the_first_wood() -> void:
+	_fresh_hut(4, 0)
+	GameState.tick_wages(_payday * 5.0)
+	assert_false(GameState.elves_paused, "Sonst säßen sie da, bevor sie etwas verdienen konnten")
+	assert_eq(GameState.money, 0)
+
+
+func test_an_empty_delivery_does_not_start_the_clock() -> void:
+	_fresh_hut(1, 100)
+	GameState.deliver_from_elf(0)
+	GameState.tick_wages(_payday * 2.0)
+	assert_eq(GameState.money, 100)
+
+
+func test_wood_into_the_storage_starts_the_clock_too() -> void:
+	_fresh_hut(1, 0)
+	GameState.money = Balance.BUILDINGS["storage"]["cost"]
+	assert_true(GameState.place_building("storage", Vector3(-30.0, 0.0, 30.0), 0.0))
+	GameState.money = 100
+	assert_eq(GameState.deliver_from_elf(3), 3)
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100 - _wage)
+
+
+func test_later_elves_do_not_stop_the_clock() -> void:
+	var index := _hut(1, _cost + 100)
+	GameState.tick_wages(_payday * 0.5)
 	GameState.hire_elf(index)
+	GameState.tick_wages(_payday * 0.5)
+	assert_eq(GameState.money, 100 - 2 * _wage)
+
+
+## Eine einzelne Tanne bringt vier Elfen nicht über den Zahltag. Säßen sie danach alle, käme nie wieder Geld.
+func test_wood_worth_less_than_the_wages_does_not_start_the_clock() -> void:
+	_fresh_hut(4, 0)
+	GameState.deliver_from_elf(_logs_for_wages(4) - 1)
+	GameState.money = 0
+	GameState.tick_wages(_payday * 2.0)
+	assert_false(GameState.elves_paused)
+	GameState.deliver_from_elf(1)
+	GameState.money = 100
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100 - 4 * _wage, "Die Lieferungen zählen zusammen")
+
+
+func test_precious_wood_starts_the_clock_sooner() -> void:
+	_fresh_hut(2, 0)
+	GameState.deliver_from_elf(1, {"oak": 1})
+	GameState.money = 100
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100 - 2 * _wage)
+
+
+func test_only_wood_that_fits_into_the_storage_counts() -> void:
+	_fresh_hut(1, 0)
+	GameState.money = Balance.BUILDINGS["storage"]["cost"]
+	assert_true(GameState.place_building("storage", Vector3(-30.0, 0.0, 30.0), 0.0))
+	var storage := GameState.elf_storage()
+	storage["input"] = FactorySim.input_capacity(storage) - 1
+	assert_eq(GameState.deliver_from_elf(6), 1)
+	GameState.money = 100
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100)
+
+
+func test_first_wood_starts_a_full_minute() -> void:
+	_fresh_hut(1, 0)
+	GameState.tick_wages(_payday * 0.9)
+	GameState.deliver_from_elf(_logs_for_wages(1))
+	GameState.money = 100
 	GameState.tick_wages(_payday * 0.9)
 	assert_eq(GameState.money, 100)
 	GameState.tick_wages(_payday * 0.2)
@@ -182,6 +265,55 @@ func test_wage_clock_survives_saving_and_loading() -> void:
 	GameState.load_game()
 	GameState.tick_wages(_payday * 0.3)
 	assert_eq(GameState.money, 100 - _wage)
+
+
+func test_waiting_for_the_first_wood_survives_saving_and_loading() -> void:
+	_fresh_hut(1, 100)
+	GameState.deliver_from_elf(1)
+	GameState.money = 100
+	GameState.save_game()
+	_hut(1)
+	assert_true(GameState.load_game())
+	GameState.tick_wages(_payday * 2.0)
+	assert_eq(GameState.money, 100)
+	GameState.deliver_from_elf(1)
+	GameState.money = 100
+	GameState.save_game()
+	GameState.new_game()
+	assert_true(GameState.load_game())
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100 - _wage)
+
+
+func test_new_game_waits_for_the_first_wood_again() -> void:
+	_hut(1)
+	GameState.new_game()
+	_fresh_hut(1, 100)
+	GameState.tick_wages(_payday * 2.0)
+	assert_eq(GameState.money, 100)
+
+
+## Spielstände von vor dieser Regel: Dort lief die Uhr ab dem Einstellen, also läuft sie weiter.
+func test_old_save_with_elves_keeps_paying() -> void:
+	_hut(1, 100)
+	GameState.save_game()
+	var data := SaveFile.read(TEST_SAVE)
+	data.erase("wages_started")
+	SaveFile.write(TEST_SAVE, data)
+	assert_true(GameState.load_game())
+	GameState.tick_wages(_payday)
+	assert_eq(GameState.money, 100 - _wage)
+
+
+func test_old_save_without_elves_waits_for_the_first_wood() -> void:
+	GameState.save_game()
+	var data := SaveFile.read(TEST_SAVE)
+	data.erase("wages_started")
+	SaveFile.write(TEST_SAVE, data)
+	assert_true(GameState.load_game())
+	_fresh_hut(1, 100)
+	GameState.tick_wages(_payday * 2.0)
+	assert_eq(GameState.money, 100)
 
 
 func test_too_many_elves_in_a_save_are_cut_to_the_places() -> void:

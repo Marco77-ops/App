@@ -97,17 +97,22 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   der daneben geparkte Rückewagen geladen hat. Hat niemand Stämme dabei, holt **E** welche heraus
 - **Holz-LKW** (im Laden nach dem Rückewagen): Beim Kauf stellst du das Schild für den Ladeplatz auf, am besten
   neben dem Polter. Der LKW fährt dann von selbst Ladeplatz, Sägewerk, Zentrale. Er lädt aus dem Polter und
-  Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz
+  Stämme, die am Ladeplatz am Boden liegen. **E** am Schild versetzt den Ladeplatz. Stehst du ihm im
+  Weg, wartet er kurz und fährt dann um dich herum
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
-  ein. Jede Minute geht Lohn ab. Fehlt das Geld, machen alle Pause, bis es da ist
+  ein. Jede Minute geht Lohn ab, zum ersten Mal, wenn die Elfen genug Holz dafür gebracht haben. Fehlt
+  das Geld, machen alle Pause, bis es da ist
 - **Fahne der Elfen**: Im roten Kreis darum fällen die Elfen und bringen das Holz ins Polter, ohne Polter zur
   Zentrale. **E** an der Fahne oder an der vollen Hütte nimmt sie auf, **Linksklick** setzt sie
 - **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
   dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
-  bekommt mehr Plätze
+  bekommt mehr Plätze. Meistens kostet das auch Stämme einer bestimmten Baumart. Sie zählen, wenn sie im
+  Polter, auf dem Rückewagen, auf dem abgestellten Schlitten oder in der Hand sind
 - **Baumarten**: In der Mitte stehen vor allem Tannen, weiter außen Birken, Kiefern und Eichen. Jede Art hat eigene Härte
   und eigene Preise, und das Holz behält sie bis zum Verkauf
+- **Aufträge**: Ab der Handsäge will die Zentrale immer eine bestimmte Baumart. Was du verkaufst, zählt von selbst, auch
+  vom LKW und als Bretter. Ist die Zahl voll, gibt es einen Bonus
 - **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
@@ -131,7 +136,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -163,6 +168,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `assets/icons/` | Icons für den Laden als SVG, selbst gezeichnet (siehe `assets/LIZENZEN.md`) |
 | `scripts/dev_tools.gd`, `scripts/dev_overlay.gd` | Testmodus: Regeln der Abkürzungen (Geld, Vorspulen, fertige Spielstände) und ihre Tasten und Anzeige. Nur in Entwickler-Builds |
 | `tests/smoke_test.tscn` | Rauchtest der Kernschleife |
+| `tests/chain_test.tscn` | Kettentest: fünf Spielminuten zuschauen, das Geld muss von allein steigen |
 
 ## Spielstand
 
@@ -178,7 +184,7 @@ sie überschrieben wird.
 
 ## Tests und Werkzeuge
 
-Ein Befehl prüft Import, Unit-Tests (GUT, unter `tests/unit/`) und den Rauchtest:
+Ein Befehl prüft Import, Unit-Tests (GUT, unter `tests/unit/`), Rauchtest und Kettentest:
 
 ```
 bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1

@@ -113,6 +113,24 @@ func test_truck_lamp_does_not_flicker_while_the_sawmill_works() -> void:
 	assert_eq(FlowStatus.truck_state(truck, _list([_building("sawmill", places - 1)])), FlowStatus.State.WAITS)
 
 
+func _blocked_truck(seconds: float) -> Dictionary:
+	var truck := TruckSim.create(POST, 0.0)
+	truck["blocked"] = seconds
+	return truck
+
+
+func test_truck_waits_while_someone_is_in_the_way() -> void:
+	assert_eq(FlowStatus.truck_state(_blocked_truck(1.0), _list([])), FlowStatus.State.WAITS)
+
+
+func test_truck_is_stuck_when_there_is_no_way_around() -> void:
+	var truck := _blocked_truck(_patience)
+	assert_eq(FlowStatus.truck_state(truck, _list([])), FlowStatus.State.STUCK)
+	var problem := FlowStatus.problem(_list([]), truck)
+	assert_eq(problem.get("title"), "HUD_ALERT_TRUCK")
+	assert_eq(problem.get("why"), "HUD_ALERT_TRUCK_BLOCKED_WHY", "Nennt den Spieler als Grund, nicht das Polter")
+
+
 func test_no_problem_without_buildings_and_truck() -> void:
 	assert_true(FlowStatus.problem(_list([]), {}).is_empty())
 

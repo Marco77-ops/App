@@ -146,6 +146,9 @@ func test_truck_brings_every_kind_from_the_wood_to_the_till() -> void:
 	var storage := _build("storage", TruckSim.bay(truck["sign"], 0.0) + Vector3(12.0, 0.0, 0.0))
 	var mill := _build("sawmill", Vector3(-30.0, 0.0, 30.0))
 	GameState.money = 0
+	# Fertig ausgebaut, sonst ließe der LKW Holz für den nächsten Ausbau liegen (test_upgrade_wood.gd).
+	storage["level"] = 2
+	mill["level"] = 2
 	_fill(storage, "input", 1, 1, 0)
 	truck["driving"] = false
 	GameState.tick_truck(Balance.TRUCK["load_seconds"], 1, false, "pine")

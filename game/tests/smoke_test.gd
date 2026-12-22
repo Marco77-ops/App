@@ -242,6 +242,8 @@ func _ready() -> void:
 
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
+	_check(not GameState.upgrade_building(0), "Ohne das Holz geht kein Ausbau")
+	Wood.add(GameState, "vehicle_load", mill["levels"][0]["wood"], mill["levels"][0]["wood_count"])
 	_check(GameState.upgrade_building(0) and GameState.buildings[0]["level"] == 1, "Sägewerk auf Stufe 2 ausgebaut")
 	GameState.upgrade_hut()
 	await _frames(2)
@@ -269,6 +271,7 @@ func _ready() -> void:
 	sled_key.physical_keycode = InputSetup.KEYS[&"sled"]
 	sled_key.pressed = true
 	Input.parse_input_event(sled_key)
+	Input.flush_buffered_events()
 	await _frames(3)
 	var parked_at := sled_node.global_position
 	_check(GameState.sled_parked and GameState.sled_load == 4 and GameState.carrying == 0
@@ -303,7 +306,7 @@ func _ready() -> void:
 		golden_tree.take_damage(golden_tree.max_hp, golden_tree.global_position + Vector3(0, 0, 2))
 		_check(GameState.money == money_before + Balance.GOLD_TREE_BONUS and GameState.gold_found == 1,
 				"Goldene Tanne bringt den Bonus und zählt mit")
-	await _check_kinds(driver)
+	await _check_kinds(reloaded, driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -380,6 +383,7 @@ func _check_storage(main: Node, driver: Player, vehicle: Vehicle) -> void:
 	_check(GameState.driving and stored["input"] == recipe["input_storage"] - 47, "Neben dem Polter in den Rückewagen eingestiegen")
 	vehicle.leave()
 	GameState.money = recipe["levels"][0]["cost"]
+	Wood.add(GameState, "sled_load", recipe["levels"][0]["wood"], recipe["levels"][0]["wood_count"])
 	_check(GameState.upgrade_building(storage.index)
 			and FactorySim.input_capacity(stored) == recipe["levels"][0]["input_storage"], "Polter ausgebaut")
 
@@ -560,6 +564,10 @@ func _check_elves(main: Node, driver: Player) -> void:
 
 	GameState.wage_left = 0.1
 	await get_tree().create_timer(0.6).timeout
+	_check(GameState.money == 2 * Balance.ELF["wage"], "Vor dem ersten Holz kostet kein Elf Lohn")
+	# Ein Lager voll echtem Holz würde die Prüfungen danach stören, deshalb nur der Schalter.
+	GameState.wages_started = true
+	await get_tree().create_timer(0.6).timeout
 	_check(GameState.money == 0 and not GameState.elves_paused, "Am Zahltag geht der Lohn ab")
 	GameState.wage_left = 0.1
 	await get_tree().create_timer(0.6).timeout
@@ -664,7 +672,7 @@ func _elf_reaches(elf: Dictionary, task: ElfSim.Task, seconds: float) -> bool:
 
 
 ## Baumarten (docs/specs/baumarten.md): Eine Birke fällen, ihre Stämme aufheben und zu ihrem Preis verkaufen.
-func _check_kinds(driver: Player) -> void:
+func _check_kinds(main: Node, driver: Player) -> void:
 	var birch: Node3D = null
 	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
 		if tree.kind == "birch":
@@ -694,10 +702,16 @@ func _check_kinds(driver: Player) -> void:
 		driver.global_position = Vector3(spot.x, 0.1, spot.z)
 		await _frames(4)
 	_check(GameState.carrying == 3 and GameState.carrying_kinds == {"birch": 3}, "Birkenstämme bleiben in der Hand Birke")
+	# Aufträge (docs/specs/auftraege.md): Sie hängen seit der Handsäge da. Hier fehlen genau diese drei Birken.
+	var hud: Node = main.get_node("HUD")
+	_check(not GameState.order.is_empty() and main.get_node("Auftragstafel").visible and hud.get("_order").visible,
+			"Der Auftrag hängt an der Zentrale und steht in der Anzeige")
+	GameState.order = {"kind": "birch", "count": 3, "parts": 0}
 	var money := GameState.money
+	var price := roundi(3 * recipe["log_price"] * GameState.price_factor())
 	GameState.sell_carried()
-	_check(GameState.money == money + roundi(3 * recipe["log_price"] * GameState.price_factor()),
-			"Birkenstämme bringen ihren eigenen Preis")
+	_check(GameState.money == money + 2 * price and GameState.order["kind"] != "birch",
+			"Birkenstämme bringen ihren eigenen Preis, der Auftrag noch einmal so viel, danach hängt ein neuer da")
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.
@@ -707,6 +721,8 @@ func _press_interact() -> void:
 		key.physical_keycode = InputSetup.KEYS[&"interact"]
 		key.pressed = down
 		Input.parse_input_event(key)
+		# Sonst kommt die Taste auf einem ausgelasteten Rechner erst nach den nächsten Physik-Schritten an.
+		Input.flush_buffered_events()
 		await _frames(2)
 
 

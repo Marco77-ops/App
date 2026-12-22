@@ -18,19 +18,23 @@ const BOARDS_PER_SLOT := 4
 ## Baumarten (docs/specs/baumarten.md), von der Mitte nach außen. Alle Zahlen dürfen sich ändern, Spielstände bleiben
 ## gültig. "hp" ist die Härte, "logs" die Stämme je Baum, die Preise gelten je Stamm und je Brett. "from" ist der Abstand
 ## zur Mitte in Metern, ab dem die Art die häufigste ist, "stray" ihr Gewicht unter den Bäumen, die überall stehen.
+## Ab der Werkzeugstufe "order_from" darf ein Auftrag die Art verlangen.
 const TREE_KINDS := {
 	"fir": {
 		"name": "TREE_FIR", "hp": TREE_HP, "logs": LOGS_PER_TREE, "log_price": LOG_PRICE, "board_price": BOARD_PRICE,
-		"from": 0.0, "stray": 4.0,
+		"from": 0.0, "stray": 4.0, "order_from": 1,
 	},
 	"birch": {
 		"name": "TREE_BIRCH", "hp": 90.0, "logs": 3, "log_price": 8, "board_price": 5, "from": 72.0, "stray": 4.0,
+		"order_from": 1,
 	},
 	"pine": {
 		"name": "TREE_PINE", "hp": 150.0, "logs": 6, "log_price": 6, "board_price": 4, "from": 97.0, "stray": 3.0,
+		"order_from": 1,
 	},
 	"oak": {
 		"name": "TREE_OAK", "hp": 480.0, "logs": 4, "log_price": 25, "board_price": 15, "from": 120.0, "stray": 1.0,
+		"order_from": 2,
 	},
 }
 ## Wie weich die Gegenden ineinander übergehen: Um bis zu so viele Meter schlängelt sich die Grenze, um bis zu so viele
@@ -38,6 +42,14 @@ const TREE_KINDS := {
 const KIND_WOBBLE := 12.0
 const KIND_BLUR := 9.0
 const KIND_STRAYS := 0.2
+
+## Aufträge an der Zentrale (docs/specs/auftraege.md): ab welcher Werkzeugstufe es sie gibt, wie viele Stämme der erste,
+## zweite, dritte ... verlangt, wie hoch der Bonus ist (1.0 heißt: noch einmal der rohe Wert der Stämme) und wievielmal so
+## viel von der Art noch im Wald stehen muss.
+const ORDER_FROM_TOOL := 1
+const ORDER_SIZES: Array[int] = [6, 12, 20, 30, 45, 60]
+const ORDER_BONUS := 1.0
+const ORDER_RESERVE := 2
 
 ## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
 ## und Mindestabstand zwischen zwei Bäumen (docs/specs/grosser-wald.md).
@@ -86,6 +98,8 @@ const TRUCK := {
 	# Sekunden je Stamm beim Laden und beim Tausch am Sägewerk, Sekunden für den Verkauf, und wie
 	# lange er am Ladeplatz auf den nächsten Stamm wartet, bevor er mit dem losfährt, was er hat.
 	"load_seconds": 0.5, "trade_seconds": 0.25, "sell_seconds": 2.0, "patience": 10.0,
+	# So lange wartet er auf jemanden, der ihm im Weg steht. Danach sucht er einen Weg um ihn herum.
+	"detour_seconds": 3.0,
 	# So weit vom Ladeplatz darf das Polter stehen und dürfen Stämme am Boden liegen, in Metern.
 	"storage_reach": 18.0, "ground_reach": 8.0,
 }
@@ -97,6 +111,7 @@ const TRUCK_SIGN_DISTANCE_TREE := 2.0
 
 ## Gebäude als Rezepte: Stämme rein, Bretter raus, Dauer pro Durchgang in Sekunden.
 ## Ein Stamm (5 €) wird im Sägewerk zu 4 Brettern (12 €).
+## Ausbauen kostet neben Geld auch Stämme einer Art, "wood" und "wood_count" (docs/specs/ausbau-holz.md).
 ## Ohne "logs_in" ist es ein Lager: Stämme liegen nur darin (Polter, docs/specs/lager.md).
 const BUILDINGS := {
 	"sawmill": {
@@ -104,13 +119,19 @@ const BUILDINGS := {
 		"logs_in": 1, "boards_out": 4, "seconds": 4.0,
 		"input_storage": 60, "output_storage": 240,
 		# Ausbaustufen: Jede sägt schneller als die davor.
-		"levels": [{"cost": 600, "seconds": 2.5}, {"cost": 2500, "seconds": 1.5}],
+		"levels": [
+			{"cost": 600, "wood": "pine", "wood_count": 30, "seconds": 2.5},
+			{"cost": 2500, "wood": "oak", "wood_count": 30, "seconds": 1.5},
+		],
 	},
 	"storage": {
 		"name": "BUILDING_STORAGE", "cost": 600,
 		"input_storage": 120, "output_storage": 0,
 		# Ausbaustufen: Jede hat mehr Plätze als die davor.
-		"levels": [{"cost": 400, "input_storage": 240}, {"cost": 1500, "input_storage": 480}],
+		"levels": [
+			{"cost": 400, "wood": "birch", "wood_count": 20, "input_storage": 240},
+			{"cost": 1500, "wood": "pine", "wood_count": 30, "input_storage": 480},
+		],
 	},
 	# Unterkunft für Elfen (docs/specs/elfenhuette.md): "places" Elfen je Hütte, höchstens "most" Hütten.
 	"elf_hut": {
@@ -155,8 +176,8 @@ const ALERT_NEAR := 8.0
 const HUT_LEVELS: Array[Dictionary] = [
 	{"cost": 0, "price_factor": 1.0},
 	{"cost": 500, "price_factor": 1.2},
-	{"cost": 2000, "price_factor": 1.5},
-	{"cost": 6000, "price_factor": 2.0},
+	{"cost": 2000, "wood": "birch", "wood_count": 20, "price_factor": 1.5},
+	{"cost": 6000, "wood": "oak", "wood_count": 30, "price_factor": 2.0},
 ]
 
 

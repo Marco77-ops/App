@@ -345,7 +345,20 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_forest_plan.gd`, `test_scenery.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
+- [x] `P4-06` Erste Kette läuft ohne Zutun des Spielers. Spec mit Messungen und allem, was ohne Rückfrage entschieden
+  wurde: `docs/specs/erste-kette.md`.
+  - **Gebaut:** Ein Kettentest schaut im Prüfbefehl fünf Spielminuten lang nur zu. Dabei fiel auf: Stand der Spieler auf
+    der Strecke, blieb der Holz-LKW für immer stehen. Jetzt fährt er nach drei Sekunden um ihn herum.
+  - **Grenze:** Vier Elfen fällen in fünf Minuten rund 20 Bäume. Ist das Revier leer, muss der Spieler die Fahne nachsetzen.
+  - **Danach behoben:** Mit 0 € und der Fahne bei den Eichen blieb die Kette in der Lohn-Pause hängen. Jetzt läuft die
+    Lohnuhr erst, wenn das abgelieferte Holz den ersten Lohn deckt. Dafür geändert: `game_state.gd`.
+  - Ein versetzbares Polter ist dafür nicht nötig, weite Wege machen die Kette nur langsamer.
+  - Geändert: `truck.gd`, `truck_sim.gd`, `flow_status.gd`, `check.sh`. `main.gd`, `main.tscn` und
+    `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Der Spieler kann fünf Minuten zuschauen, und das Geld steigt trotz Lohn (`chain_test.gd`)
+    - [x] Unit-Tests und Rauchtest sind grün, Umfahren im Spielfenster angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)
 
 Fertig, wenn: Der Spieler kann fünf Minuten zuschauen, und das Geld steigt,
@@ -369,8 +382,23 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
     - [x] Unit-Tests (`test_forest_kinds.gd`, `test_wood.gd`, `test_wood_chain.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-06` Weihnachts-Optik für Upgrades: Lichterketten, Zuckerstangen, Geschenke
-- [ ] `P5-07` Aufträge an der Zentrale: Immer eine Holzart ist gerade mehr wert (E31)
-- [ ] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31)
+- [x] `P5-07` Aufträge an der Zentrale: Immer eine Holzart ist gerade mehr wert (E31). Spec: `docs/specs/auftraege.md`.
+  - **Gebaut:** Ab der Handsäge hängt immer ein Auftrag da, auf einer Tafel an der Zentrale und als Zeile in der Anzeige.
+    Verkauftes Holz zählt von selbst, auch vom LKW und von den Elfen, auch als Bretter. Am Ende kommt ein Bonus.
+  - **Zu prüfen:** Mit dem Bonus geht der Anfang ab der Handsäge schneller als in `balance-anfang.md` gerechnet.
+  - Geändert: `game_state.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_orders.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
+- [x] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31). Spec: `docs/specs/ausbau-holz.md`.
+  - **Gebaut:** Sägewerk, Polter und Zentrale (ab Stufe 3) kosten je Stufe auch 20 bis 30 Stämme einer Art, zu sehen im
+    Laden und beim nächsten Ziel. Gezählt werden Polter, Rückewagen, abgestellter Schlitten und Hand.
+  - **Für neue Ausbaustufen:** `"wood"` und `"wood_count"` in `balance.gd`, mehr braucht es nicht. Der LKW lässt das Holz
+    dann von selbst im Polter liegen (`GameState.wanted_wood`).
+  - Geändert: `game_state.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_upgrade_wood.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
 bis vier Stunden.

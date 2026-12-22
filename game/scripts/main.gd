@@ -6,6 +6,8 @@ const TREE_SCENE := preload("res://scenes/fir_tree.tscn")
 const AUTOSAVE_SECONDS := 20.0
 ## Takt, in dem Gebäude weiterrechnen. Viermal pro Sekunde reicht und bleibt billig.
 const FACTORY_STEP := 0.25
+## Links neben der Tür der Zentrale, gegenüber vom Fahnenmast.
+const ORDER_BOARD_AT := Vector3(-3.6, 0.0, 3.0)
 
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
@@ -37,6 +39,10 @@ func _ready() -> void:
 	GameState.bought.connect(_place_truck.unbind(1))
 	_place_truck()
 	_build_flagpole()
+	var board := OrderBoard.new()
+	board.name = "Auftragstafel"
+	board.position = ORDER_BOARD_AT
+	add_child(board)
 	GameState.changed.connect(_show_hut_level)
 	_show_hut_level()
 	GameState.build_mode = false

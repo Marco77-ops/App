@@ -250,6 +250,12 @@ func _build_step(id: Vector2i, step: Dictionary) -> VBoxContainer:
 	if step["level"] > 0:
 		label = label % step["level"]
 	var price: String = tr("SHOP_BUY") % ShopModel.thousands(step["cost"])
+	if step["wood"] != "" and state != ShopModel.State.OWNED:
+		var kind := tr(Balance.TREE_KINDS[step["wood"]]["name"])
+		if state == ShopModel.State.POOR:
+			price = tr("SHOP_WOOD_MISSING") % [price, step["wood_have"], step["wood_count"], kind]
+		else:
+			price = tr("SHOP_WOOD") % [price, step["wood_count"], kind]
 	# Der Text sitzt direkt unter dem Kreis, egal ob er eine oder zwei Zeilen hat.
 	var text_row := HBoxContainer.new()
 	text_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -274,7 +280,8 @@ func _build_step(id: Vector2i, step: Dictionary) -> VBoxContainer:
 func _buy_button(text: String, id: Vector2i, step: Dictionary) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(116, TEXT_HEIGHT)
+	# Mit Holz im Preis ist die Zeile länger.
+	button.custom_minimum_size = Vector2(116 if step["wood"] == "" else STEP_WIDTH, TEXT_HEIGHT)
 	button.add_theme_font_override("font", _bold)
 	button.add_theme_font_size_override("font_size", 15)
 	button.add_theme_constant_override("line_spacing", -2)

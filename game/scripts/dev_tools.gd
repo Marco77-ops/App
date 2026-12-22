@@ -101,8 +101,8 @@ static func load_preset(index: int) -> bool:
 			"level": preset["sawmill_level"],
 		})
 	GameState.save_game()
-	GameState.changed.emit()
-	return true
+	# Das Laden ergänzt, was sich aus dem Stand ergibt, zum Beispiel den ersten Auftrag.
+	return GameState.load_game()
 
 
 ## Alles aus, wie nach dem Start. Für Tests und Werkzeuge.

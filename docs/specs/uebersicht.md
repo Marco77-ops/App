@@ -30,12 +30,13 @@ nachzusehen. Aus der Nähe reicht ein Blick, aus der Ferne kommt eine kurze Meld
 | **Sägewerk** | sägt | keine Stämme, oder Bretter voll und der LKW holt sie | Bretter voll, und es gibt keinen LKW |
 | **Polter** | Holz liegt bereit | leer, oder voll und der LKW holt dort ab | voll, und kein LKW holt dort ab |
 | **Elfenhütte** (`P4-02`, `P4-01`) | Elfen arbeiten | noch leer, oder alle warten am vollen Polter | Pause, das Geld für den Lohn fehlt, oder das Revier ist leer |
-| **Holz-LKW** | fährt, lädt, verkauft | kein Holz am Ladeplatz, oder das Sägewerk ist voll | steht ohne Holz da, während das Polter außer Reichweite steht |
+| **Holz-LKW** | fährt, lädt, verkauft | kein Holz am Ladeplatz, das Sägewerk ist voll, oder jemand steht im Weg | steht ohne Holz da, während das Polter außer Reichweite steht, oder kommt nicht am Spieler vorbei (`P4-06`) |
 
 | Meldung | Grund | Was hilft |
 |---------|-------|-----------|
 | Das Sägewerk steht | Bretter voll | Bretter mitnehmen |
 | Der Holz-LKW steht | Polter zu weit weg | Ladeplatz versetzen |
+| Der Holz-LKW steht (`P4-06`) | Du stehst im Weg | Zur Seite gehen |
 | Das Polter ist voll (`P4-01`) | Die Elfen warten davor | Holz holen, LKW hinstellen oder ausbauen |
 | Das Revier ist leer (`P4-01`) | Kein Baum mehr um die Fahne | Fahne versetzen |
 | Die Elfen machen Pause (`P4-02`) | Kein Geld für den Lohn | Geld verdienen, deshalb ohne Pfeil |

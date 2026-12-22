@@ -27,6 +27,7 @@ static func icon_path(icon: String) -> String:
 ## Die Reihen von oben nach unten. Eine Stufe hat: "icon", "name" (Textschlüssel der Sache),
 ## "label" (Textschlüssel unter dem Kreis), "level" (Zahl für "Stufe %d", sonst 0), "cost",
 ## "state", "buy" (nur bei kaufbaren Stufen gültig) und "closes" (der Laden geht dabei zu).
+## "wood", "wood_count" und "wood_have" sagen, welche Stämme dazu gehören und wie viele schon da sind ("" heißt: keine).
 ## Mit "new_chain": true hängt eine Stufe nicht an der davor, dann bleibt der Strich weg.
 ## Eine Reihe mit "goal": false schlägt goal_model.gd nicht als nächstes Ziel vor.
 static func rows() -> Array[Dictionary]:
@@ -74,6 +75,8 @@ static func signature() -> String:
 	for row: Dictionary in rows():
 		for step: Dictionary in row["steps"]:
 			parts.append(str(step["state"]))
+			if step["state"] == State.POOR:
+				parts.append(str(step["wood_have"]))
 	return ",".join(parts)
 
 
@@ -101,9 +104,8 @@ static func _building_steps(type: String, icon: String) -> Array[Dictionary]:
 			GameState.build_requested.emit.bind(type), true)]
 	var levels: Array = recipe["levels"]
 	for i in levels.size():
-		steps.append(_step(icon, recipe["name"], "SHOP_STEP", i + 2, levels[i]["cost"],
-				_ladder_state(i + 1, owned_level, levels[i]["cost"]),
-				GameState.upgrade_building.bind(index)))
+		steps.append(_upgrade_step(levels[i], icon, recipe["name"], i + 2,
+				_ladder_state(i + 1, owned_level, levels[i]["cost"]), GameState.upgrade_building.bind(index)))
 	return steps
 
 
@@ -121,9 +123,9 @@ static func _elf_hut_steps() -> Array[Dictionary]:
 static func _hut_steps() -> Array[Dictionary]:
 	var steps: Array[Dictionary] = []
 	for i in Balance.HUT_LEVELS.size():
-		var cost: int = Balance.HUT_LEVELS[i]["cost"]
-		steps.append(_step("zentrale", "BUILDING_HUT", "SHOP_STEP", i + 1, cost,
-				_ladder_state(i, GameState.hut_level, cost), GameState.upgrade_hut))
+		var level := Balance.HUT_LEVELS[i]
+		steps.append(_upgrade_step(level, "zentrale", "BUILDING_HUT", i + 1,
+				_ladder_state(i, GameState.hut_level, level["cost"]), GameState.upgrade_hut))
 	return steps
 
 
@@ -136,9 +138,24 @@ static func _ladder_state(index: int, owned_level: int, cost: int) -> State:
 	return State.BUY if GameState.money >= cost else State.POOR
 
 
+## Eine Ausbaustufe. Sie kostet neben Geld auch Stämme und ist erst kaufbar, wenn beides da ist.
+static func _upgrade_step(level: Dictionary, icon: String, name: String, number: int, state: State, buy: Callable) -> Dictionary:
+	var wood: String = level.get("wood", "")
+	var count: int = level.get("wood_count", 0)
+	var have := mini(GameState.logs_in_stock(wood), count) if wood != "" else 0
+	if state == State.BUY and have < count:
+		state = State.POOR
+	var step := _step(icon, name, "SHOP_STEP", number, level["cost"], state, buy)
+	step["wood"] = wood
+	step["wood_count"] = count
+	step["wood_have"] = have
+	return step
+
+
 static func _step(icon: String, name: String, label: String, level: int, cost: int,
 		state: State, buy: Callable, closes := false) -> Dictionary:
 	return {
 		"icon": icon, "name": name, "label": label, "level": level, "cost": cost, "state": state,
 		"buy": buy if state == State.BUY else Callable(), "closes": closes,
+		"wood": "", "wood_count": 0, "wood_have": 0,
 	}

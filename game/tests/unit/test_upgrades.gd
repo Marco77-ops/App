@@ -26,6 +26,12 @@ func _build_mill() -> void:
 	GameState.place_building("sawmill", Vector3(30, 0, 30), 0.0)
 
 
+## Legt das Holz bereit, das diese Ausbaustufe kostet.
+func _bring_wood(step: Dictionary) -> void:
+	if step.has("wood"):
+		Wood.add(GameState, "vehicle_load", step["wood"], step["wood_count"])
+
+
 func test_hut_starts_without_bonus() -> void:
 	assert_eq(GameState.hut_level, 0)
 	assert_eq(GameState.price_factor(), 1.0)
@@ -74,6 +80,7 @@ func test_sawmill_upgrade_makes_it_faster() -> void:
 	_build_mill()
 	var levels: Array = Balance.BUILDINGS["sawmill"]["levels"]
 	GameState.money = levels[0]["cost"]
+	_bring_wood(levels[0])
 	assert_true(GameState.upgrade_building(0))
 	assert_eq(GameState.buildings[0]["level"], 1)
 	assert_eq(GameState.money, 0)
@@ -87,6 +94,7 @@ func test_sawmill_upgrade_needs_money_and_has_a_last_level() -> void:
 	_build_mill()
 	var levels: Array = Balance.BUILDINGS["sawmill"]["levels"]
 	GameState.money = levels[0]["cost"] - 1
+	_bring_wood(levels[0])
 	assert_false(GameState.upgrade_building(0))
 	GameState.buildings[0]["level"] = levels.size()
 	GameState.money = 999999
