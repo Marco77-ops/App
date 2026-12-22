@@ -378,6 +378,9 @@ bis vier Stunden.
 ## Phase 6: Feinschliff
 
 - [ ] `P6-01` Asset-Packs mit freier Lizenz statt Code-Formen, einheitlicher Stil
+  Entwurf mit eigenen Blender-Modellen und neuem Licht: `docs/entwuerfe/stilbilder/`. Alexandros findet ihn
+  "echt cool", umgesetzt wird er erst in diesem Schritt (22.12.2026). Marco und Emre fehlen noch (O17).
+  Von der sparsamen Fassung ausgehen, die volle ruckelt auf Rechnern ohne eigene Grafikkarte.
   - Vorher entscheiden, ob das Repo Git LFS braucht. Es muss stehen, bevor die erste große Datei
     committet wird.
 - [ ] `P6-02` Musik und Ton
