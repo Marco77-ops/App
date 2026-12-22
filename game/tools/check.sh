@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Der eine Prüfbefehl für das Spiel: Import, Unit-Tests, Rauchtest.
+# Der eine Prüfbefehl für das Spiel: Import, Unit-Tests, Rauchtest, Kettentest.
 #
 #   bash game/tools/check.sh          (Windows ohne Bash im PATH: game\tools\check.ps1)
 #
@@ -58,14 +58,14 @@ report() {
 	echo "  ------------------------------------------------"
 }
 
-echo "Stufe 1 von 3: Import"
+echo "Stufe 1 von 4: Import"
 log="$LOG_DIR/1_import.log"
 run_godot "$log" --import
 ok=1
 has_engine_errors "$log" && ok=0
 report "Projekt lässt sich ohne Fehler importieren" "$ok" "$log"
 
-echo "Stufe 2 von 3: Unit-Tests (GUT)"
+echo "Stufe 2 von 4: Unit-Tests (GUT)"
 log="$LOG_DIR/2_unit.log"
 run_godot "$log" -s addons/gut/gut_cmdln.gd
 code=$?
@@ -74,13 +74,21 @@ ok=1
 { [ "$code" -ne 0 ] || ! grep -q "All tests passed" "$log" || grep -q "Failed to load script" "$log"; } && ok=0
 report "Unit-Tests: $(gut_count "Passing Tests" "$log") von $(gut_count "Tests" "$log") bestanden" "$ok" "$log"
 
-echo "Stufe 3 von 3: Rauchtest"
+echo "Stufe 3 von 4: Rauchtest"
 log="$LOG_DIR/3_smoke.log"
 run_godot "$log" res://tests/smoke_test.tscn --quit-after 14000
 code=$?
 ok=1
 { [ "$code" -ne 0 ] || ! grep -q "RAUCHTEST: BESTANDEN" "$log" || has_engine_errors "$log"; } && ok=0
 report "Rauchtest: $(grep -c "^  ok " "$log") Schritte in Ordnung" "$ok" "$log"
+
+echo "Stufe 4 von 4: Kettentest (fünf Spielminuten nur zuschauen)"
+log="$LOG_DIR/4_chain.log"
+run_godot "$log" --fixed-fps 20 res://tests/chain_test.tscn --quit-after 8000
+code=$?
+ok=1
+{ [ "$code" -ne 0 ] || ! grep -q "KETTENTEST: BESTANDEN" "$log" || has_engine_errors "$log"; } && ok=0
+report "Kettentest: $(grep -c "^  ok " "$log") Schritte in Ordnung" "$ok" "$log"
 
 if [ "$FAILED" -eq 0 ]; then
 	echo "PRUEFUNG: BESTANDEN"

@@ -31,6 +31,7 @@ const TREE_RADIUS := 0.4
 const VEHICLE_RADIUS := 2.5
 ## Um den gelben Ring macht er einen Bogen, damit er niemandem den Laden versperrt.
 const HUT_RADIUS := 7.0
+const PLAYER_RADIUS := 0.6
 
 var _player: Player
 var _logs: Array[MeshInstance3D] = []
@@ -39,6 +40,9 @@ var _log_mesh: CylinderMesh
 var _engine: AudioStreamPlayer3D
 ## Ob er auf dieser Strecke schon einmal einem geparkten Rückewagen ausgewichen ist.
 var _dodged := false
+## Ob er auf dieser Strecke um den Spieler herumfährt, und wie oft er dafür schon neu gesucht hat, seit er wartet.
+var _around_player := false
+var _searches := 0
 
 
 func _ready() -> void:
@@ -101,6 +105,7 @@ func _react(event: TruckSim.Event, lying: Array[RigidBody3D]) -> void:
 				_fly_log(Vector3(spot[0], 1.5, spot[2]), GameState.truck["wood"])
 		TruckSim.Event.ARRIVED, TruckSim.Event.LEFT:
 			_dodged = false
+			_around_player = false
 
 
 func _lamp_state() -> FlowStatus.State:
@@ -153,6 +158,8 @@ func _obstacles() -> Array[Vector3]:
 	var vehicle := _vehicle()
 	if vehicle != null:
 		found.append(_circle(vehicle.global_position, VEHICLE_RADIUS))
+	if _around_player and _player != null and not GameState.driving:
+		found.append(_circle(_player.global_position, PLAYER_RADIUS))
 	if GameState.sled_parked:
 		found.append(_circle(GameState.sled_position, 1.0))
 	return found
@@ -162,16 +169,34 @@ static func _circle(at: Vector3, radius: float) -> Vector3:
 	return Vector3(at.x, at.z, radius)
 
 
-## Für den Spieler hält er an, ob zu Fuß oder im Rückewagen. Um einen geparkten Rückewagen sucht er
-## einmal einen neuen Weg. Findet er keinen, schiebt er ihn zur Seite, statt für immer zu stehen.
+## Für den Spieler hält er an, ob zu Fuß oder im Rückewagen. Geht der nicht weg, fährt er um ihn herum.
+## Um einen geparkten Rückewagen sucht er einmal einen neuen Weg. Findet er keinen, schiebt er ihn zur
+## Seite, statt für immer zu stehen.
 func _is_blocked() -> bool:
 	var vehicle := _vehicle()
 	if GameState.driving:
-		return vehicle != null and _is_ahead(vehicle.global_position, VEHICLE_RADIUS)
+		return vehicle != null and _waits_for(vehicle.global_position, VEHICLE_RADIUS)
 	if vehicle != null and not _dodged and _is_ahead(vehicle.global_position, VEHICLE_RADIUS - 0.5):
 		_dodged = true
 		_find_new_route()
-	return _player != null and _is_ahead(_player.global_position, 0.6)
+	return _player != null and _waits_for(_player.global_position, PLAYER_RADIUS)
+
+
+## Wartet auf den Spieler und sucht alle paar Sekunden einen Weg um ihn herum. Führt der neue Weg an ihm
+## vorbei, darf der Spieler noch vor der Haube stehen: Der LKW dreht sich dann von ihm weg.
+func _waits_for(at: Vector3, radius: float) -> bool:
+	var truck := GameState.truck
+	if truck["blocked"] <= 0.0:
+		_searches = 0
+	if not _is_ahead(at, radius):
+		return false
+	if _around_player and not TruckSim.route_hits(truck, TruckSim.flat(at), SIZE.x / 2.0 + radius, LOOK_AHEAD + radius):
+		return false
+	if truck["blocked"] >= Balance.TRUCK["detour_seconds"] * (_searches + 1):
+		_searches += 1
+		_around_player = true
+		_find_new_route()
+	return true
 
 
 func _is_ahead(at: Vector3, radius: float) -> bool:

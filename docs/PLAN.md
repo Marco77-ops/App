@@ -345,7 +345,19 @@ Ziel: Die Fabrik beginnt, dem Spieler Arbeit abzunehmen.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_forest_plan.gd`, `test_scenery.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P4-06` Erste Kette läuft ohne Zutun des Spielers
+- [x] `P4-06` Erste Kette läuft ohne Zutun des Spielers. Spec mit Messungen und allem, was ohne Rückfrage entschieden
+  wurde: `docs/specs/erste-kette.md`.
+  - **Gebaut:** Ein Kettentest schaut im Prüfbefehl fünf Spielminuten lang nur zu. Dabei fiel auf: Stand der Spieler auf
+    der Strecke, blieb der Holz-LKW für immer stehen. Jetzt fährt er nach drei Sekunden um ihn herum.
+  - **Grenze:** Vier Elfen fällen in fünf Minuten rund 20 Bäume. Ist das Revier leer, muss der Spieler die Fahne nachsetzen.
+  - **Offen:** Mit 0 € und der Fahne bei den Eichen kann die Kette vor dem ersten Verkauf in der Lohn-Pause hängen bleiben.
+  - Ein versetzbares Polter ist dafür nicht nötig, weite Wege machen die Kette nur langsamer.
+  - Geändert: `truck.gd`, `truck_sim.gd`, `flow_status.gd`, `check.sh`. `game_state.gd`, `main.gd`, `main.tscn` und
+    `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Der Spieler kann fünf Minuten zuschauen, und das Geld steigt trotz Lohn (`chain_test.gd`)
+    - [x] Unit-Tests und Rauchtest sind grün, Umfahren im Spielfenster angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P4-07` Steam-Seite vorbereiten: Name, Kurzbeschreibung, erste Bilder (offene Punkte O5, O8)
 
 Fertig, wenn: Der Spieler kann fünf Minuten zuschauen, und das Geld steigt,

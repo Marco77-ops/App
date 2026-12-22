@@ -98,6 +98,8 @@ const TRUCK := {
 	# Sekunden je Stamm beim Laden und beim Tausch am Sägewerk, Sekunden für den Verkauf, und wie
 	# lange er am Ladeplatz auf den nächsten Stamm wartet, bevor er mit dem losfährt, was er hat.
 	"load_seconds": 0.5, "trade_seconds": 0.25, "sell_seconds": 2.0, "patience": 10.0,
+	# So lange wartet er auf jemanden, der ihm im Weg steht. Danach sucht er einen Weg um ihn herum.
+	"detour_seconds": 3.0,
 	# So weit vom Ladeplatz darf das Polter stehen und dürfen Stämme am Boden liegen, in Metern.
 	"storage_reach": 18.0, "ground_reach": 8.0,
 }

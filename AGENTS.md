@@ -107,7 +107,7 @@ Hier landet alles, was man einer KI zweimal sagen musste. Kurz halten.
 
 ## Prüfen, bevor etwas als fertig gilt
 
-Ein Befehl prüft alles, was sich automatisch prüfen lässt (Import, Unit-Tests, Rauchtest):
+Ein Befehl prüft alles, was sich automatisch prüfen lässt (Import, Unit-Tests, Rauchtest, Kettentest):
 
 ```
 bash game/tools/check.sh          # Windows in PowerShell: game\tools\check.ps1

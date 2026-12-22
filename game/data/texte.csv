@@ -90,6 +90,7 @@ HUD_ALERT_SAWMILL,Das Sägewerk steht
 HUD_ALERT_SAWMILL_WHY,Bretter voll
 HUD_ALERT_TRUCK,Der Holz-LKW steht
 HUD_ALERT_TRUCK_WHY,Polter zu weit weg
+HUD_ALERT_TRUCK_BLOCKED_WHY,Du stehst im Weg
 HUD_ALERT_DISTANCE,%d m
 BUILDING_ELF_HUT,Elfenhütte
 BUILDING_ELF_HUT_SIGN,Elfen %d / %d

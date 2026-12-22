@@ -293,6 +293,27 @@ func test_blocked_truck_stands_still() -> void:
 	assert_false(truck["driving"], "Danach fährt er weiter und kommt an")
 
 
+func test_counts_how_long_someone_is_in_the_way() -> void:
+	_buy()
+	GameState.truck["route"] = PackedVector2Array([Vector2(40.0, 40.0)])
+	for i in 40:
+		GameState.tick_truck(STEP, 0, true)
+	assert_almost_eq(GameState.truck["blocked"], 2.0, 0.01, "Zwei Sekunden im Weg")
+	GameState.tick_truck(STEP, 0, false)
+	assert_eq(GameState.truck["blocked"], 0.0, "Ist der Weg frei, fängt die Zeit von vorn an")
+
+
+func test_knows_whether_the_route_leads_past_someone() -> void:
+	_buy()
+	var truck := GameState.truck
+	truck["position"] = Vector3.ZERO
+	truck["route"] = PackedVector2Array([Vector2(5.0, 0.0), Vector2(5.0, 50.0)])
+	assert_true(TruckSim.route_hits(truck, Vector2(3.0, 0.5), 1.0, 10.0), "Steht auf der Strecke")
+	assert_true(TruckSim.route_hits(truck, Vector2(5.5, 4.0), 1.0, 10.0), "Steht hinter der Ecke auf der Strecke")
+	assert_false(TruckSim.route_hits(truck, Vector2(3.0, 3.0), 1.0, 10.0), "Steht weit genug daneben")
+	assert_false(TruckSim.route_hits(truck, Vector2(5.0, 30.0), 1.0, 10.0), "Ist noch zu weit weg")
+
+
 func test_one_round_takes_about_as_long_as_in_the_draft() -> void:
 	_add_mill()
 	_add_storage(200)

@@ -4,8 +4,8 @@ class_name TruckSim
 ##
 ## Felder: "sign" und "turn" (Ort und Drehung des Schilds), "position", "heading", "speed", "stop" (Halt,
 ## an dem er steht oder zu dem er fährt), "driving", "route" (Rest der Strecke, leer heißt: noch suchen),
-## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit) und "wood" (Art
-## des zuletzt geladenen Stamms).
+## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit),
+## "blocked" (Sekunden, die ihm unterwegs jemand im Weg steht) und "wood" (Art des zuletzt geladenen Stamms).
 
 enum Stop { SIGN, MILL, HUT }
 ## Was in einem Schritt passiert ist, für Ton, Bild und Kasse.
@@ -25,7 +25,7 @@ static func create(sign_at: Vector3, turn: float) -> Dictionary:
 	return {
 		"sign": sign_at, "turn": turn, "position": Balance.TRUCK_HUT_STOP, "heading": 0.0, "speed": 0.0,
 		"stop": Stop.SIGN, "driving": true, "route": PackedVector2Array(),
-		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "wood": Wood.PLAIN,
+		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "blocked": 0.0, "wood": Wood.PLAIN,
 	}
 
 
@@ -103,6 +103,21 @@ static func send_to(truck: Dictionary, stop: Stop) -> void:
 	truck["route"] = PackedVector2Array()
 	truck["work"] = 0.0
 	truck["idle"] = 0.0
+	truck["blocked"] = 0.0
+
+
+## Ob die Strecke auf den nächsten "ahead" Metern näher als "radius" an einem Punkt vorbeiführt.
+static func route_hits(truck: Dictionary, point: Vector2, radius: float, ahead: float) -> bool:
+	var at := flat(truck["position"])
+	for next: Vector2 in truck["route"]:
+		var end := at.move_toward(next, ahead)
+		if Geometry2D.get_closest_point_to_segment(point, at, end).distance_to(point) < radius:
+			return true
+		ahead -= at.distance_to(next)
+		if ahead <= 0.0:
+			return false
+		at = next
+	return false
 
 
 static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int,
@@ -173,6 +188,7 @@ static func _drive(truck: Dictionary, seconds: float, blocked: bool) -> Array[Ev
 	var route: PackedVector2Array = truck["route"]
 	if route.is_empty():
 		return []
+	truck["blocked"] = truck["blocked"] + seconds if blocked else 0.0
 	var at := flat(truck["position"])
 	while route.size() > 1 and at.distance_to(route[0]) < 0.05:
 		route.remove_at(0)

@@ -55,7 +55,8 @@ Gerechnet: Mit rund 60 m vom Ladeplatz zur Zentrale, voller Ladung und freiem S�
    LKW voll Stämme, Sägewerk voll, und keiner kann dem anderen etwas abnehmen.
 4. **Ohne Sägewerk** fährt der LKW direkt zur Zentrale und verkauft die Stämme.
 5. **Er fährt um Bäume, Felsen und Gebäude herum**, statt eine freie Schneise zu verlangen.
-6. **Steht der Spieler im Weg, wartet er.** Um einen geparkten Rückewagen fährt er herum.
+6. **Steht der Spieler im Weg, wartet er**, seit `P4-06` höchstens drei Sekunden, dann fährt er um ihn herum
+   (`erste-kette.md`). Um einen geparkten Rückewagen fährt er sofort herum.
 7. **Versetzen ist gratis.** Der Wald weicht zurück, der Ladeplatz soll ohne Strafe folgen.
 8. **Er wendet auf der Stelle.** Echtes Rangieren ist viel Technik für wenig Spiel.
 

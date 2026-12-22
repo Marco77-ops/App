@@ -39,7 +39,10 @@ static func hut_state(building: Dictionary, paused: bool, status := {}) -> State
 
 static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> State:
 	if truck["driving"]:
-		return State.RUNS
+		# Meist findet er nach ein paar Sekunden um den Spieler herum. Steht er so lange, gibt es keinen Weg.
+		if truck["blocked"] >= Balance.TRUCK["patience"]:
+			return State.STUCK
+		return State.WAITS if truck["blocked"] > 0.0 else State.RUNS
 	match truck["stop"]:
 		TruckSim.Stop.MILL:
 			return State.WAITS if _waits_for_room(truck, buildings) else State.RUNS
@@ -61,7 +64,8 @@ static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_pause
 		if building["type"] == "sawmill" and building_state(building, not truck.is_empty()) == State.STUCK:
 			return {"title": "HUD_ALERT_SAWMILL", "why": "HUD_ALERT_SAWMILL_WHY", "at": _place(building["position"])}
 	if not truck.is_empty() and truck_state(truck, buildings) == State.STUCK:
-		return {"title": "HUD_ALERT_TRUCK", "why": "HUD_ALERT_TRUCK_WHY", "at": truck["position"]}
+		var why := "HUD_ALERT_TRUCK_BLOCKED_WHY" if truck["driving"] else "HUD_ALERT_TRUCK_WHY"
+		return {"title": "HUD_ALERT_TRUCK", "why": why, "at": truck["position"]}
 	var waiting := 0
 	for status: Dictionary in elf_status.values():
 		waiting += status["waiting"]
