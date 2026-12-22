@@ -291,4 +291,4 @@ wählen. Was es dort nicht gibt, bleibt Code. C und D nur, wenn B nicht reicht.
 
 - Marco:
 - Emre:
-- Alexandros:
+- Alexandros: Entwurf mit Blender-Modellen und neuem Licht (`docs/entwuerfe/stilbilder/`) ist "echt cool", umgesetzt wird er erst im passenden Schritt, `P6-01` (22.12.2026)
