@@ -20,8 +20,9 @@ static func step(buildings: Array[Dictionary], seconds: float) -> int:
 				break
 			left -= needed
 			building["progress"] = 0.0
-			building["input"] -= recipe["logs_in"]
-			building["output"] += recipe["boards_out"]
+			# Die Bretter sind von der Art des Stamms, der gerade durchlief.
+			var kind: String = Wood.remove(building, "input", recipe["logs_in"]).keys()[0]
+			Wood.add(building, "output", kind, recipe["boards_out"])
 			finished += 1
 		if not can_work(building):
 			building["progress"] = 0.0

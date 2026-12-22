@@ -4,12 +4,40 @@ class_name Balance
 ## (tests/unit/test_balance.gd) prüft danach, ob die Zeitziele aus
 ## docs/specs/balance-anfang.md noch stimmen.
 
-## Verkaufspreis eines Stamms in Euro.
+## Verkaufspreis eines Tannenstamms in Euro. Die übrigen Arten stehen in TREE_KINDS.
 const LOG_PRICE := 5
-## So viele Stämme liefert ein gefällter Baum.
+## So viele Stämme liefert eine gefällte Tanne.
 const LOGS_PER_TREE := 3
-## Lebenspunkte eines Baums.
+## Lebenspunkte einer Tanne.
 const TREE_HP := 60.0
+
+## Verkaufspreis eines Tannenbretts in Euro und wie viele Bretter so viel Platz brauchen wie ein Stamm.
+const BOARD_PRICE := 3
+const BOARDS_PER_SLOT := 4
+
+## Baumarten (docs/specs/baumarten.md), von der Mitte nach außen. Alle Zahlen dürfen sich ändern, Spielstände bleiben
+## gültig. "hp" ist die Härte, "logs" die Stämme je Baum, die Preise gelten je Stamm und je Brett. "from" ist der Abstand
+## zur Mitte in Metern, ab dem die Art die häufigste ist, "stray" ihr Gewicht unter den Bäumen, die überall stehen.
+const TREE_KINDS := {
+	"fir": {
+		"name": "TREE_FIR", "hp": TREE_HP, "logs": LOGS_PER_TREE, "log_price": LOG_PRICE, "board_price": BOARD_PRICE,
+		"from": 0.0, "stray": 4.0,
+	},
+	"birch": {
+		"name": "TREE_BIRCH", "hp": 90.0, "logs": 3, "log_price": 8, "board_price": 5, "from": 72.0, "stray": 4.0,
+	},
+	"pine": {
+		"name": "TREE_PINE", "hp": 150.0, "logs": 6, "log_price": 6, "board_price": 4, "from": 97.0, "stray": 3.0,
+	},
+	"oak": {
+		"name": "TREE_OAK", "hp": 480.0, "logs": 4, "log_price": 25, "board_price": 15, "from": 120.0, "stray": 1.0,
+	},
+}
+## Wie weich die Gegenden ineinander übergehen: Um bis zu so viele Meter schlängelt sich die Grenze, um bis zu so viele
+## verwischt sie von Baum zu Baum, und dieser Anteil der Bäume kümmert sich gar nicht um die Gegend.
+const KIND_WOBBLE := 12.0
+const KIND_BLUR := 9.0
+const KIND_STRAYS := 0.2
 
 ## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
 ## und Mindestabstand zwischen zwei Bäumen (docs/specs/grosser-wald.md).
@@ -67,10 +95,6 @@ const TRUCK_HUT_STOP := Vector3(11.0, 0.0, 2.0)
 const TRUCK_DISTANCE_BUILDING := 9.0
 const TRUCK_SIGN_DISTANCE_TREE := 2.0
 
-## Verkaufspreis eines Bretts in Euro und wie viele Bretter so viel Platz brauchen wie ein Stamm.
-const BOARD_PRICE := 3
-const BOARDS_PER_SLOT := 4
-
 ## Gebäude als Rezepte: Stämme rein, Bretter raus, Dauer pro Durchgang in Sekunden.
 ## Ein Stamm (5 €) wird im Sägewerk zu 4 Brettern (12 €).
 ## Ohne "logs_in" ist es ein Lager: Stämme liegen nur darin (Polter, docs/specs/lager.md).
@@ -97,7 +121,7 @@ const BUILDINGS := {
 ## Elfen: Preis fürs Einstellen, Lohn je Elf und Zahltag, Sekunden zwischen zwei Zahltagen.
 const ELF := {"name": "CREW_ELF", "cost": 300, "wage": 10, "payday": 60.0}
 ## Arbeit der Elfen (docs/specs/elfen.md): Radius des Reviers um die Fahne in Metern, Gehen in Metern pro Sekunde,
-## Stämme je Weg, Sekunden für einen Baum, für einen Schlag und zum Aufheben eines Stamms.
+## Stämme je Weg, Sekunden für eine Tanne (härtere Bäume dauern länger), für einen Schlag und zum Aufheben eines Stamms.
 const ELF_WORK := {
 	"radius": 20.0, "speed": 3.0, "carry": 3, "fell_seconds": 18.0, "hit_seconds": 1.2, "pick_seconds": 0.5,
 	# So weit rollen Stämme über den Rand des Reviers, und so weit geht, wer schon Holz trägt, noch für einen mehr.
@@ -136,7 +160,7 @@ const HUT_LEVELS: Array[Dictionary] = [
 ]
 
 
-## Sekunden, die ein Werkzeug für einen Baum braucht.
+## Sekunden, die ein Werkzeug für eine Tanne braucht.
 static func seconds_per_tree(tool_level: int) -> float:
 	var tool: Dictionary = TOOLS[tool_level]
 	return TREE_HP / (tool["damage"] * tool["rate"])

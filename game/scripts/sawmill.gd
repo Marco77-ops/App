@@ -65,7 +65,13 @@ func _refresh() -> void:
 		return
 	var building := GameState.buildings[index]
 	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
-	_show_share(_logs, building["input"], recipe["input_storage"])
+	var shown := ceili(float(building["input"]) / recipe["input_storage"] * _logs.size())
+	var kinds: Array[String] = []
+	if shown > 0:
+		kinds = Wood.lineup(building, "input", ceili(float(building["input"]) / shown))
+		# Auf dem Band liegt, was als Nächstes gesägt wird.
+		_belt_log.material_override = LowPoly.bark_material(Wood.lineup(building, "input")[-1])
+	LowPoly.show_logs(_logs, kinds)
 	_show_share(_boards, building["output"], recipe["output_storage"])
 	_belt_log.visible = building["input"] > 0
 	for i in _chimneys.size():

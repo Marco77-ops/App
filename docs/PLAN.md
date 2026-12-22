@@ -357,10 +357,20 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 - [ ] `P5-02` Harvester und Skidder
 - [ ] `P5-03` Förderstrecken zwischen Gebäuden
 - [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
-- [ ] `P5-05` Zweites Waldgebiet mit neuer Baumart
-  - Drei Entwürfe liegen bereit, noch nichts gewählt: `docs/entwuerfe/baumarten/index.html`
-    (Original https://claude.ai/artifact/17pBG8bA3ccSdx6WeVXAXq). Empfehlung: B, Arten nach Zonen.
+- [x] `P5-05` Baumarten: Tanne, Birke, Kiefer und Eiche in weichen Gegenden (E31). Spec: `docs/specs/baumarten.md`.
+  Entwürfe: `docs/entwuerfe/baumarten/index.html`, gewählt ist eine Mischung aus A und B.
+  - **Gebaut:** Kein Baum steht woanders, jeder hat jetzt eine Art mit eigener Härte, Zahl der Stämme und eigenen Preisen.
+    Das Holz behält seine Art durch die ganze Kette. Neben jeder Anzahl (`carrying`, `input` ...) steht in `..._kinds`,
+    was davon keine Tanne ist, gerechnet wird damit nur in `scripts/sim/wood.gd`.
+  - **Für neue Gebäude:** Holz nie direkt hoch- oder runterzählen, sondern mit `Wood.add`, `remove` und `move`, sonst wird
+    es zu Tanne.
+  - Geändert: `game_state.gd`, `main.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_forest_kinds.gd`, `test_wood.gd`, `test_wood_chain.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-06` Weihnachts-Optik für Upgrades: Lichterketten, Zuckerstangen, Geschenke
+- [ ] `P5-07` Aufträge an der Zentrale: Immer eine Holzart ist gerade mehr wert (E31)
+- [ ] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31)
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
 bis vier Stunden.

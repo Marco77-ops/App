@@ -35,6 +35,9 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "wald", "setup": &"_shot_forest"},
 	{"name": "wald_aussen", "setup": &"_shot_outer_forest"},
 	{"name": "wald_ecke", "setup": &"_shot_forest_corner"},
+	{"name": "wald_birken", "setup": &"_shot_birches"},
+	{"name": "wald_kiefern", "setup": &"_shot_pines"},
+	{"name": "wald_eichen", "setup": &"_shot_oaks"},
 	{"name": "tragen", "setup": &"_shot_carrying"},
 	{"name": "schlitten_abgestellt", "setup": &"_shot_sled_parked"},
 	{"name": "ziel", "setup": &"_shot_goal"},
@@ -258,6 +261,34 @@ func _shot_forest() -> bool:
 	return true
 
 
+func _shot_birches() -> bool:
+	return _look_at_kind("birch")
+
+
+func _shot_pines() -> bool:
+	return _look_at_kind("pine")
+
+
+func _shot_oaks() -> bool:
+	return _look_at_kind("oak")
+
+
+## Vor einem Baum mitten in der Gegend seiner Art, mit den Nachbarn im Bild.
+func _look_at_kind(kind: String) -> bool:
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		var spot := tree.global_position
+		if tree.kind != kind or spot.x < 0.0 or absf(spot.z) > spot.x * 0.6 or spot.x < Balance.TREE_KINDS[kind]["from"] + 8.0:
+			continue
+		var stand := spot + Vector3(-7.5, 0.1, 4.0)
+		_place_player(stand, spot)
+		_player().camera.rotation.x = 0.12
+		for other: Node3D in get_tree().get_nodes_in_group("tree"):
+			if other != tree and other.global_position.distance_to(stand) < 4.0:
+				other.visible = false
+		return true
+	return false
+
+
 ## Mitten im neuen, dichteren Wald außen herum.
 func _shot_outer_forest() -> bool:
 	_place_player(Vector3(100.0, 0.1, 20.0), Vector3(130.0, 0.0, -20.0))
@@ -278,7 +309,7 @@ func _shot_felled() -> bool:
 	var back := (Vector3.ZERO - tree.global_position).normalized() * 7.0
 	var stand := tree.global_position + back + Vector3.UP * 0.1
 	_place_player(stand, tree.global_position)
-	tree.take_damage(tree.MAX_HP, stand)
+	tree.take_damage(tree.max_hp, stand)
 	# Der Baum kippt, schlägt auf und zerlegt sich in Stämme.
 	for i in 70:
 		if not get_tree().get_nodes_in_group("log").is_empty():
@@ -572,6 +603,8 @@ func _shot_storage() -> bool:
 	await _wait(0.3)
 	_place_player(Vector3(-28.5, 0.1, 9.0), Vector3(-35.0, 0.0, 9.0))
 	GameState.buildings[-1]["input"] = 80
+	# Gemischt, damit man die Rinden nebeneinander sieht.
+	GameState.buildings[-1]["input_kinds"] = {"birch": 24, "pine": 16, "oak": 12}
 	GameState.changed.emit()
 	return GameState.has_building("storage")
 
@@ -584,6 +617,7 @@ func _shot_storage_full() -> bool:
 	_player().camera.rotation.x = 0.05
 	GameState.buildings[-1]["level"] = 2
 	GameState.buildings[-1]["input"] = 480
+	GameState.buildings[-1].erase("input_kinds")
 	GameState.changed.emit()
 	return true
 

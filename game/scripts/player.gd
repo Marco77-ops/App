@@ -109,7 +109,7 @@ func _pickup_logs() -> void:
 			continue
 		if distance > PICKUP_RADIUS:
 			continue
-		if not GameState.add_log():
+		if not GameState.add_log(log_body.kind):
 			break
 		log_body.queue_free()
 	if GameState.near_hut:
@@ -118,11 +118,13 @@ func _pickup_logs() -> void:
 
 ## Legt alle getragenen Stämme als Stapel vor dem Spieler ab.
 func drop_logs() -> void:
+	var kinds := Wood.lineup(GameState, "carrying")
 	var count := GameState.drop_all()
 	var forward := -global_basis.z
 	var right := global_basis.x
 	for i in count:
 		var log_body: RigidBody3D = LOG_SCENE.instantiate()
+		log_body.kind = kinds[i]
 		log_body.pickup_locked = true
 		var spot := global_position + forward * 1.8 + right * ((i % 3) - 1) * 0.5 \
 				+ Vector3.UP * (0.4 + (i / 3) * 0.5)

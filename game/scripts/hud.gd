@@ -12,6 +12,7 @@ var _stats: Label
 var _hint: Label
 var _toast: Label
 var _tree_bar: ProgressBar
+var _tree_name: Label
 var _toast_time := 0.0
 var _goal: GoalView
 var _payout: PayoutView
@@ -36,6 +37,12 @@ func _ready() -> void:
 	_tree_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_tree_bar.position.y += 40
 	add_child(_tree_bar)
+
+	_tree_name = _make_label(16)
+	_tree_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tree_name.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_tree_name.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_tree_name.position.y += 52
 
 	_hint = _make_label(18)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -80,8 +87,10 @@ func _process(delta: float) -> void:
 
 	var tree: Node = _player.target if _player and not GameState.driving else null
 	_tree_bar.visible = tree != null
+	_tree_name.visible = tree != null
 	if tree:
-		_tree_bar.max_value = tree.MAX_HP
+		_tree_name.text = tr(Balance.TREE_KINDS[tree.kind]["name"])
+		_tree_bar.max_value = tree.max_hp
 		_tree_bar.value = tree.hp
 	_hint.text = _hint_text(tree != null)
 

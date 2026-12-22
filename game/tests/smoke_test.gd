@@ -40,7 +40,7 @@ func _ready() -> void:
 
 	var tree: Node3D = get_tree().get_first_node_in_group("tree")
 	var tree_pos: Vector3 = tree.global_position
-	tree.take_damage(tree.MAX_HP, tree.global_position + Vector3(0, 0, 2))
+	tree.take_damage(tree.max_hp, tree.global_position + Vector3(0, 0, 2))
 	_check(GameState.trees_left == total - 1, "Baum gefällt")
 	_check(not tree.freeze, "Baum kippt mit Physik")
 	# Der Baum kippt, schlägt auf und zerlegt sich. Das dauert höchstens ein paar Sekunden.
@@ -300,9 +300,10 @@ func _ready() -> void:
 	_check(golden_tree != null and GameState.gold_total > 0, "Im Wald stehen goldene Tannen (%d)" % GameState.gold_total)
 	if golden_tree != null:
 		var money_before := GameState.money
-		golden_tree.take_damage(golden_tree.MAX_HP, golden_tree.global_position + Vector3(0, 0, 2))
+		golden_tree.take_damage(golden_tree.max_hp, golden_tree.global_position + Vector3(0, 0, 2))
 		_check(GameState.money == money_before + Balance.GOLD_TREE_BONUS and GameState.gold_found == 1,
 				"Goldene Tanne bringt den Bonus und zählt mit")
+	await _check_kinds(driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -363,9 +364,11 @@ func _check_storage(main: Node, driver: Player, vehicle: Vehicle) -> void:
 	GameState.vehicle_load = 20
 	await _frames(3)
 	await _press_interact()
-	var stack: MultiMesh = storage.get("_stack")
+	var pieces := 0
+	for stack: MultiMesh in storage.get("_stacks").values():
+		pieces += stack.visible_instance_count
 	_check(stored["input"] == recipe["input_storage"] and GameState.carrying + GameState.vehicle_load == 13
-			and stack.visible_instance_count == ceili(float(recipe["input_storage"]) / Storage.LOGS_PER_PIECE),
+			and pieces == ceili(float(recipe["input_storage"]) / Storage.LOGS_PER_PIECE),
 			"Volles Polter nimmt nur, was hineinpasst, der Rest bleibt auf dem Rückewagen")
 	await _press_interact()
 	_check(GameState.vehicle_load == Balance.VEHICLE["capacity"] and stored["input"] == recipe["input_storage"] - 47,
@@ -658,6 +661,43 @@ func _elf_reaches(elf: Dictionary, task: ElfSim.Task, seconds: float) -> bool:
 		await get_tree().physics_frame
 		left -= get_physics_process_delta_time()
 	return false
+
+
+## Baumarten (docs/specs/baumarten.md): Eine Birke fällen, ihre Stämme aufheben und zu ihrem Preis verkaufen.
+func _check_kinds(driver: Player) -> void:
+	var birch: Node3D = null
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.kind == "birch":
+			birch = tree
+			break
+	_check(birch != null, "Im Wald stehen Birken")
+	if birch == null:
+		return
+	var stump := birch.global_position
+	driver.global_position = stump + Vector3(0.0, 0.1, 25.0)
+	birch.take_damage(birch.max_hp, birch.global_position + Vector3(0, 0, 2))
+	# Nur was neben dem Stumpf liegt: Woanders fallen gerade noch die goldene Tanne und die Bäume der Elfen.
+	var beside := func(piece: Node3D) -> bool: return piece.global_position.distance_to(stump) < 12.0
+	for i in 70:
+		if get_tree().get_nodes_in_group("log").any(beside):
+			break
+		await get_tree().create_timer(0.1).timeout
+	var recipe: Dictionary = Balance.TREE_KINDS["birch"]
+	var lying := get_tree().get_nodes_in_group("log").filter(beside)
+	_check(lying.size() == recipe["logs"] and lying.all(func(piece: Node) -> bool: return piece.kind == "birch"),
+			"Eine gefällte Birke wird zu Birkenstämmen")
+	for attempt in 20:
+		lying = get_tree().get_nodes_in_group("log").filter(beside)
+		if lying.is_empty() or GameState.carry_used() >= GameState.capacity():
+			break
+		var spot: Vector3 = lying[0].global_position
+		driver.global_position = Vector3(spot.x, 0.1, spot.z)
+		await _frames(4)
+	_check(GameState.carrying == 3 and GameState.carrying_kinds == {"birch": 3}, "Birkenstämme bleiben in der Hand Birke")
+	var money := GameState.money
+	GameState.sell_carried()
+	_check(GameState.money == money + roundi(3 * recipe["log_price"] * GameState.price_factor()),
+			"Birkenstämme bringen ihren eigenen Preis")
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.

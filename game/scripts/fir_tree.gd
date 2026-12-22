@@ -1,10 +1,8 @@
 extends RigidBody3D
-## Eine Tanne. Steht eingefroren im Wald, nimmt Schaden und wackelt. Ist sie durch,
+## Ein Baum, die Art steht in "kind". Steht eingefroren im Wald, nimmt Schaden und wackelt. Ist sie durch,
 ## kippt sie mit echter Physik vom Angreifer weg und zerlegt sich nach dem Aufschlag in Stämme.
 
 const LOG_SCENE := preload("res://scenes/log.tscn")
-const MAX_HP := Balance.TREE_HP
-const LOG_COUNT := Balance.LOGS_PER_TREE
 ## Fallende Bäume liegen auf einer eigenen Ebene: Sie stoßen an Boden, Häuser und
 ## stehende Bäume, aber nicht an den Spieler, und man kann sie nicht mehr anvisieren.
 const FALLING_LAYER := 4
@@ -13,10 +11,15 @@ const WORLD_MASK := 1
 const MAX_FALL_TIME := 4.0
 const PUSH_TIME := 0.5
 const PUSH_STRENGTH := 4.5
+## Eichen sind dicker als der Zylinder in der Szene.
+const OAK_RADIUS := 0.65
 
-var hp := MAX_HP
+## Baumart aus Balance.TREE_KINDS. Wird beim Pflanzen gesetzt, bevor der Baum in die Welt kommt.
+var kind := Wood.PLAIN
+var max_hp := Balance.TREE_HP
+var hp := max_hp
 var size := 1.0
-## Welche Form aus LowPoly.FIR_VARIANTS dieser Baum hat. Wird beim Pflanzen gesetzt.
+## Zufallszahl, aus der sich die Form ergibt (LowPoly.tree). Wird beim Pflanzen gesetzt.
 var variant := 0
 ## Laufende Nummer im Wald, für den Spielstand.
 var index := -1
@@ -27,18 +30,33 @@ var falling := false
 var _fall_time := 0.0
 var _fall_direction := Vector3.FORWARD
 
+static var _oak_shape: CylinderShape3D
+
 @onready var model: Node3D = $Model
 @onready var mesh: MeshInstance3D = $Model/Mesh
 
 
 func _ready() -> void:
 	# Das Modell kommt aus dem Code (siehe low_poly.gd), deshalb ist die Szene im Editor leer.
-	mesh.mesh = LowPoly.fir(variant)
+	max_hp = Balance.TREE_KINDS[kind]["hp"]
+	hp = max_hp
+	mesh.mesh = LowPoly.tree(kind, variant)
+	if kind == "oak":
+		_widen()
 	if golden:
 		mesh.material_override = LowPoly.gold_material()
 	model.scale = Vector3.ONE * size
 	model.rotation.y = randf() * TAU
 	set_physics_process(false)
+
+
+## Alle Eichen teilen sich eine Form, die Szene gehört auch den übrigen Arten.
+func _widen() -> void:
+	var collision: CollisionShape3D = $Collision
+	if _oak_shape == null:
+		_oak_shape = collision.shape.duplicate()
+		_oak_shape.radius = OAK_RADIUS
+	collision.shape = _oak_shape
 
 
 ## from: Position des Angreifers. Der Baum fällt von ihm weg.
@@ -82,7 +100,7 @@ func _start_fall(from: Vector3) -> void:
 
 
 func _leave_stump() -> void:
-	get_parent().add_child(LowPoly.make_stump(position, size))
+	get_parent().add_child(LowPoly.make_stump(position, size, kind))
 
 
 func _physics_process(delta: float) -> void:
@@ -100,8 +118,9 @@ func _physics_process(delta: float) -> void:
 func _break_apart() -> void:
 	set_physics_process(false)
 	var trunk := global_basis.y.normalized()
-	for i in LOG_COUNT:
+	for i: int in Balance.TREE_KINDS[kind]["logs"]:
 		var log_body: RigidBody3D = LOG_SCENE.instantiate()
+		log_body.kind = kind
 		# Der Stamm liegt in seiner Szene entlang der X-Achse.
 		# Erst platzieren, dann in die Szene hängen: sonst steckt er einen Moment
 		# lang am Nullpunkt in der Zentrale und wird von der Physik weggeschleudert.
