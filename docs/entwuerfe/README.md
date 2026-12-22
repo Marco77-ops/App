@@ -20,6 +20,7 @@ Variante und kann sie ausprobieren. Es braucht kein Internet und keinen Server.
 | `belohnung/` | Belohnungsmomente (`P3-10`) | A Nächstes Ziel, B Zahltag, C Prämien | A und B zusammen (E23) | https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS |
 | `phase4-automation/` | Automation in Phase 4: Arbeiter (`P4-01`, `P4-02`), Holz-LKW (`P4-03`), Lager (`P4-04`), Übersicht (`P4-05`) | je Frage A, B und C, dazu drei Figuren für die Elfen | Arbeiter B, Figur B, Holz-LKW A, Lager B, Übersicht A und C (E24 bis E28) | https://claude.ai/artifact/7vmWiJfuCxAWNzH9kLFjD2 |
 | `baumarten/` | Verschiedene Baumarten (`P5-05`): Tanne, Birke, Kiefer, Eiche | A Alles gemischt, B Nach Zonen, C Nur Optik und Riesenbäume | noch offen, Empfehlung B | https://claude.ai/artifact/17pBG8bA3ccSdx6WeVXAXq |
+| `stilbilder/` | Look des Spiels (O17): Zentrale und Wald, heute gegen Entwurf mit Modellen aus Blender und neuem Licht | Voller Entwurf, Nur neues Licht, Sparsame Fassung | noch offen | https://claude.ai/artifact/LS7APWgRCZx9vmbyKyCCug |
 | `vier-weichen.html` | Vier Weichen für das Konzept, eine einzelne Seite | je Weiche mehrere | noch offen (O12 bis O16) | liegt nur hier |
 
 ## Zum Lesen
