@@ -111,6 +111,7 @@ const TRUCK_SIGN_DISTANCE_TREE := 2.0
 
 ## Gebäude als Rezepte: Stämme rein, Bretter raus, Dauer pro Durchgang in Sekunden.
 ## Ein Stamm (5 €) wird im Sägewerk zu 4 Brettern (12 €).
+## Ausbauen kostet neben Geld auch Stämme einer Art, "wood" und "wood_count" (docs/specs/ausbau-holz.md).
 ## Ohne "logs_in" ist es ein Lager: Stämme liegen nur darin (Polter, docs/specs/lager.md).
 const BUILDINGS := {
 	"sawmill": {
@@ -118,13 +119,19 @@ const BUILDINGS := {
 		"logs_in": 1, "boards_out": 4, "seconds": 4.0,
 		"input_storage": 60, "output_storage": 240,
 		# Ausbaustufen: Jede sägt schneller als die davor.
-		"levels": [{"cost": 600, "seconds": 2.5}, {"cost": 2500, "seconds": 1.5}],
+		"levels": [
+			{"cost": 600, "wood": "pine", "wood_count": 30, "seconds": 2.5},
+			{"cost": 2500, "wood": "oak", "wood_count": 30, "seconds": 1.5},
+		],
 	},
 	"storage": {
 		"name": "BUILDING_STORAGE", "cost": 600,
 		"input_storage": 120, "output_storage": 0,
 		# Ausbaustufen: Jede hat mehr Plätze als die davor.
-		"levels": [{"cost": 400, "input_storage": 240}, {"cost": 1500, "input_storage": 480}],
+		"levels": [
+			{"cost": 400, "wood": "birch", "wood_count": 20, "input_storage": 240},
+			{"cost": 1500, "wood": "pine", "wood_count": 30, "input_storage": 480},
+		],
 	},
 	# Unterkunft für Elfen (docs/specs/elfenhuette.md): "places" Elfen je Hütte, höchstens "most" Hütten.
 	"elf_hut": {
@@ -169,8 +176,8 @@ const ALERT_NEAR := 8.0
 const HUT_LEVELS: Array[Dictionary] = [
 	{"cost": 0, "price_factor": 1.0},
 	{"cost": 500, "price_factor": 1.2},
-	{"cost": 2000, "price_factor": 1.5},
-	{"cost": 6000, "price_factor": 2.0},
+	{"cost": 2000, "wood": "birch", "wood_count": 20, "price_factor": 1.5},
+	{"cost": 6000, "wood": "oak", "wood_count": 30, "price_factor": 2.0},
 ]
 
 

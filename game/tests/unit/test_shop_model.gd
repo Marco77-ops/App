@@ -35,6 +35,12 @@ func _build_mill() -> void:
 	GameState.place_building("sawmill", Vector3(30, 0, 30), 0.0)
 
 
+## Legt das Holz bereit, das diese Ausbaustufe kostet.
+func _bring_wood(step: Dictionary) -> void:
+	if step.has("wood"):
+		Wood.add(GameState, "vehicle_load", step["wood"], step["wood_count"])
+
+
 func test_six_rows_with_one_step_per_balance_entry() -> void:
 	var rows := ShopModel.rows()
 	assert_eq(rows.size(), 6)
@@ -139,12 +145,14 @@ func test_sawmill_levels_unlock_after_building() -> void:
 		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
 	])
 	GameState.money = levels[0]["cost"]
+	_bring_wood(levels[0])
 	var step := _step(ShopModel.ROW_SAWMILL, 1)
 	assert_eq(step["cost"], levels[0]["cost"])
 	assert_false(step["closes"])
 	step["buy"].call()
 	assert_eq(GameState.buildings[0]["level"], 1)
 	GameState.money = levels[1]["cost"]
+	_bring_wood(levels[1])
 	_step(ShopModel.ROW_SAWMILL, 2)["buy"].call()
 	assert_eq(_states(ShopModel.ROW_SAWMILL), [
 		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED,

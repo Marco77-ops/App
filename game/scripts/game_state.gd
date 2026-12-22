@@ -249,18 +249,30 @@ func vehicle_used() -> int:
 
 
 func sell_carried() -> void:
-	if _sell(self, "carrying", carrying, "carrying_boards"):
+	_sell_load("carrying", "carrying_boards")
+
+
+## Verkauft, was der Spieler mitbringt. Kann er damit sofort etwas ausbauen, behält er das Holz dafür.
+func _sell_load(logs_key: String, boards_key: String) -> void:
+	var kept := _kept_for_upgrade(logs_key, boards_key)
+	if _sell(self, logs_key, kept, boards_key):
 		changed.emit()
+	if not kept.is_empty():
+		var kind: String = kept.keys()[0]
+		toast.emit(tr("TOAST_WOOD_KEPT") % [kept[kind], tr(Balance.TREE_KINDS[kind]["name"])])
 
 
-## Verkauft so viele Stämme und alle Bretter aus einem Behälter, jede Art zu ihrem Preis. Gibt false zurück, wenn
-## nichts da ist.
-func _sell(holder: Variant, logs_key: String, logs: int, boards_key: String) -> bool:
+## Verkauft Stämme und Bretter aus einem Behälter, jede Art zu ihrem Preis. Was in "kept" steht (Stämme je Art), bleibt
+## darin. Gibt false zurück, wenn nichts zu verkaufen ist.
+func _sell(holder: Variant, logs_key: String, kept: Dictionary, boards_key: String) -> bool:
+	var spare := Wood.spare(holder, logs_key, kept)
 	var boards: int = holder[boards_key]
-	if logs + boards == 0:
+	if spare.is_empty() and boards == 0:
 		return false
 	var goods := {"logs": 0, "boards": 0}
-	Wood.move(holder, logs_key, goods, "logs", logs)
+	for kind: String in spare:
+		Wood.add(goods, "logs", kind, Wood.take(holder, logs_key, kind, spare[kind]))
+	var logs: int = goods["logs"]
 	Wood.move(holder, boards_key, goods, "boards", boards)
 	var earned := roundi((Wood.value(goods, "logs", "log_price") + Wood.value(goods, "boards", "board_price")) * price_factor())
 	earned += _count_for_order(goods)
@@ -356,8 +368,7 @@ func crane_load(kind := Wood.PLAIN) -> bool:
 
 
 func sell_vehicle_load() -> void:
-	if _sell(self, "vehicle_load", vehicle_load, "vehicle_boards"):
-		changed.emit()
+	_sell_load("vehicle_load", "vehicle_boards")
 
 
 ## Faktor auf alle Verkaufspreise, je nach Ausbaustufe der Zentrale.
@@ -371,9 +382,8 @@ func next_hut_level() -> Dictionary:
 
 func upgrade_hut() -> void:
 	var step := next_hut_level()
-	if step.is_empty() or money < step["cost"]:
+	if not _pay_upgrade(step):
 		return
-	money -= step["cost"]
 	hut_level += 1
 	bought.emit("BUILDING_HUT")
 	toast.emit(tr("TOAST_LEVEL_UP") % [tr("BUILDING_HUT"), hut_level + 1])
@@ -391,15 +401,86 @@ func upgrade_building(index: int) -> bool:
 	if index < 0 or index >= buildings.size():
 		return false
 	var step := next_building_level(index)
-	if step.is_empty() or money < step["cost"]:
+	if not _pay_upgrade(step):
 		return false
-	money -= step["cost"]
 	buildings[index]["level"] += 1
 	var item: String = Balance.BUILDINGS[buildings[index]["type"]]["name"]
 	bought.emit(item)
 	toast.emit(tr("TOAST_LEVEL_UP") % [tr(item), buildings[index]["level"] + 1])
 	changed.emit()
 	return true
+
+
+## Wo Stämme liegen, mit denen der Spieler ausbauen kann, in der Reihenfolge, in der sie weggehen: Polter, Rückewagen,
+## abgestellter Schlitten, Hand. Je Eintrag Behälter und Schlüssel.
+func _stock() -> Array[Array]:
+	var places: Array[Array] = []
+	var storage := elf_storage()
+	if not storage.is_empty():
+		places.append([storage, "input"])
+	for key: String in ["vehicle_load", "sled_load", "carrying"]:
+		places.append([self, key])
+	return places
+
+
+func logs_in_stock(kind: String) -> int:
+	var found := 0
+	for place in _stock():
+		found += Wood.tally(place[0], place[1]).get(kind, 0)
+	return found
+
+
+## Zieht Geld und Holz für eine Ausbaustufe ab. Fehlt etwas oder gibt es keine Stufe mehr, passiert nichts.
+func _pay_upgrade(step: Dictionary) -> bool:
+	if step.is_empty() or money < step["cost"]:
+		return false
+	var left: int = step.get("wood_count", 0)
+	if left > 0:
+		if logs_in_stock(step["wood"]) < left:
+			return false
+		for place in _stock():
+			left -= Wood.take(place[0], place[1], step["wood"], left)
+	money -= step["cost"]
+	return true
+
+
+## Die Stufen, die als Nächstes gebaut werden können und Holz brauchen.
+func _wood_steps() -> Array[Dictionary]:
+	var steps: Array[Dictionary] = [next_hut_level()]
+	for i in buildings.size():
+		steps.append(next_building_level(i))
+	return steps.filter(func(step: Dictionary) -> bool: return step.has("wood"))
+
+
+## Wie viele Stämme je Art der LKW im Polter liegen lässt: das Holz für Ausbauten, für die das Geld schon da ist. Früher
+## zurückgelegt fehlte es am Anfang beim Verkauf und damit beim Lohn. Wollen zwei dieselbe Art, zählt der größere.
+func wanted_wood() -> Dictionary:
+	var wanted := {}
+	for step in _wood_steps():
+		if money >= step["cost"]:
+			wanted[step["wood"]] = maxi(wanted.get(step["wood"], 0), step["wood_count"])
+	return wanted
+
+
+## Was von dieser Ladung nicht verkauft wird: das Holz für den Ausbau, der sich mit ihr sofort bezahlen lässt. Ist es mehr
+## als einer, zählt der günstigste.
+func _kept_for_upgrade(logs_key: String, boards_key: String) -> Dictionary:
+	var load_kinds := Wood.tally(self, logs_key)
+	var worth := Wood.value(self, logs_key, "log_price") + Wood.value(self, boards_key, "board_price")
+	var best := {}
+	var best_cost := 0
+	for step in _wood_steps():
+		var kind: String = step["wood"]
+		var here: int = load_kinds.get(kind, 0)
+		var elsewhere := logs_in_stock(kind) - here
+		var needed := clampi(step["wood_count"] - elsewhere, 0, here)
+		if needed == 0 or elsewhere + needed < step["wood_count"]:
+			continue
+		var earned := roundi((worth - needed * Balance.TREE_KINDS[kind]["log_price"]) * price_factor())
+		if money + earned >= step["cost"] and (best.is_empty() or step["cost"] < best_cost):
+			best = {kind: needed}
+			best_cost = step["cost"]
+	return best
 
 
 func has_building(type: String) -> bool:
@@ -603,7 +684,7 @@ func place_loading_spot(at: Vector3, turn: float) -> bool:
 func tick_truck(seconds: float, lying: int, blocked: bool, lying_kind := Wood.PLAIN) -> Array[TruckSim.Event]:
 	if not has_truck():
 		return []
-	var events := TruckSim.step(truck, buildings, seconds, lying, blocked, lying_kind)
+	var events := TruckSim.step(truck, buildings, seconds, lying, blocked, lying_kind, wanted_wood())
 	if events.has(TruckSim.Event.SELL):
 		_sell_truck_load()
 	if not events.is_empty():
@@ -613,7 +694,7 @@ func tick_truck(seconds: float, lying: int, blocked: bool, lying_kind := Wood.PL
 
 ## Stämme verkauft der LKW nur, wenn es kein Sägewerk gibt. Sonst bleiben sie für die nächste Runde drauf.
 func _sell_truck_load() -> void:
-	_sell(truck, "logs", truck["logs"] if TruckSim.sawmill(buildings).is_empty() else 0, "boards")
+	_sell(truck, "logs", {} if TruckSim.sawmill(buildings).is_empty() else Wood.tally(truck, "logs"), "boards")
 
 
 ## Setzt alles auf Anfang und würfelt einen neuen Wald.

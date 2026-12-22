@@ -20,10 +20,14 @@ static func current(money: int) -> Dictionary:
 	if best.is_empty():
 		return {}
 	var cost: int = best["cost"]
+	var progress := clampf(float(money) / cost, 0.0, 1.0) if cost > 0 else 1.0
+	# Braucht das Ziel auch Holz, zählen Geld und Holz je zur Hälfte.
+	if best["wood_count"] > 0:
+		progress = (progress + float(best["wood_have"]) / best["wood_count"]) / 2.0
 	return {
 		"icon": best["icon"], "name": best["name"], "level": best["level"], "cost": cost,
-		"ready": money >= cost,
-		"progress": clampf(float(money) / cost, 0.0, 1.0) if cost > 0 else 1.0,
+		"ready": money >= cost and best["wood_have"] >= best["wood_count"], "progress": progress,
+		"wood": best["wood"], "wood_count": best["wood_count"], "wood_have": best["wood_have"],
 	}
 
 

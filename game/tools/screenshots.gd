@@ -55,6 +55,7 @@ const SHOTS: Array[Dictionary] = [
 	# Vor dem LKW, denn mit ihm bleibt ein volles Sägewerk nicht stehen.
 	{"name": "stau_saegewerk", "setup": &"_shot_jam_sawmill"},
 	{"name": "stau_ferne", "setup": &"_shot_jam_far"},
+	{"name": "laden_holz", "setup": &"_shot_shop_wood"},
 	{"name": "polter_bauplatz", "setup": &"_shot_storage_build"},
 	{"name": "polter", "setup": &"_shot_storage"},
 	{"name": "polter_voll", "setup": &"_shot_storage_full"},
@@ -182,6 +183,7 @@ func _reset_game() -> void:
 	GameState.carry_level = 0
 	GameState.hut_level = 0
 	GameState.order = {}
+	Wood.remove(GameState, "vehicle_load", GameState.vehicle_load)
 	GameState.carrying = 0
 	GameState.sled_parked = false
 	GameState.sled_load = 0
@@ -789,6 +791,19 @@ func _shot_shop() -> bool:
 	await _wait(0.2)
 	shop.call(&"open")
 	return shop.visible
+
+
+## Ausbaustufen, die auch Holz kosten: am Sägewerk fehlen Kiefern, die Zentrale ist kaufbar.
+func _shot_shop_wood() -> bool:
+	if not GameState.has_building("sawmill") or not await _shot_shop():
+		return false
+	TruckSim.sawmill(GameState.buildings)["level"] = 0
+	GameState.money = 2100
+	GameState.hut_level = 1
+	Wood.add(GameState, "vehicle_load", "pine", 12)
+	Wood.add(GameState, "vehicle_load", "birch", 20)
+	GameState.changed.emit()
+	return true
 
 
 ## Der Laden kurz nach einem Kauf, mit dem Band "... gekauft" und dem frisch gekauften Kreis.

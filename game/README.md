@@ -106,7 +106,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
   dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
-  bekommt mehr Plätze
+  bekommt mehr Plätze. Meistens kostet das auch Stämme einer bestimmten Baumart. Sie zählen, wenn sie im
+  Polter, auf dem Rückewagen, auf dem abgestellten Schlitten oder in der Hand sind
 - **Baumarten**: In der Mitte stehen vor allem Tannen, weiter außen Birken, Kiefern und Eichen. Jede Art hat eigene Härte
   und eigene Preise, und das Holz behält sie bis zum Verkauf
 - **Aufträge**: Ab der Handsäge will die Zentrale immer eine bestimmte Baumart. Was du verkaufst, zählt von selbst, auch

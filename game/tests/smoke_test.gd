@@ -242,6 +242,8 @@ func _ready() -> void:
 
 	# Ausbaustufen: Sägewerk sägt schneller, Zentrale zahlt besser.
 	GameState.money = mill["levels"][0]["cost"] + Balance.HUT_LEVELS[1]["cost"]
+	_check(not GameState.upgrade_building(0), "Ohne das Holz geht kein Ausbau")
+	Wood.add(GameState, "vehicle_load", mill["levels"][0]["wood"], mill["levels"][0]["wood_count"])
 	_check(GameState.upgrade_building(0) and GameState.buildings[0]["level"] == 1, "Sägewerk auf Stufe 2 ausgebaut")
 	GameState.upgrade_hut()
 	await _frames(2)
@@ -381,6 +383,7 @@ func _check_storage(main: Node, driver: Player, vehicle: Vehicle) -> void:
 	_check(GameState.driving and stored["input"] == recipe["input_storage"] - 47, "Neben dem Polter in den Rückewagen eingestiegen")
 	vehicle.leave()
 	GameState.money = recipe["levels"][0]["cost"]
+	Wood.add(GameState, "sled_load", recipe["levels"][0]["wood"], recipe["levels"][0]["wood_count"])
 	_check(GameState.upgrade_building(storage.index)
 			and FactorySim.input_capacity(stored) == recipe["levels"][0]["input_storage"], "Polter ausgebaut")
 

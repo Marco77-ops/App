@@ -30,14 +30,15 @@ static func create(sign_at: Vector3, turn: float) -> Dictionary:
 
 
 ## Rechnet den LKW weiter. "lying" ist die Zahl der Stämme, die am Ladeplatz am Boden liegen, "lying_kind" die Art
-## des nächsten davon, "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt.
+## des nächsten davon, "blocked" heißt, dass jemand im Weg steht. Beides weiß nur die Welt. Was in "keep" steht (Stämme je
+## Art), lässt er im Polter liegen.
 static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int, blocked: bool,
-		lying_kind := Wood.PLAIN) -> Array[Event]:
+		lying_kind := Wood.PLAIN, keep := {}) -> Array[Event]:
 	if truck["driving"]:
 		return _drive(truck, seconds, blocked)
 	match truck["stop"]:
 		Stop.SIGN:
-			return _load(truck, buildings, seconds, lying, lying_kind)
+			return _load(truck, buildings, seconds, lying, lying_kind, keep)
 		Stop.MILL:
 			return _trade(truck, buildings, seconds)
 	return _sell(truck, seconds)
@@ -121,20 +122,23 @@ static func route_hits(truck: Dictionary, point: Vector2, radius: float, ahead: 
 
 
 static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int,
-		lying_kind: String) -> Array[Event]:
+		lying_kind: String, keep: Dictionary) -> Array[Event]:
 	var mill := sawmill(buildings)
 	var next := Stop.HUT if mill.is_empty() else Stop.MILL
 	if truck["logs"] >= Balance.TRUCK["logs"]:
 		return _leave(truck, next)
 	var storage := storage_in_reach(bay(truck["sign"], truck["turn"]), buildings)
 	var from_ground := lying > 0
-	if from_ground or (not storage.is_empty() and storage["input"] > 0):
+	var stored := {} if storage.is_empty() else Wood.spare(storage, "input", keep)
+	if from_ground or not stored.is_empty():
 		truck["idle"] = 0.0
 		truck["work"] += seconds
 		if truck["work"] < Balance.TRUCK["load_seconds"]:
 			return []
 		truck["work"] -= Balance.TRUCK["load_seconds"]
-		truck["wood"] = lying_kind if from_ground else Wood.remove(storage, "input", 1).keys()[0]
+		truck["wood"] = lying_kind if from_ground else stored.keys()[0]
+		if not from_ground:
+			Wood.take(storage, "input", truck["wood"], 1)
 		Wood.add(truck, "logs", truck["wood"])
 		return [Event.LOADED_GROUND if from_ground else Event.LOADED_STORAGE]
 	truck["work"] = 0.0

@@ -48,6 +48,26 @@ static func remove(holder: Variant, key: String, count: int) -> Dictionary:
 	return taken
 
 
+## Nimmt nur Holz dieser Art heraus, höchstens so viele Stücke. Gibt zurück, wie viele es waren.
+static func take(holder: Variant, key: String, kind: String, count: int) -> int:
+	var kinds := tally(holder, key)
+	var taken := mini(kinds.get(kind, 0), count)
+	kinds[kind] = kinds.get(kind, 0) - taken
+	_store(holder, key, kinds)
+	return taken
+
+
+## Was übrig ist, wenn je Art so viel wie in "keep" liegen bleibt. Die wertvollste Art steht vorn.
+static func spare(holder: Variant, key: String, keep: Dictionary) -> Dictionary:
+	var kinds := tally(holder, key)
+	var free := {}
+	for kind in BY_VALUE:
+		var count: int = kinds.get(kind, 0) - keep.get(kind, 0)
+		if count > 0:
+			free[kind] = count
+	return free
+
+
 ## Lädt um, das wertvollste Holz zuerst. Gibt zurück, wie viele Stücke es waren. Den Platz prüft der Aufrufer.
 static func move(from: Variant, from_key: String, to: Variant, to_key: String, count: int) -> int:
 	var moved := 0

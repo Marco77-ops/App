@@ -112,7 +112,10 @@ func show_money(money: int) -> void:
 
 func _text(goal: Dictionary, money: int) -> String:
 	if not goal["ready"]:
-		return tr("HUD_GOAL_PROGRESS") % [ShopModel.thousands(money), ShopModel.thousands(goal["cost"])]
+		var text := tr("HUD_GOAL_PROGRESS") % [ShopModel.thousands(money), ShopModel.thousands(goal["cost"])]
+		if goal["wood"] == "":
+			return text
+		return tr("HUD_GOAL_WOOD") % [text, goal["wood_have"], goal["wood_count"], tr(Balance.TREE_KINDS[goal["wood"]]["name"])]
 	var item := tr(goal["name"])
 	if goal["level"] > 0:
 		item = tr("SHOP_LEVEL") % [item, goal["level"]]

@@ -120,3 +120,7 @@ HUD_ORDER,"Auftrag: %d / %d %s, +%s €"
 TOAST_ORDER_DONE,Auftrag erfüllt: +%s €
 BUILDING_BOARD_TITLE,Auftrag
 BUILDING_BOARD_WANTS,"%s, +%s €"
+SHOP_WOOD,%s + %d %s
+SHOP_WOOD_MISSING,%s + %d/%d %s
+HUD_GOAL_WOOD,"%s, %d / %d %s"
+TOAST_WOOD_KEPT,Bleibt für den Ausbau: %d %s

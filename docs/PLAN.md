@@ -389,7 +389,15 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_orders.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31)
+- [x] `P5-08` Ausbauen kostet auch Holz einer bestimmten Art (E31). Spec: `docs/specs/ausbau-holz.md`.
+  - **Gebaut:** Sägewerk, Polter und Zentrale (ab Stufe 3) kosten je Stufe auch 20 bis 30 Stämme einer Art, zu sehen im
+    Laden und beim nächsten Ziel. Gezählt werden Polter, Rückewagen, abgestellter Schlitten und Hand.
+  - **Für neue Ausbaustufen:** `"wood"` und `"wood_count"` in `balance.gd`, mehr braucht es nicht. Der LKW lässt das Holz
+    dann von selbst im Polter liegen (`GameState.wanted_wood`).
+  - Geändert: `game_state.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_upgrade_wood.gd`) und Rauchtest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
 bis vier Stunden.
