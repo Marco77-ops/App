@@ -175,6 +175,15 @@ func test_old_save_gets_an_order() -> void:
 	assert_eq(GameState.order["count"], Balance.ORDER_SIZES[0])
 
 
+func test_ready_made_test_saves_have_an_order() -> void:
+	DevTools.reset()
+	DevTools.test_save_path = TEST_SAVE
+	DevTools.toggle(true)
+	assert_true(DevTools.load_preset(1))
+	assert_false(GameState.order.is_empty())
+	DevTools.reset()
+
+
 func test_broken_orders_are_ignored() -> void:
 	for broken: Variant in [null, 5, [], {}, {"kind": "palm", "count": 3, "parts": 0}, {"kind": "fir", "count": "x", "parts": 0},
 			{"kind": "fir", "count": 0, "parts": 0}, {"kind": "fir", "count": 3}]:
