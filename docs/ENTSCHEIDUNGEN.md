@@ -47,6 +47,10 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E34 | Skidder (`P5-02`) | **Vorläufig:** Der Harvester legt Bündel ab, der Skidder zieht ein ganzes Bündel auf kurzem Weg ins Polter. Der Rückewagen bleibt für weite Wege, Bretter und Verkauf. (Alexandros, 22.12.2026) | Variante A. Alexandros denkt noch darüber nach, wie nützlich der Rückewagen daneben ist. Deshalb hängen beide Rollen nur an Zahlen in `game/data/balance.gd` (`SKIDDER`, `VEHICLE`). |
 | E35 | Fällen mit dem Harvester (`P5-02`) | Baum anschauen, ein Klick, den Rest macht die Maschine. (Alexandros, 22.12.2026) | Variante A. Schnell und ohne Übung, gut für hunderte Bäume. |
 | E36 | Aussehen der Maschinen (`P5-02`) | Radharvester mit sechs Rädern, grün und gelb wie der Rückewagen. Skidder mit großen Rädern, Schild und Greifer. (Alexandros, 22.12.2026) | Variante A. Vorbild sind echte Forstmaschinen (E20). |
+| E37 | Schreinerei: was sie baut (`P5-01`) | Das Holz entscheidet: Tanne wird ein Schaukelpferd, Kiefer ein Schrank, Birke ein Stuhl, Eiche ein Tisch. Immer acht Bretter einer Art, kein Menü. (Alexandros, 30.12.2026, gewählt im Auswahldialog, gilt für E37 bis E40) | Variante C aus drei Entwürfen. Jede Holzart bekommt ihren eigenen Zweck, ohne dass man etwas einstellt. |
+| E38 | Fertighaus-Werk: wie ein Haus entsteht (`P5-01`) | Es wächst sichtbar auf dem Hof, aus 60 Brettern und 4 Möbeln. Eine Tafel zeigt von Anfang an, was noch fehlt. (Alexandros, 30.12.2026) | Variante A. Man sieht im Vorbeigehen, wie weit es ist, und es läuft ohne den Spieler. |
+| E39 | Was mit dem fertigen Haus passiert (`P5-01`) | Der Spieler entscheidet: Ohne Zutun wird es verkauft, mit E behält er es und stellt es als Unterkunft für vier Elfen auf, höchstens dreimal. Eingestellt wird wie bisher einzeln. (Alexandros, 30.12.2026) | Variante C. Entspricht bei O12 der Wahl je Haus aus B, aber mit Einstellen gegen Geld (E29). Die Grenze von drei schont den Wald. |
+| E40 | Aussehen von Schreinerei und Werk (`P5-01`) | Rot wie das Sägewerk, helle Rahmen, Schnee auf dem Dach, gelber Portalkran über dem Hof. (Alexandros, 30.12.2026) | Variante A. Man erkennt sofort, was zum Betrieb gehört. Der neue Look kommt mit `P6-01`. |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei
@@ -221,6 +225,8 @@ Vorschlag: B, weil nur dort Fällen, Verarbeiten, Bauen und Helfer ein Kreis sin
   nur die Unterkunft, jeder Elf wird einzeln gegen einen Preis eingestellt und bekommt danach einen festen Lohn.
   Das ist seine Meinung. O12 bleibt offen, bis Marco und Emre sich eingetragen haben.
   Gebaut ist es so schon (`P4-02`, E29), als ein Commit, der sich zurücknehmen lässt.
+  Seit dem 30.12.2026 kommt mit E39 die Wahl je Haus dazu: verkaufen oder als Unterkunft aufstellen (`P5-01`).
+  Marco und Emre fehlen hier weiter.
 
 ### O13 Welcher Humor-Ton?
 
@@ -263,7 +269,8 @@ Vorschlag: B, in Stufen gebaut. Erst A, dann das Heizwerk, dann der Rest.
 
 - Marco:
 - Emre:
-- Alexandros:
+- Alexandros (30.12.2026): Mit E37 und E38 sind Möbel und Häuser gewählt (`P5-01`), also mehr als A. Heizwerk, Balken
+  und Tannengrün aus B sind damit nicht entschieden.
 
 ### O16 Weitere Ideen: Was kommt wann?
 

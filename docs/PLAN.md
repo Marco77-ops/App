@@ -402,22 +402,10 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 
 ## Phase 5: Fabrik, Story und Welt
 
-- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten. Entwürfe: `docs/entwuerfe/schreinerei/index.html`,
-  Original https://claude.ai/artifact/H1Ry62118YSArKeZJjvxHN. **Noch nichts gewählt, noch nichts gebaut.**
-  - **Vier Fragen an Alexandros**, jeweils mit Empfehlung von Claude:
-    1. Was baut die Schreinerei? A immer Stühle, B der Spieler stellt es ein, C das Holz entscheidet.
-       Empfehlung: C. Tanne wird ein Schaukelpferd (48 €), Kiefer ein Schrank (64 €), Birke ein Stuhl (80 €),
-       Eiche ein Tisch (240 €), immer aus 8 Brettern in 10 Sekunden.
-    2. Wie entsteht ein Haus? A es wächst sichtbar auf dem Hof, B es kommt fertig aus dem Tor, C der Spieler
-       hämmert mit. Empfehlung: A, aus 60 Brettern und 4 Möbeln in 60 Sekunden.
-    3. Was passiert mit dem fertigen Haus? A immer verkaufen, B immer stehen lassen, C der Spieler entscheidet.
-       Empfehlung: C. Es verkauft sich von allein (744 € aus Tanne), mit E behält man es als Platz für vier Elfen.
-       Das berührt O12 und O15.
-    4. Wie sehen die Gebäude aus? A rot wie das Sägewerk, B Holz mit grünem Dach, C graue Fabrikhalle.
-       Empfehlung: A.
-  - **Dazu vorgeschlagen:** Die Schreinerei kostet 3.000 €, das Fertighaus-Werk 10.000 €. Jedes verdoppelt den Wert von
-    dem, was hineingeht. Der Holz-LKW fährt beide von selbst an, Förderstrecken kommen mit `P5-03`.
-  - Alle Zahlen sind gerechnet, nicht gespielt.
+- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten (E37 bis E40). Spec: `docs/specs/schreinerei.md`.
+  Entwürfe: `docs/entwuerfe/schreinerei/`. In Arbeit (Alexandros mit Claude, 30.12.2026), ändert `game_state.gd`.
+  - **Gewählt:** Schreinerei C (das Holz entscheidet), Hausbau A (wächst auf dem Hof), fertiges Haus C (du entscheidest),
+    Aussehen A (rot wie das Sägewerk).
 - [x] `P5-02` Harvester und Skidder (E33 bis E36). Spec: `docs/specs/maschinen.md`. Entwürfe: `docs/entwuerfe/maschinen/`.
   - **Gebaut:** Der Harvester fällt mit einem Klick und legt die Stämme als Bündel ab, der Skidder zieht ein ganzes Bündel
     ins Polter. Ein Elf aus einer Hütte kann den Harvester im Revier seiner Fahne fahren.
