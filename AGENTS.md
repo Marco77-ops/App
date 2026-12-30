@@ -30,8 +30,8 @@ Holzfabrik, mit Weihnachts-Humor. Der Code entsteht überwiegend mit KI-Werkzeug
 
 ## So findest du die nächste Aufgabe
 
-1. `docs/ENTSCHEIDUNGEN.md` und `docs/ARBEITSWEISE.md` lesen. Getroffene
-   Entscheidungen nicht neu aufrollen.
+1. In `docs/PLAN.md` den Abschnitt "Übergabe" lesen, dann `docs/ENTSCHEIDUNGEN.md` und
+   `docs/ARBEITSWEISE.md`. Getroffene Entscheidungen nicht neu aufrollen.
 2. In `docs/PLAN.md` die oberste offene Aufgabe der aktuellen Phase nehmen,
    außer der Mensch nennt eine andere.
 3. Hängt die Aufgabe an einem offenen Punkt (O1 bis O17), erst nachfragen.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schreinerei B: Du stellst ein, was sie baut</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 616px; overflow: hidden; background: #1d1d1d">
+<div style="position: absolute; left: 0; top: 0; width: 960px; height: 540px"><sc-if value="{{p0}}" hint-placeholder-val="{{ true }}"><img src="bilder/moebel_stuhl.jpg" alt="Drei Stühle vor der Schreinerei" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p1}}" hint-placeholder-val="{{ false }}"><img src="bilder/moebel_tisch.jpg" alt="Ein Tisch vor der Schreinerei" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p2}}" hint-placeholder-val="{{ false }}"><img src="bilder/moebel_schrank.jpg" alt="Ein Schrank vor der Schreinerei" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></div><div style="position: absolute; right: 16px; top: 16px; width: 290px; box-sizing: border-box; padding: 14px 16px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 16px; display: flex; flex-direction: column; gap: 8px"><div class="row"><span>Braucht</span><b>{{need}}</b></div><div class="row"><span>Dauert</span><b>{{time}}</b></div><div class="row"><span>Aus Tanne</span><b>{{price}}</b></div><div class="row"><span>Je Brett</span><b>{{each}}</b></div></div><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; padding: 14px 20px; background: #1d1d1d; color: #f4f1ea; font-size: 18px; line-height: 1.35; display: flex; align-items: center; gap: 12px"><sc-for list="{{list}}" as="p" hint-placeholder-count="3"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for><span style="margin-left: 8px">{{text}}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":616}}'>
+class Component extends DCLogic {
+state = { at: 0 };
+renderVals() {
+const at = this.state.at;
+const all = [
+['Stuhl', '4 Bretter', '4 s', '20 €', '5 €', 'Schnell fertig, holt am wenigsten aus dem Holz.'],
+['Tisch', '8 Bretter', '10 s', '48 €', '6 €', 'Die Mitte.'],
+['Schrank', '16 Bretter', '24 s', '112 €', '7 €', 'Holt am meisten aus dem Holz, dauert.'],
+];
+const [, need, time, price, each, text] = all[at];
+return {
+p0: at === 0, p1: at === 1, p2: at === 2, need, time, price, each, text,
+list: all.map(([name], i) => ({ name, on: i === at, pick: () => this.setState({ at: i }) })),
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,11 +1,47 @@
 # Plan und Roadmap
 
-Stand: 16.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
+Stand: 30.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
 Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 
 **Alles hier ist MVP, bis echte Grafik drin ist** (Alexandros, 16.12.2026). Die Phasen 1 bis 5
 bauen Konzept, Logik und Spielmechanik mit Platzhalter-Optik. Erst mit richtigen Modellen,
 Licht und Ton (O17, Phase 6) heißt es nicht mehr MVP.
+
+## Übergabe: Hier geht es weiter (30.12.2026)
+
+Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gearbeitet wird, steht in
+[ARBEITSWEISE.md](ARBEITSWEISE.md): sichtbare Varianten vor jeder Aufgabe, gebaut wird erst nach der Wahl.
+
+**Reihenfolge:**
+
+1. `P5-01` Schreinerei und Fertighaus-Werk. Die Entwürfe sind fertig, vier Fragen warten auf Alexandros.
+   Sie stehen unten bei der Aufgabe. Erst seine Antworten holen, dann bauen.
+2. `P5-03` Förderstrecken
+3. `P5-04` Story (O1)
+4. `P6-01` das neue Design
+
+**Wo das neue Design steckt:** in `docs/entwuerfe/stilbilder/`. Die Datei `index.html` dort im Browser
+öffnen, sie zeigt den Entwurf neben dem heutigen Stand. Im Spiel ist davon noch nichts eingebaut. Die Modelle
+liegen nicht fertig im Repo, `quelle/modelle.py` erzeugt sie mit Blender neu (Anleitung: `quelle/LIESMICH.md`).
+Was zu beachten ist, steht bei `P6-01`, die Meinungen stehen bei O17.
+
+**Getestet wird am Ende.** Alexandros spielt erst im großen Stil, wenn alles gebaut ist, und möchte dafür einen
+großen Testplan. Den gibt es noch nicht. Er entsteht aus den Checklisten "Selberspielen" in `docs/specs/` und
+prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch getestet sind:
+
+- Preise, Tempo, Holzmengen und Lohn
+- Stau-Meldung und die Taste E am Lager
+- Fahrgefühl von LKW und Harvester
+- Laufwege der Elfen
+
+**Noch offen:**
+
+- Ob der Rückewagen neben dem Skidder nützlich genug ist (E34)
+- Story (O1) und O12 bis O16
+- Echte Töne (`P3-14`) und die Steam-Seite (`P4-07`)
+- Ob der alte Spielstand vom 16.12. zurückgeholt wird. Die Sicherung heißt
+  `savegame_sicherung_2026-12-16.json` und liegt nur auf dem Rechner von Alexandros, neben `savegame.json`.
+  Ohne sein Okay nichts daran ändern.
 
 ## So liest man diesen Plan
 
@@ -23,9 +59,9 @@ Licht und Ton (O17, Phase 6) heißt es nicht mehr MVP.
 | 0 | Browser-Prototyp, nur ein erster Blick fürs Auge | Erledigt |
 | 1 | MVP: Godot-Projekt mit roher Kernschleife, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
 | 2 | MVP: Kernschleife in Ego-Sicht | Erledigt, von Alexandros gespielt am 16.12.2026 |
-| 3 | MVP: Transport und Verarbeitung | In Arbeit |
-| 4 | MVP: Automation | Offen |
-| 5 | MVP: Fabrik, Story und Welt | Offen |
+| 3 | MVP: Transport und Verarbeitung | Gebaut, offen sind `P3-06`, `P3-13` und `P3-14` |
+| 4 | MVP: Automation | Gebaut, offen ist `P4-07` |
+| 5 | MVP: Fabrik, Story und Welt | In Arbeit |
 | 6 | Feinschliff | Offen |
 | 7 | Steam | Offen |
 
@@ -366,7 +402,22 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 
 ## Phase 5: Fabrik, Story und Welt
 
-- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten
+- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten. Entwürfe: `docs/entwuerfe/schreinerei/index.html`,
+  Original https://claude.ai/artifact/H1Ry62118YSArKeZJjvxHN. **Noch nichts gewählt, noch nichts gebaut.**
+  - **Vier Fragen an Alexandros**, jeweils mit Empfehlung von Claude:
+    1. Was baut die Schreinerei? A immer Stühle, B der Spieler stellt es ein, C das Holz entscheidet.
+       Empfehlung: C. Tanne wird ein Schaukelpferd (48 €), Kiefer ein Schrank (64 €), Birke ein Stuhl (80 €),
+       Eiche ein Tisch (240 €), immer aus 8 Brettern in 10 Sekunden.
+    2. Wie entsteht ein Haus? A es wächst sichtbar auf dem Hof, B es kommt fertig aus dem Tor, C der Spieler
+       hämmert mit. Empfehlung: A, aus 60 Brettern und 4 Möbeln in 60 Sekunden.
+    3. Was passiert mit dem fertigen Haus? A immer verkaufen, B immer stehen lassen, C der Spieler entscheidet.
+       Empfehlung: C. Es verkauft sich von allein (744 € aus Tanne), mit E behält man es als Platz für vier Elfen.
+       Das berührt O12 und O15.
+    4. Wie sehen die Gebäude aus? A rot wie das Sägewerk, B Holz mit grünem Dach, C graue Fabrikhalle.
+       Empfehlung: A.
+  - **Dazu vorgeschlagen:** Die Schreinerei kostet 3.000 €, das Fertighaus-Werk 10.000 €. Jedes verdoppelt den Wert von
+    dem, was hineingeht. Der Holz-LKW fährt beide von selbst an, Förderstrecken kommen mit `P5-03`.
+  - Alle Zahlen sind gerechnet, nicht gespielt.
 - [x] `P5-02` Harvester und Skidder (E33 bis E36). Spec: `docs/specs/maschinen.md`. Entwürfe: `docs/entwuerfe/maschinen/`.
   - **Gebaut:** Der Harvester fällt mit einem Klick und legt die Stämme als Bündel ab, der Skidder zieht ein ganzes Bündel
     ins Polter. Ein Elf aus einer Hütte kann den Harvester im Revier seiner Fahne fahren.

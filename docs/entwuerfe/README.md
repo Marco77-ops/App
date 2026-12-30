@@ -22,6 +22,7 @@ Variante und kann sie ausprobieren. Es braucht kein Internet und keinen Server.
 | `baumarten/` | Verschiedene Baumarten (`P5-05`): Tanne, Birke, Kiefer, Eiche | A Alles gemischt, B Nach Zonen, C Nur Optik und Riesenbäume | A und B gemischt (E31) | https://claude.ai/artifact/17pBG8bA3ccSdx6WeVXAXq |
 | `stilbilder/` | Look des Spiels (O17): Zentrale und Wald, heute gegen Entwurf mit Modellen aus Blender und neuem Licht | Voller Entwurf, Nur neues Licht, Sparsame Fassung | Richtung gefällt Alexandros, Umsetzung erst mit `P6-01` | https://claude.ai/artifact/LS7APWgRCZx9vmbyKyCCug |
 | `maschinen/` | Harvester und Skidder (`P5-02`): wer fährt, wofür der Skidder, wie gefällt wird, Aussehen, dazu ein Rechner für den Wald | je Frage A, B und C | Fahrer C, Skidder A (vorläufig), Fällen A, Aussehen A (E33 bis E36) | https://claude.ai/artifact/51oRDEv1jEGWQkor6vUSDt |
+| `schreinerei/` | Schreinerei und Fertighaus-Werk (`P5-01`): was die Schreinerei baut, wie ein Haus entsteht, was mit dem fertigen Haus passiert, Aussehen, dazu ein Rechner | je Frage A, B und C | noch offen | https://claude.ai/artifact/H1Ry62118YSArKeZJjvxHN |
 | `vier-weichen.html` | Vier Weichen für das Konzept, eine einzelne Seite | je Weiche mehrere | noch offen (O12 bis O16) | liegt nur hier |
 
 ## Zum Lesen

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Hausbau A: Wächst auf dem Hof (Empfehlung)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="position: relative; width: 960px; height: 616px; overflow: hidden; background: #1d1d1d">
+<div style="position: absolute; left: 0; top: 0; width: 960px; height: 540px"><sc-if value="{{p0}}" hint-placeholder-val="{{ true }}"><img src="bilder/haus_1.jpg" alt="Schritt 1: Boden" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p1}}" hint-placeholder-val="{{ false }}"><img src="bilder/haus_2.jpg" alt="Schritt 2: Wände" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p2}}" hint-placeholder-val="{{ false }}"><img src="bilder/haus_3.jpg" alt="Schritt 3: Dach" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p3}}" hint-placeholder-val="{{ false }}"><img src="bilder/haus_4.jpg" alt="Schritt 4: Einrichten" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if><sc-if value="{{p4}}" hint-placeholder-val="{{ false }}"><img src="bilder/haus_5.jpg" alt="Schritt 5: Abholen" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if></div><div style="position: absolute; right: 16px; top: 16px; width: 290px; box-sizing: border-box; padding: 14px 16px; border-radius: 10px; background: rgba(29,29,29,0.9); color: #f4f1ea; font-size: 16px; display: flex; flex-direction: column; gap: 8px"><div class="row"><span>Bretter</span><b>{{boards}} / 60</b></div><div class="row"><span>Möbel</span><b>{{goods}} / 4</b></div><div>{{text}}</div></div><div style="position: absolute; left: 0; right: 0; bottom: 0; height: 76px; box-sizing: border-box; padding: 14px 20px; background: #1d1d1d; color: #f4f1ea; font-size: 18px; line-height: 1.35; display: flex; align-items: center; gap: 12px"><sc-for list="{{list}}" as="p" hint-placeholder-count="5"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for><button class="b" onClick="{{play}}" style="margin-left: auto; background: #7fc490">Abspielen (4x)</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":960,"height":616}}'>
+class Component extends DCLogic {
+state = { at: 0 };
+componentWillUnmount() { clearTimeout(this.timer); }
+go(at) {
+// Sekunden je Schritt, zusammen 60. Zum Ansehen viermal so schnell.
+const seconds = [15, 20, 15, 10];
+this.setState({ at });
+if (at < 4) this.timer = setTimeout(() => this.go(at + 1), seconds[at] * 250);
+}
+renderVals() {
+const at = this.state.at;
+const names = ['Boden', 'Wände', 'Dach', 'Einrichten', 'Abholen'];
+const texts = ['15 s: Der Boden liegt.', '20 s: Der Kran setzt die Wände.', '15 s: Das Dach kommt drauf.', '10 s: Möbel rein, Licht an.', 'Weg damit, das nächste fängt an.'];
+const stop = () => clearTimeout(this.timer);
+return {
+p0: at === 0, p1: at === 1, p2: at === 2, p3: at === 3, p4: at === 4,
+boards: [15, 36, 60, 60, 0][at], goods: [0, 0, 1, 4, 0][at], text: texts[at],
+list: names.map((name, i) => ({ name, on: i === at, pick: () => { stop(); this.setState({ at: i }); } })),
+play: () => { stop(); this.go(0); },
+};
+}
+}
+</script>
+</body>
+</html>

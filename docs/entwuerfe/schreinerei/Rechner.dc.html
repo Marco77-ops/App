@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zum Rechnen: Was bringt es?</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1200px; height: 420px; box-sizing: border-box; padding: 36px 40px; background: #1f3a2e; color: #f4f1ea; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px">
+<div style="display: flex; flex-direction: column; gap: 24px; font-size: 18px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span>Elfen im Wald</span><div style="display: flex; gap: 10px"><sc-for list="{{elves}}" as="p" hint-placeholder-count="3"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span>Gebäude</span><div style="display: flex; gap: 10px"><sc-for list="{{stages}}" as="p" hint-placeholder-count="3"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for></div></div>
+<div><div>Bleibt nach Lohn</div><div style="font-size: 64px; font-weight: 800; line-height: 1.15">{{money}}</div><div>{{houses}}</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px; font-size: 18px"><div style="font-weight: 700; font-size: 20px">So viel bringt ein Stamm Tanne</div>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4"><div><div class="row"><span>{{b.name}}</span><b>{{b.value}} €</b></div><div style="height: 18px; margin-top: 6px; border-radius: 9px; background: #35513f"><div style="width: {{b.width}}%; height: 18px; border-radius: 9px; background: {{b.color}}"></div></div></div></sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":420}}'>
+class Component extends DCLogic {
+state = { elves: 12, stage: 2 };
+renderVals() {
+const { elves, stage } = this.state;
+// Zwölf Elfen: rund 8 Bäume in der Minute (docs/specs/grosser-wald.md), im Schnitt 4 Stämme, je Stamm 4 Bretter.
+const boards = elves / 12 * 8 * 4 * 4;
+// Ein Haus: 60 Bretter und 4 Möbel zu je 8 Brettern, höchstens eins in der Minute. Schreinerei: 48 Bretter in der Minute.
+const houses = stage === 2 ? Math.min(1, boards / 92) : 0;
+const used = stage > 0 ? Math.min(48, boards - 60 * houses) : 0;
+const income = houses * 744 + (used / 8 - 4 * houses) * 48 + (boards - 60 * houses - used) * 3 - elves * 10;
+const pick = (key, list) => list.map(([name, value]) => ({ name, on: this.state[key] === value, pick: () => this.setState({ [key]: value }) }));
+const bar = (name, value, color, on) => ({ name, value, color: on ? color : '#8aa394', width: Math.round(value / 32 * 100) });
+return {
+elves: pick('elves', [['4', 4], ['8', 8], ['12', 12]]),
+stages: pick('stage', [['Nur Sägewerk', 0], ['+ Schreinerei', 1], ['+ Fertighaus-Werk', 2]]),
+money: 'rund ' + Math.round(income / 10) * 10 + ' € / min',
+houses: houses > 0 ? 'Etwa alle ' + Math.round(60 / houses / 5) * 5 + ' Sekunden ein Haus' : 'Noch keine Häuser',
+bars: [bar('Roh verkauft', 5, '#f2c24f', false), bar('Als Bretter', 12, '#f2c24f', stage === 0), bar('Als Möbel', 24, '#f2c24f', stage === 1), bar('Im Haus', 32, '#f2c24f', stage === 2)],
+};
+}
+}
+</script>
+</body>
+</html>

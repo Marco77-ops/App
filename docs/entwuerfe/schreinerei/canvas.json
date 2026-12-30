@@ -1,0 +1,196 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T23:55:00Z"
+ },
+ "title": "Schreinerei und Fertighaus-Werk: Entwürfe",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Schreinerei A: Immer Stühle"
+  },
+  "MoebelWahl.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Schreinerei B: Du stellst ein, was sie baut",
+   "is_interactive": true
+  },
+  "MoebelHolz.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Schreinerei C: Das Holz entscheidet (Empfehlung)",
+   "is_interactive": true
+  },
+  "HausHof.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Hausbau A: Wächst auf dem Hof (Empfehlung)",
+   "is_interactive": true
+  },
+  "HausTor.dc.html": {
+   "x": 1040,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Hausbau B: Fertig aus dem Tor"
+  },
+  "HausHammer.dc.html": {
+   "x": 2080,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Hausbau C: Du hämmerst mit"
+  },
+  "HausVerkauf.dc.html": {
+   "x": 0,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "Fertiges Haus A: Immer verkaufen"
+  },
+  "HausDorf.dc.html": {
+   "x": 1040,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "Fertiges Haus B: Immer stehen lassen"
+  },
+  "HausWahl.dc.html": {
+   "x": 2080,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "Fertiges Haus C: Du entscheidest (Empfehlung)",
+   "is_interactive": true
+  },
+  "Aussehen.dc.html": {
+   "x": 0,
+   "y": 3240,
+   "w": 1560,
+   "h": 456,
+   "title": "Aussehen A, B oder C: links Schreinerei, rechts Fertighaus-Werk"
+  },
+  "Rechner.dc.html": {
+   "x": 0,
+   "y": 4160,
+   "w": 1200,
+   "h": 420,
+   "title": "Zum Rechnen: Was bringt es?",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "MoebelWahl.dc.html",
+  "MoebelHolz.dc.html",
+  "HausHof.dc.html",
+  "HausTor.dc.html",
+  "HausHammer.dc.html",
+  "HausVerkauf.dc.html",
+  "HausDorf.dc.html",
+  "HausWahl.dc.html",
+  "Aussehen.dc.html",
+  "Rechner.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "1. Was baut die Schreinerei?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n1": {
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde C nehmen.\n\nJede Holzart hat dann ihren eigenen Zweck, und es braucht kein Menü.\n\nDie Preise sind dieselben wie bei A. C kostet nur drei Modelle mehr.\n\nBei den Baumarten hattest du eigene Produkte je Holz erst mal nicht genommen. Hier passt es wieder."
+  },
+  "t2": {
+   "x": 0,
+   "y": 780,
+   "text": "2. Wie entsteht ein Haus?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n2": {
+   "x": -520,
+   "y": 1080,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nMan sieht im Vorbeigehen, wie weit es ist, und es läuft ohne dich.\n\nEin Haus braucht 60 Bretter und 4 Möbel. Beides steht von Anfang an auf der Tafel."
+  },
+  "t3": {
+   "x": 0,
+   "y": 1860,
+   "text": "3. Was passiert mit dem fertigen Haus?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n3": {
+   "x": -520,
+   "y": 2160,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde C nehmen.\n\nGeld oder mehr Elfen: endlich eine echte Entscheidung. Ohne dich wird verkauft, es bleibt also nie etwas stehen.\n\nDamit wäre auch die offene Frage O12 beantwortet, wofür das Holz da ist."
+  },
+  "t4": {
+   "x": 0,
+   "y": 2940,
+   "text": "4. Wie sehen die Gebäude aus?",
+   "kind": "title1",
+   "maxW": 1560
+  },
+  "n4": {
+   "x": -520,
+   "y": 3240,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nEs geht nur um Form und Farbe. Der schöne Look kommt später im Design-Schritt."
+  },
+  "t5": {
+   "x": 0,
+   "y": 3860,
+   "text": "Was bringt es?",
+   "kind": "title1",
+   "maxW": 1200
+  },
+  "n5": {
+   "x": -520,
+   "y": 4160,
+   "w": 440,
+   "fill": "green",
+   "text": "Hier musst du nichts wählen.\n\nRegel: Schreinerei und Werk verdoppeln jeweils den Wert von dem, was hineingeht. So ist keine Holzart verschwendet.\n\nGerechnet mit Tanne und Zentrale auf Stufe 1, nicht gespielt."
+  },
+  "plan": {
+   "x": 1280,
+   "y": 4160,
+   "w": 440,
+   "fill": "gray",
+   "text": "So plane ich den Rest\n\nSchreinerei 3.000 €\nFertighaus-Werk 10.000 €\n\nDer Holz-LKW fährt beide von allein mit an, so wie heute das Sägewerk. Du kannst auch selbst liefern.\n\nOb ein LKW dafür reicht, messe ich beim Bauen.\n\nFörderstrecken kommen danach als eigene Aufgabe."
+  },
+  "recherche": {
+   "x": 1800,
+   "y": 4160,
+   "w": 520,
+   "fill": "blue",
+   "text": "Was ich gefunden habe\n\nFarming Simulator 25: Spieler ärgern sich über Baustellen, die immer neues Material wollen, ohne die ganze Menge zu zeigen. Deshalb die Tafel.\n\nDort teilt sich die Leistung auch auf, wenn ein Betrieb mehrere Produkte zugleich macht, und Spieler finden das unklar. Deshalb baut unsere Schreinerei immer nur ein Stück zur Zeit.\n\nSatisfactory: Mit jeder Lieferung wächst eine Station sichtbar weiter. Das spricht für A bei Frage 2.\n\nDas sind einzelne Beiträge, keine Umfrage. Quellen: steamcommunity.com (Farming Simulator 25, zwei Themen), satisfactory.wiki.gg (Space Elevator)"
+  }
+ },
+ "designSystems": []
+}
