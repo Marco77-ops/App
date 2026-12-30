@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aussehen: Drei Arten von Strecken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1680px; height: 500px; box-sizing: border-box; padding: 32px; background: #e3e8ea; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start"><div style="display: flex; flex-direction: column; background: #ffffff; border-radius: 12px; overflow: hidden"><img src="bilder/aussehen_a.jpg" alt="A: Hochband" style="display: block; width: 100%; height: 304px; object-fit: cover"><div style="padding: 14px 18px 18px"><div style="font-size: 22px; font-weight: 700">A: Hochband</div><div style="margin-top: 4px; font-size: 17px; line-height: 1.4">Gelbe Stützen wie am Kran. Du gehst drunter durch, nur an den Enden kommt es herunter.</div></div></div><div style="display: flex; flex-direction: column; background: #ffffff; border-radius: 12px; overflow: hidden"><img src="bilder/aussehen_b.jpg" alt="B: Rollenbahn am Boden" style="display: block; width: 100%; height: 304px; object-fit: cover"><div style="padding: 14px 18px 18px"><div style="font-size: 22px; font-weight: 700">B: Rollenbahn am Boden</div><div style="margin-top: 4px; font-size: 17px; line-height: 1.4">Wie am Sägewerk. Versperrt aber LKW und Elfen den Weg, du steigst über eine Treppe.</div></div></div><div style="display: flex; flex-direction: column; background: #ffffff; border-radius: 12px; overflow: hidden"><img src="bilder/aussehen_c.jpg" alt="C: Seilbahn (Empfehlung)" style="display: block; width: 100%; height: 304px; object-fit: cover"><div style="padding: 14px 18px 18px"><div style="font-size: 22px; font-weight: 700">C: Seilbahn (Empfehlung)</div><div style="margin-top: 4px; font-size: 17px; line-height: 1.4">Das Holz hängt an Haken über dir. Unten bleibt alles frei, und du siehst immer, was kommt.</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":500}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

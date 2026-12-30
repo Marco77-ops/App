@@ -23,6 +23,7 @@ Variante und kann sie ausprobieren. Es braucht kein Internet und keinen Server.
 | `stilbilder/` | Look des Spiels (O17): Zentrale und Wald, heute gegen Entwurf mit Modellen aus Blender und neuem Licht | Voller Entwurf, Nur neues Licht, Sparsame Fassung | Richtung gefällt Alexandros, Umsetzung erst mit `P6-01` | https://claude.ai/artifact/LS7APWgRCZx9vmbyKyCCug |
 | `maschinen/` | Harvester und Skidder (`P5-02`): wer fährt, wofür der Skidder, wie gefällt wird, Aussehen, dazu ein Rechner für den Wald | je Frage A, B und C | Fahrer C, Skidder A (vorläufig), Fällen A, Aussehen A (E33 bis E36) | https://claude.ai/artifact/51oRDEv1jEGWQkor6vUSDt |
 | `schreinerei/` | Schreinerei und Fertighaus-Werk (`P5-01`): was die Schreinerei baut, wie ein Haus entsteht, was mit dem fertigen Haus passiert, Aussehen, dazu ein Rechner | je Frage A, B und C | Schreinerei C, Hausbau A, Haus C, Aussehen A (E37 bis E40) | https://claude.ai/artifact/H1Ry62118YSArKeZJjvxHN |
+| `foerderstrecken/` | Förderstrecken zwischen Gebäuden (`P5-03`): was sie verbinden, wie man sie baut, was der LKW danach macht, Aussehen, dazu ein Rechner fürs Sägewerk | je Frage A, B und C | Verbinden B, Bauen A, LKW A, Aussehen C, neue Säge-Stufe (E41 bis E45) | https://claude.ai/artifact/3RJa5ZHJR8sWyraT5BmSGV |
 | `vier-weichen.html` | Vier Weichen für das Konzept, eine einzelne Seite | je Weiche mehrere | noch offen (O12 bis O16) | liegt nur hier |
 
 ## Zum Lesen

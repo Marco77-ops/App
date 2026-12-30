@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Säge: Damit sich die Strecken lohnen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#1d1d1d}
+.b{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#f4f1ea;color:#1d1d1d;font:600 16px system-ui,"Segoe UI",sans-serif;cursor:pointer}
+.b[aria-pressed="true"]{background:#f2c24f}
+.b:focus-visible{outline:3px solid #7db8ff;outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:16px}
+.key{display:inline-block;min-width:26px;padding:2px 6px;box-sizing:border-box;border-radius:6px;background:#f4f1ea;color:#1d1d1d;text-align:center;font-weight:700}
+</style>
+</helmet>
+<div style="width: 1200px; height: 420px; box-sizing: border-box; padding: 36px 40px; background: #1f3a2e; color: #f4f1ea; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px">
+<div style="display: flex; flex-direction: column; gap: 24px; font-size: 18px">
+<div style="display: flex; flex-direction: column; gap: 10px"><span>Elfen im Wald</span><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{elves}}" as="p" hint-placeholder-count="4"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span>Sägewerk</span><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{saws}}" as="p" hint-placeholder-count="3"><button class="b" aria-pressed="{{p.on}}" onClick="{{p.pick}}">{{p.name}}</button></sc-for></div></div>
+<div><div style="font-size: 20px; font-weight: 700">{{title}}</div><div style="margin-top: 6px; line-height: 1.45">{{text}}</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px; font-size: 18px"><div style="font-weight: 700; font-size: 20px">Einnahmen je Minute, vor Lohn</div>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><div><div class="row"><span>{{b.name}}</span><b>rund {{b.value}} €</b></div><div style="height: 18px; margin-top: 6px; border-radius: 9px; background: #35513f"><div style="width: {{b.width}}%; height: 18px; border-radius: 9px; background: {{b.color}}"></div></div></div></sc-for>
+<div>{{hint}}</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":420}}'>
+class Component extends DCLogic {
+state = { at: 2, saw: 1 };
+renderVals() {
+const { at, saw } = this.state;
+// Gemessen, nicht gespielt. Zeilen: ohne Strecken, nur Stamm-Band, ganze Kette. Spalten: 32, 40, 64, 80 Stämme je Minute.
+const slow = [[790, 820, 820, 820], [780, 930, 930, 930], [880, 970, 940, 940]];
+const fast = [[790, 850, 830, 830], [780, 930, 1160, 1220], [890, 940, 1250, 1410]];
+const values = saw === 0 ? slow : fast;
+const saws = [
+['A: Bleibt', 'A: Die Säge bleibt, wie sie ist', 'Sie schafft 40 Stämme in der Minute, also etwa 15 Elfen. Mehr Elfen bringen dann nichts, auch nicht mit Strecken.'],
+['B: Stufe 4 (Empfehlung)', 'B: Eine Ausbaustufe mehr', 'Stufe 4 sägt doppelt so schnell. Mein Vorschlag: 6.000 € und 30 Birkenstämme.'],
+['C: Zweites Sägewerk', 'C: Ein zweites Sägewerk', 'Sägt zusammen genauso viel wie B. Braucht Platz und eine weitere Strecke, und der LKW muss zwei Sägewerke kennen. Nicht eigens gemessen.'],
+];
+const bar = (name, value, color) => ({ name, value, color, width: Math.round(value / 1450 * 100) });
+return {
+elves: ['12', '15', '24', '24 + Harvester'].map((name, i) => ({ name, on: i === at, pick: () => this.setState({ at: i }) })),
+saws: saws.map(([name], i) => ({ name, on: i === saw, pick: () => this.setState({ saw: i }) })),
+title: saws[saw][1], text: saws[saw][2],
+bars: [bar('Nur LKW, wie heute', values[0][at], '#8aa394'), bar('Eine Strecke zum Sägewerk', values[1][at], '#f2c24f'), bar('Die ganze Kette', values[2][at], '#f2c24f')],
+hint: 'Etwa ' + [32, 40, 64, 80][at] + ' Stämme je Minute.',
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T22:00:00Z"
+ },
+ "title": "Förderstrecken: Entwürfe",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Verbinden A: Nur Stämme",
+   "is_interactive": true
+  },
+  "VerbindenKette.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Verbinden B: Die ganze Kette (Empfehlung)",
+   "is_interactive": true
+  },
+  "VerbindenZentrale.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 616,
+   "title": "Verbinden C: Bis in die Zentrale",
+   "is_interactive": true
+  },
+  "BauKlick.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Bauen A: Zwei Klicks (Empfehlung)",
+   "is_interactive": true
+  },
+  "BauStueck.dc.html": {
+   "x": 1040,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Bauen B: Stück für Stück"
+  },
+  "BauAuto.dc.html": {
+   "x": 2080,
+   "y": 1080,
+   "w": 960,
+   "h": 616,
+   "title": "Bauen C: Nebeneinander bauen genügt"
+  },
+  "LkwLuecken.dc.html": {
+   "x": 0,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "LKW A: Er macht, was übrig ist (Empfehlung)"
+  },
+  "LkwVerkauf.dc.html": {
+   "x": 1040,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "LKW B: Er verkauft nur noch"
+  },
+  "LkwWieHeute.dc.html": {
+   "x": 2080,
+   "y": 2160,
+   "w": 960,
+   "h": 616,
+   "title": "LKW C: Er fährt weiter wie heute"
+  },
+  "Aussehen.dc.html": {
+   "x": 0,
+   "y": 3240,
+   "w": 1680,
+   "h": 500,
+   "title": "Aussehen A, B oder C"
+  },
+  "Saege.dc.html": {
+   "x": 0,
+   "y": 4160,
+   "w": 1200,
+   "h": 420,
+   "title": "Säge A, B oder C: Was bringt es?",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "VerbindenKette.dc.html",
+  "VerbindenZentrale.dc.html",
+  "BauKlick.dc.html",
+  "BauStueck.dc.html",
+  "BauAuto.dc.html",
+  "LkwLuecken.dc.html",
+  "LkwVerkauf.dc.html",
+  "LkwWieHeute.dc.html",
+  "Aussehen.dc.html",
+  "Saege.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "1. Was wird verbunden?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n1": {
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde B nehmen.\n\nDas meiste bringt schon die erste Strecke vom Polter zum Sägewerk. Mit B kannst du danach weiterbauen, wenn mehr Elfen da sind.\n\nC bringt gemessen nichts extra, weil der LKW mit dem Verkauf allein locker hinterherkommt."
+  },
+  "t2": {
+   "x": 0,
+   "y": 780,
+   "text": "2. Wie baust du eine Strecke?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n2": {
+   "x": -520,
+   "y": 1080,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nZwei Klicks, der Preis steht vorher da, und um Bäume und Gebäude geht die Strecke von selbst herum.\n\n750 € gilt für die 15 Meter auf dem Bild."
+  },
+  "t3": {
+   "x": 0,
+   "y": 1860,
+   "text": "3. Was macht der LKW danach?",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "n3": {
+   "x": -520,
+   "y": 2160,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde A nehmen.\n\nSo hilft schon eine einzige Strecke, und der LKW bleibt nützlich.\n\nC habe ich gemessen: Mit nur einem Band fällst du von rund 820 auf 550 € in der Minute."
+  },
+  "t4": {
+   "x": 0,
+   "y": 2940,
+   "text": "4. Wie sieht eine Strecke aus?",
+   "kind": "title1",
+   "maxW": 1680
+  },
+  "n4": {
+   "x": -520,
+   "y": 3240,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde C nehmen.\n\nSo eine Seilbahn gibt es im echten Forst auch. Am Boden stehen nur die Masten, LKW und Elfen fahren und gehen einfach drunter durch.\n\nAuf den anderen Bildern siehst du A, das ist noch keine Entscheidung. Helles Licht nur, damit man mehr erkennt."
+  },
+  "t5": {
+   "x": 0,
+   "y": 3860,
+   "text": "5. Und die Säge?",
+   "kind": "title1",
+   "maxW": 1200
+  },
+  "n5": {
+   "x": -520,
+   "y": 4160,
+   "w": 440,
+   "fill": "green",
+   "text": "Ich würde B nehmen.\n\nBeim Messen kam heraus: Nach dem LKW ist sofort die Säge die Grenze, bei 40 Stämmen in der Minute. Ohne schnellere Säge bringen die Strecken mit 24 Elfen nur rund 120 € mehr, mit ihr rund 420 €.\n\nGerechnet nur mit Tanne und ohne Bäume im Weg, nicht gespielt."
+  },
+  "plan": {
+   "x": 1280,
+   "y": 4160,
+   "w": 440,
+   "fill": "gray",
+   "text": "So plane ich den Rest\n\n50 € je Meter, eine Strecke kostet meist 750 bis 1.500 €.\n\nIm Laden steht sie in der Reihe Produktion, sobald ein Sägewerk da ist.\n\nAbreißen gibt das Geld zurück, damit man sich nicht verbaut.\n\nEine Strecke braucht keinen Strom und keinen Elf."
+  },
+  "recherche": {
+   "x": 1800,
+   "y": 4160,
+   "w": 520,
+   "fill": "blue",
+   "text": "Was ich gefunden habe\n\nSatisfactory: Ein Spieler findet es mühsam, dass man bei jedem Band Anfang und Ende ganz genau treffen muss. Deshalb wählst du bei A Gebäude und keine Anschlüsse.\n\nEchte Sägewerke bewegen Stämme und Bretter auf Ketten- und Rollenbahnen. Wer darüber muss, braucht eine Treppe. Das ist der Haken an der Rollenbahn am Boden.\n\nDas sind einzelne Fundstellen, keine Umfrage. Quellen: steamcommunity.com (Satisfactory, Diskussionen), osha.gov (Sawmills, Conveyor Images)"
+  }
+ },
+ "designSystems": []
+}
