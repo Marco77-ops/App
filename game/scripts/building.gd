@@ -1,13 +1,13 @@
 class_name Building
 extends StaticBody3D
 ## Was alle Gebäude gemeinsam haben: Nähe des Spielers, Hinweis unten im Bild, Taste E und der
-## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus sawmill.gd, storage.gd,
-## elf_hut.gd, elf_flag.gd oder loading_spot.gd.
+## Rückewagen, der daneben parkt. Modell, Hinweis und Wirkung von E kommen aus den Skripten der einzelnen Gebäude,
+## zum Beispiel sawmill.gd oder elf_hut.gd.
 ## Der Zustand steht in GameState.buildings, hier wird nur angezeigt.
 
 const REACH := 7.0
-## So nah muss der Rückewagen parken, damit E von ihm ab- und auf ihn auflädt.
-const VEHICLE_REACH := 11.0
+## So viel weiter weg darf der Rückewagen parken, damit E von ihm ab- und auf ihn auflädt.
+const VEHICLE_EXTRA := 4.0
 ## So weit darf das Gebäude neben der Blickrichtung liegen (Kosinus des Winkels).
 const FACING := 0.35
 
@@ -16,12 +16,17 @@ var index := -1
 
 var _player: Player
 var _near := false
+## Was hier steht, wie es in GameState.buildings heißt.
+var _type := ""
 
 
 func _ready() -> void:
 	add_to_group("building")
 	_player = get_tree().get_first_node_in_group("player")
+	if index >= 0 and index < GameState.buildings.size():
+		_type = GameState.buildings[index]["type"]
 	_build()
+	_clear_ground()
 	GameState.changed.connect(_refresh)
 	_refresh()
 
@@ -32,7 +37,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var near := _player_in_reach()
+	var near := _is_current() and _player_in_reach()
 	if near:
 		GameState.building_hint = _hint()
 	elif _near:
@@ -44,6 +49,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _near and not GameState.menu_open and event.is_action_pressed("interact"):
 		interact()
 		get_viewport().set_input_as_handled()
+
+
+## Ob unter dieser Nummer noch dieses Gebäude steht. Wird ein anderer Spielstand geladen, stehen dort schon dessen Gebäude,
+## kurz bevor die Welt neu aufgebaut wird.
+func _is_current() -> bool:
+	return index >= 0 and index < GameState.buildings.size() and GameState.buildings[index]["type"] == _type
 
 
 ## Baut Modell und Kollision auf. Überschreibt jedes Gebäude.
@@ -60,6 +71,31 @@ func _refresh() -> void:
 ## ihren Weg. Überschreibt jedes Gebäude.
 func footprint() -> Array[Vector3]:
 	return []
+
+
+## Wo der Holz-LKW nicht durchkommt, ebenfalls als Kreise. Er braucht mehr Abstand als ein Elf. Die meisten Gebäude sind
+## breiter als tief, deshalb drei Kreise nebeneinander.
+func bulk() -> Array[Vector3]:
+	return [Vector3(-4.0, 0.0, 3.2), Vector3(0.0, 0.0, 3.2), Vector3(4.0, 0.0, 3.2)]
+
+
+## Die Fläche (x und z vom Gebäude aus), auf der keine Felsen und Baumstümpfe bleiben. Nur für Gebäude, die offen sind
+## oder einen Hof haben, in den übrigen sieht man sie nicht.
+func ground() -> Rect2:
+	return Rect2()
+
+
+func _clear_ground() -> void:
+	var area := ground()
+	if not area.has_area():
+		return
+	for group: String in ["stump", "rock"]:
+		for thing: Node3D in get_tree().get_nodes_in_group(group):
+			var spot := to_local(thing.global_position)
+			if area.has_point(Vector2(spot.x, spot.z)):
+				# Wer gerade einen Weg sucht, soll ihn schon nicht mehr finden.
+				thing.remove_from_group(group)
+				thing.queue_free()
 
 
 ## Was E am Gebäude tut. Überschreibt jedes Gebäude.
@@ -116,7 +152,7 @@ func _vehicle() -> Node3D:
 func _vehicle_parked() -> bool:
 	var vehicle := _vehicle()
 	return vehicle != null and not GameState.driving \
-			and vehicle.global_position.distance_to(global_position) < VEHICLE_REACH
+			and vehicle.global_position.distance_to(global_position) < _reach() + VEHICLE_EXTRA
 
 
 ## Signalsäule, die zeigt, ob es hier läuft, wartet oder steht (docs/specs/uebersicht.md).
@@ -129,18 +165,19 @@ func _add_lamp(at: Vector3, size := 1.0) -> void:
 
 
 func _lamp_state() -> FlowStatus.State:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return FlowStatus.State.WAITS
 	return FlowStatus.building_state(GameState.buildings[index], GameState.has_truck())
 
 
-func _add_collision(size: Vector3) -> void:
+func _add_collision(size: Vector3, at := Vector3.ZERO) -> CollisionShape3D:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
-	collision.position = Vector3(0.0, size.y / 2.0, 0.0)
+	collision.position = at + Vector3(0.0, size.y / 2.0, 0.0)
 	add_child(collision)
+	return collision
 
 
 static func _material(color: Color) -> StandardMaterial3D:

@@ -137,3 +137,34 @@ HUD_HINT_SKIDDER_STORE,Linke Maustaste: Bündel ins Polter ziehen
 HUD_HINT_SKIDDER_LOADED,"Zum Polter ziehen oder mit [G] ablegen, [E] Aussteigen"
 TOAST_NO_DRIVER,Dafür brauchst du einen Elf in einer Hütte
 TOAST_DRIVER_ON,Ein Elf fährt jetzt den Harvester
+BUILDING_CARPENTRY,Schreinerei
+BUILDING_HOUSE_WORKS,Fertighaus-Werk
+BUILDING_ELF_HOUSE,Elfenhaus
+FURNITURE_HORSE,Schaukelpferd
+FURNITURE_CHAIR,Stuhl
+FURNITURE_CUPBOARD,Schrank
+FURNITURE_TABLE,Tisch
+TOAST_HOUSE_SOLD,Haus verkauft: +%s €
+TOAST_HOUSE_PLACED,Dein Haus steht. Jetzt fehlen noch Elfen.
+TOAST_HOUSE_KEPT,Dieses Haus behältst du
+TOAST_HOUSE_FOR_SALE,Dieses Haus wird verkauft
+HUD_HINT_DELIVER_BOARDS,[E] Bretter abgeben
+HUD_HINT_DELIVER_GOODS,[E] Bretter und Möbel abgeben
+HUD_HINT_TAKE_FURNITURE,[E] Möbel mitnehmen
+HUD_HINT_NO_ROOM_FURNITURE,Ein Möbelstück braucht zwei freie Plätze
+HUD_HINT_CARPENTRY_WORKING,Aus %s entsteht hier: %s
+HUD_HINT_CARPENTRY_EMPTY,Die Schreinerei braucht 8 Bretter einer Holzart
+HUD_HINT_KEEP_HOUSE,[E] Dieses Haus behalten statt verkaufen
+HUD_HINT_SELL_HOUSE,[E] Dieses Haus doch verkaufen
+HUD_HINT_PLACE_HOUSE,[E] Haus behalten und aufstellen
+HUD_HINT_WORKS_LIMIT,Mehr eigene Häuser gehen nicht. Dieses wird verkauft.
+HUD_ALERT_CARPENTRY,Die Schreinerei steht
+HUD_ALERT_CARPENTRY_WHY,Möbel voll
+HUD_ALERT_HOUSE,Dein Haus ist fertig
+HUD_ALERT_HOUSE_WHY,Abholen und aufstellen
+SHOP_PRODUCTION,Produktion
+HUD_FURNITURE,Möbel: %d
+BUILDING_HOUSE_WORKS_BOARDS,Bretter %d/%d
+BUILDING_HOUSE_WORKS_FURNITURE,Möbel %d/%d
+BUILDING_HOUSE_WORKS_SALE,Wird verkauft
+BUILDING_HOUSE_WORKS_KEPT,Behältst du

@@ -81,6 +81,22 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "harvester_elf", "setup": &"_shot_harvester_elf"},
 	{"name": "skidder", "setup": &"_shot_skidder"},
 	{"name": "skidder_sicht", "setup": &"_shot_skidder_seat"},
+	{"name": "schreinerei_bauplatz", "setup": &"_shot_carpentry_build"},
+	{"name": "schreinerei", "setup": &"_shot_carpentry"},
+	{"name": "schreinerei_tisch", "setup": &"_shot_carpentry_oak"},
+	{"name": "werk_bauplatz", "setup": &"_shot_works_build"},
+	{"name": "werk_boden", "setup": &"_shot_works_floor"},
+	{"name": "werk_waende", "setup": &"_shot_works_walls"},
+	{"name": "werk_dach", "setup": &"_shot_works_roof"},
+	{"name": "werk_fertig", "setup": &"_shot_works_ready"},
+	{"name": "werk_tieflader", "setup": &"_shot_works_loader"},
+	{"name": "werk_abfahrt", "setup": &"_shot_works_leaving"},
+	{"name": "haus_bauplatz", "setup": &"_shot_house_build"},
+	{"name": "eigenes_haus", "setup": &"_shot_own_house"},
+	{"name": "moebel_arm", "setup": &"_shot_furniture_arm"},
+	{"name": "moebel_schlitten", "setup": &"_shot_furniture_sled"},
+	{"name": "moebel_lkw", "setup": &"_shot_furniture_truck"},
+	{"name": "moebel_rueckewagen", "setup": &"_shot_furniture_vehicle"},
 	# Danach steht der Ladeplatz falsch und die Meldung bliebe auf jedem weiteren Bild.
 	{"name": "stau_lkw", "setup": &"_shot_jam_truck"},
 	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
@@ -91,6 +107,9 @@ const SHOTS: Array[Dictionary] = [
 const FOREST_SPOT := Vector3(40.0, 0.0, -30.0)
 const HARVEST_SPOT := Vector3(-55.0, 0.0, -45.0)
 const SKIDDER_SPOT := Vector3(-55.0, 0.0, -10.0)
+const CARPENTRY_SPOT := Vector3(6.0, 0.0, -64.0)
+const WORKS_SPOT := Vector3(-20.0, 0.0, -64.0)
+const HOUSE_SPOT := Vector3(-20.0, 0.0, -92.0)
 
 var _main: Node3D
 ## Ob die gerade aufgebaute Welt mit Hauptmenü gestartet wurde.
@@ -196,6 +215,10 @@ func _reset_game() -> void:
 	GameState.carrying = 0
 	GameState.sled_parked = false
 	GameState.sled_load = 0
+	for key: String in [Cargo.HAND["furniture"], Cargo.VEHICLE["furniture"], Cargo.SLED["furniture"]]:
+		Wood.remove(GameState, key, GameState.get(key))
+	if GameState.build_mode:
+		_main.get_node("Bauplatz").queue_free()
 	# Ein volles Sägewerk würde sich auf allen weiteren Bildern melden.
 	for building in GameState.buildings:
 		building["output"] = 0
@@ -690,6 +713,184 @@ func _move_in(elves: int, money: int) -> bool:
 	return false
 
 
+# --- Schreinerei und Fertighaus-Werk (docs/specs/schreinerei.md) ---
+
+func _shot_carpentry_build() -> bool:
+	return await _outline("carpentry", CARPENTRY_SPOT, BuildMode.DISTANCE)
+
+
+## Bretter aller Arten warten, fertige Möbel stehen daneben, auf der Werkbank das nächste Stück.
+func _shot_carpentry() -> bool:
+	var building := await _place("carpentry", CARPENTRY_SPOT)
+	_put(building, "input", {"fir": 24, "pine": 16, "birch": 12})
+	_put(building, "output", {"oak": 1, "birch": 3, "pine": 3, "fir": 3})
+	_place_player(CARPENTRY_SPOT + Vector3(-1.0, 0.1, 9.5), CARPENTRY_SPOT)
+	_player().camera.rotation.x = -0.02
+	return true
+
+
+func _shot_carpentry_oak() -> bool:
+	var building := await _place("carpentry", CARPENTRY_SPOT)
+	_put(building, "input", {"oak": 16})
+	_put(building, "output", {"oak": 6})
+	_place_player(CARPENTRY_SPOT + Vector3(2.6, 0.1, 6.8), CARPENTRY_SPOT + Vector3(1.4, 0.0, 0.0))
+	_player().camera.rotation.x = -0.1
+	return true
+
+
+func _shot_works_build() -> bool:
+	return await _outline(HouseSim.WORKS, WORKS_SPOT, BuildMode.DISTANCE_WORKS)
+
+
+func _shot_works_floor() -> bool:
+	return await _works_at(8, 0, {"boards": 7, "furniture": {}})
+
+
+func _shot_works_walls() -> bool:
+	return await _works_at(28, 0, {"boards": 14, "furniture": {"fir": 1}})
+
+
+func _shot_works_roof() -> bool:
+	return await _works_at(50, 0, {"boards": 60, "furniture": {"oak": 1, "birch": 1, "pine": 1}})
+
+
+## Fertig und vorgemerkt: Unten steht, dass E es aufstellt.
+func _shot_works_ready() -> bool:
+	var fine := await _works_at(60, 4, {"boards": 40, "furniture": {"fir": 3}})
+	GameState.keep_house(_index_of(HouseSim.WORKS), true)
+	return fine
+
+
+## Der Kran hat das Haus angehoben, der Tieflader steht darunter.
+func _shot_works_loader() -> bool:
+	return await _works_at(60, 4, {"boards": 40, "furniture": {}}, 6.3)
+
+
+func _shot_works_leaving() -> bool:
+	return await _works_at(60, 4, {"boards": 40, "furniture": {}}, 8.2)
+
+
+func _shot_house_build() -> bool:
+	var works := await _place(HouseSim.WORKS, WORKS_SPOT)
+	_put(works, "used", {"fir": 60})
+	_put(works, "fitted", {"fir": 4})
+	GameState.keep_house(_index_of(HouseSim.WORKS), true)
+	return await _outline(HouseSim.HOUSE, HOUSE_SPOT, BuildMode.DISTANCE)
+
+
+func _shot_own_house() -> bool:
+	if not GameState.has_building(HouseSim.HOUSE):
+		var works := await _place(HouseSim.WORKS, WORKS_SPOT)
+		_clear_trees(HOUSE_SPOT, 16.0)
+		for i in 2:
+			_put(works, "used", {"fir": 60})
+			_put(works, "fitted", {"fir": 4})
+			GameState.keep_house(_index_of(HouseSim.WORKS), true)
+			GameState.place_house(HOUSE_SPOT + Vector3(i * 13.0, 0.0, 0.0), -0.2 * i)
+			GameState.buildings[-1]["elves"] = 3
+	GameState.money = 500
+	GameState.changed.emit()
+	_place_player(HOUSE_SPOT + Vector3(5.5, 0.1, 11.0), HOUSE_SPOT + Vector3(4.0, 0.0, 0.0))
+	await _wait(0.3)
+	return true
+
+
+func _shot_furniture_arm() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	_put(GameState, "carrying_furniture", {"birch": 1})
+	return true
+
+
+func _shot_furniture_sled() -> bool:
+	var sled_spot := Vector3(1.0, 0.0, 9.5)
+	_place_player(Vector3(0.0, 0.1, 12.5), sled_spot)
+	_player().camera.rotation.x = -0.35
+	GameState.carry_level = 2
+	GameState.carrying = 6
+	_put(GameState, "carrying_furniture", {"birch": 3, "fir": 4, "pine": 3})
+	return GameState.park_sled(sled_spot, 0.8)
+
+
+func _shot_furniture_truck() -> bool:
+	var works := await _place(HouseSim.WORKS, WORKS_SPOT)
+	if not GameState.has_truck():
+		_clear_trees(HARVEST_SPOT, 16.0)
+		GameState.money = Balance.TRUCK["cost"]
+		GameState.place_loading_spot(HARVEST_SPOT, 0.0)
+		await _wait(0.2)
+	works["waited"] = 0.0
+	_put(works, "used", {"fir": 33})
+	_put(works, "fitted", {})
+	_put_truck(TruckSim.Stop.HOUSE_WORKS, PI / 2.0, 0, 90)
+	_put(GameState.truck, "furniture", {"oak": 2, "birch": 4, "pine": 3, "fir": 3})
+	_place_player(WORKS_SPOT + Vector3(9.0, 0.1, 20.0), WORKS_SPOT + Vector3(0.0, 0.0, 9.0))
+	return true
+
+
+func _shot_furniture_vehicle() -> bool:
+	var vehicle := await _owned_vehicle(20)
+	_put(GameState, "vehicle_furniture", {"oak": 3, "birch": 3, "fir": 3})
+	_place_player(vehicle.global_position + Vector3(-4.0, 0.1, 4.5), vehicle.global_position)
+	_player().camera.rotation.x = -0.05
+	return true
+
+
+## Das Werk mit einem Haus in diesem Zustand, von vorn gesehen. "waited" sind Sekunden seit der Fertigstellung.
+func _works_at(boards: int, furniture: int, stock: Dictionary, waited := 0.0) -> bool:
+	var works := await _place(HouseSim.WORKS, WORKS_SPOT)
+	works["kept"] = false
+	works["waited"] = waited
+	_put(works, "used", {"fir": boards})
+	_put(works, "fitted", {"fir": furniture})
+	_put(works, "input", {"fir": stock["boards"]})
+	_put(works, "furniture", stock["furniture"])
+	(_node_of(HouseSim.WORKS) as HouseWorks).set(&"_time", waited / Balance.BUILDINGS[HouseSim.WORKS]["sell_seconds"])
+	_place_player(WORKS_SPOT + Vector3(3.0, 0.1, 17.0), WORKS_SPOT + Vector3(0.6, 0.0, 0.0))
+	_player().camera.rotation.x = 0.06
+	return true
+
+
+## Baut das Gebäude, wenn es noch nicht steht, und gibt seinen Zustand zurück.
+func _place(type: String, at: Vector3) -> Dictionary:
+	if _index_of(type) < 0:
+		_clear_trees(at + Vector3(0.0, 0.0, 4.0), 22.0)
+		GameState.money = Balance.BUILDINGS[type]["cost"]
+		GameState.place_building(type, at, 0.0)
+		await _wait(0.2)
+	return GameState.buildings[_index_of(type)]
+
+
+func _index_of(type: String) -> int:
+	for i in GameState.buildings.size():
+		if GameState.buildings[i]["type"] == type:
+			return i
+	return -1
+
+
+func _node_of(type: String) -> Building:
+	for building: Building in get_tree().get_nodes_in_group("building"):
+		if building.index == _index_of(type):
+			return building
+	return null
+
+
+## Ersetzt einen Vorrat durch diese Stückzahlen je Holzart.
+func _put(holder: Variant, key: String, kinds: Dictionary) -> void:
+	Wood.remove(holder, key, holder.get(key))
+	for kind: String in kinds:
+		Wood.add(holder, key, kind, kinds[kind])
+	GameState.changed.emit()
+
+
+func _outline(type: String, at: Vector3, distance: float) -> bool:
+	_clear_trees(at + Vector3(0.0, 0.0, 4.0), 22.0)
+	_place_player(at + Vector3(0.0, 0.1, distance), at)
+	GameState.build_requested.emit(type)
+	await _wait(0.3)
+	var build: BuildMode = _main.get_node_or_null("Bauplatz")
+	return build != null and build.spot_free
+
+
 ## Der LKW steht, weil der Ladeplatz zu weit vom Polter weg ist.
 func _shot_jam_truck() -> bool:
 	if not GameState.has_truck() or not GameState.has_building("storage"):
@@ -817,6 +1018,7 @@ func _put_truck(stop: TruckSim.Stop, heading: float, logs: int, boards: int) -> 
 	truck["driving"] = false
 	truck["logs"] = logs
 	truck["boards"] = boards
+	Wood.remove(truck, "furniture", truck["furniture"])
 	GameState.changed.emit()
 
 

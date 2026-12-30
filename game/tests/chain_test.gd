@@ -40,7 +40,7 @@ func _ready() -> void:
 	player.global_position = WATCHER
 	GameState.wages_paid.connect(func(amount: int) -> void: _wages += amount)
 	GameState.sold.connect(func(_amount: int) -> void: _sales += 1)
-	GameState.building_worked.connect(func() -> void: _runs += 1)
+	GameState.building_worked.connect(func(_index: int) -> void: _runs += 1)
 
 	var before := GameState.money
 	for minute in range(1, MINUTES + 1):

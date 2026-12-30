@@ -26,6 +26,9 @@ const FLAG_SPOT := Vector3(2.0, 0.0, -86.0)
 const LOADING_SPOT := Vector3(-14.0, 0.0, -50.0)
 const HARVESTER_SPOT := Vector3(6.0, 0.0, -66.0)
 const SKIDDER_SPOT := Vector3(-6.0, 0.0, -66.0)
+## Schreinerei und Fertighaus-Werk für den Spielstand mit "goods".
+const CARPENTRY_SPOT := Vector3(-22.0, 0.0, -14.0)
+const WORKS_SPOT := Vector3(-26.0, 0.0, 14.0)
 ## Fertige Spielstände. "felled" ist die Zahl der gefällten Bäume, es sind immer die, die der
 ## Zentrale am nächsten stehen. "sawmill_level" ist die Ausbaustufe des Sägewerks, -1 heißt: keins.
 ## Die Werte sind geschätzt, die Balance über die ganze Spielzeit kommt mit P6-04.
@@ -42,6 +45,12 @@ const PRESETS: Array[Dictionary] = [
 	{
 		"name": "Stunde drei", "money": 5000, "tool_level": 3, "carry_level": 2, "hut_level": 3,
 		"felled": 320, "vehicle": true, "sawmill_level": 2, "sawmill_input": 0, "sawmill_output": 0, "machines": true,
+	},
+	# Die ganze Kette bis zum Fertighaus (docs/specs/schreinerei.md). Alle vier Holzarten liegen bereit.
+	{
+		"name": "Stunde vier", "money": 8000, "tool_level": 3, "carry_level": 2, "hut_level": 3,
+		"felled": 320, "vehicle": true, "sawmill_level": 2, "sawmill_input": 0, "sawmill_output": 80, "machines": true,
+		"goods": true,
 	},
 ]
 
@@ -114,6 +123,8 @@ static func load_preset(index: int) -> bool:
 		})
 	if preset.get("machines", false):
 		_add_machines()
+	if preset.get("goods", false):
+		_add_goods()
 	GameState.save_game()
 	# Das Laden ergänzt, was sich aus dem Stand ergibt, zum Beispiel den ersten Auftrag.
 	return GameState.load_game()
@@ -135,6 +146,21 @@ static func _add_machines() -> void:
 	GameState.machines["harvester"]["position"] = HARVESTER_SPOT
 	GameState.machines["skidder"]["position"] = SKIDDER_SPOT
 	GameState.player_position = Vector3(0.0, 0.1, -62.0)
+	GameState.money = money
+
+
+## Schreinerei mit Brettern aller Arten und ein Werk, in dem schon ein Haus angefangen ist.
+static func _add_goods() -> void:
+	var money := GameState.money
+	GameState.money = 1_000_000
+	GameState.place_building("carpentry", CARPENTRY_SPOT, 0.0)
+	for kind: String in Balance.TREE_KINDS:
+		Wood.add(GameState.buildings[-1], "input", kind, 8)
+	GameState.place_building(HouseSim.WORKS, WORKS_SPOT, 0.0)
+	Wood.add(GameState.buildings[-1], "used", Wood.PLAIN, 30)
+	Wood.add(GameState.buildings[-1], "input", Wood.PLAIN, 10)
+	Wood.add(GameState.buildings[-1], "furniture", "birch", 2)
+	GameState.player_position = Vector3(-8.0, 0.1, 12.0)
 	GameState.money = money
 
 

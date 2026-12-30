@@ -8,6 +8,11 @@ const SLED_WOOD := Color(0.48, 0.32, 0.19)
 ## Mehr Stämme als das werden nicht einzeln gezeichnet.
 const MAX_VISIBLE_ON_SLED := 15
 const LOGS_PER_ROW := 3
+const LOG_ROW_HEIGHT := 0.4
+## Auf dem Schlitten ist Platz für drei gezeigte Möbel, jedes steht für bis zu fünf.
+const FURNITURE_ON_SLED := 3
+const FURNITURE_PER_PIECE := 5
+const FURNITURE_SIZE := 0.7
 ## Abstand, in dem der Schlitten hinter dem Spieler herläuft.
 const ROPE_LENGTH := 2.2
 const MIN_DISTANCE := 1.3
@@ -18,9 +23,13 @@ const SNAP_DISTANCE := 7.0
 const SLED_REACH := 3.0
 
 var _hands: Node3D
+var _hand_logs: Node3D
 var _sled: Node3D
 var _sled_logs: Node3D
 var _log_mesh: CylinderMesh
+## Das Möbelstück im Arm und die auf dem Schlitten.
+var _hand_furniture: Array[MultiMeshInstance3D] = []
+var _sled_furniture: Array[MultiMeshInstance3D] = []
 ## Was zuletzt gezeigt wurde. Nur wenn sich daran etwas ändert, wird neu aufgebaut.
 var _shown: Array = []
 
@@ -38,6 +47,9 @@ func _ready() -> void:
 	_hands.position = Vector3(-0.38, -0.42, -0.75)
 	_hands.rotation.y = 0.5
 	_hands.scale = Vector3.ONE * 0.4
+	_hand_logs = Node3D.new()
+	_hands.add_child(_hand_logs)
+	_hand_furniture.append(FurnitureModel.add_place(_hands, Vector3(0.0, -0.45, 0.0), -0.35))
 	get_parent().get_node("Camera").add_child.call_deferred(_hands)
 
 	# Der Schlitten bewegt sich unabhängig vom Spieler und folgt ihm in _physics_process.
@@ -50,6 +62,8 @@ func _ready() -> void:
 	_sled_logs = Node3D.new()
 	_sled_logs.position.y = 0.44
 	_sled.add_child(_sled_logs)
+	for i in FURNITURE_ON_SLED:
+		_sled_furniture.append(FurnitureModel.add_place(_sled, Vector3(0.0, 0.0, -0.55 + i * 0.55)))
 
 	GameState.changed.connect(_refresh)
 	_refresh()
@@ -86,7 +100,13 @@ func _refresh() -> void:
 		in_hands = carried
 	# Im Rückewagen ist der gezogene Schlitten weg, ein abgestellter bleibt in der Welt stehen.
 	var show_sled := has_sled and (parked or not GameState.driving)
-	var state: Array = [level, on_sled, in_hands, parked, show_sled, GameState.sled_position, GameState.sled_rotation]
+	var in_arm := Wood.lineup(GameState, "carrying_furniture")
+	var furniture_on_sled: Array[String] = []
+	if has_sled:
+		furniture_on_sled = Wood.lineup(GameState, "sled_furniture" if parked else "carrying_furniture", FURNITURE_PER_PIECE)
+		if not parked:
+			in_arm.clear()
+	var state: Array = [level, on_sled, in_hands, in_arm, furniture_on_sled, parked, show_sled, GameState.sled_position, GameState.sled_rotation]
 	if state == _shown:
 		return
 	_shown = state
@@ -98,8 +118,13 @@ func _refresh() -> void:
 		_place_sled(global_basis.z * ROPE_LENGTH)
 	_sled.visible = show_sled
 	_sled.scale = Vector3.ONE * (1.0 if level <= 1 else 1.4)
-	_fill(_hands, in_hands, true)
+	_fill(_hand_logs, in_hands, true)
 	_fill(_sled_logs, on_sled.slice(-MAX_VISIBLE_ON_SLED), false)
+	FurnitureModel.show_at(_hand_furniture, in_arm)
+	FurnitureModel.show_at(_sled_furniture, furniture_on_sled, FURNITURE_SIZE)
+	var rows := ceili(float(mini(on_sled.size(), MAX_VISIBLE_ON_SLED)) / LOGS_PER_ROW)
+	for place in _sled_furniture:
+		place.position.y = 0.23 + rows * LOG_ROW_HEIGHT
 
 
 func _physics_process(_delta: float) -> void:
@@ -141,7 +166,7 @@ func _fill(holder: Node3D, kinds: Array[String], across: bool) -> void:
 			log_mesh.rotation.x = PI / 2.0
 			var row := i / LOGS_PER_ROW
 			var column := i % LOGS_PER_ROW
-			log_mesh.position = Vector3((column - 1) * 0.3, row * 0.4, 0.0)
+			log_mesh.position = Vector3((column - 1) * 0.3, row * LOG_ROW_HEIGHT, 0.0)
 		holder.add_child(log_mesh)
 
 

@@ -6,7 +6,7 @@ enum State { OWNED, BUY, POOR, LOCKED }
 
 const ROW_TOOLS := 0
 const ROW_TRANSPORT := 1
-const ROW_SAWMILL := 2
+const ROW_PRODUCTION := 2
 const ROW_STORAGE := 3
 const ROW_ELVES := 4
 const ROW_HUT := 5
@@ -18,6 +18,10 @@ const STEP_SKIDDER := 5
 
 ## In der Reihe der Werkzeuge steht der Harvester hinter der letzten Säge.
 const STEP_HARVESTER := 4
+
+## In der Reihe "Produktion" stehen sie hinter dem Sägewerk und seinen Ausbaustufen.
+const STEP_CARPENTRY := 3
+const STEP_HOUSE_WORKS := 4
 
 ## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
 const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
@@ -71,7 +75,7 @@ static func rows() -> Array[Dictionary]:
 	return [
 		{"title": "SHOP_TOOLS", "steps": tools},
 		{"title": "SHOP_TRANSPORT", "steps": transport},
-		{"title": "BUILDING_SAWMILL", "steps": _building_steps("sawmill", "saegewerk")},
+		{"title": "SHOP_PRODUCTION", "steps": _production_steps()},
 		# Ohne Rückewagen bringt das Polter wenig. Kaufen geht, als nächstes Ziel steht es erst danach da.
 		{"title": "BUILDING_STORAGE", "steps": _building_steps("storage", "polter"), "goal": GameState.has_vehicle},
 		{"title": "BUILDING_ELF_HUT", "steps": _elf_hut_steps()},
@@ -117,6 +121,21 @@ static func _building_steps(type: String, icon: String) -> Array[Dictionary]:
 	for i in levels.size():
 		steps.append(_upgrade_step(levels[i], icon, recipe["name"], i + 2,
 				_ladder_state(i + 1, owned_level, levels[i]["cost"]), GameState.upgrade_building.bind(index)))
+	return steps
+
+
+## Sägewerk, Schreinerei und Fertighaus-Werk. Jedes verarbeitet, was das davor macht, deshalb gibt es sie der Reihe nach.
+## Den Ausbau des Sägewerks braucht es dafür nicht.
+static func _production_steps() -> Array[Dictionary]:
+	var steps := _building_steps("sawmill", "saegewerk")
+	for entry: Array in [["carpentry", "schreinerei", "sawmill"], ["house_works", "fertighaus", "carpentry"]]:
+		var type: String = entry[0]
+		var recipe: Dictionary = Balance.BUILDINGS[type]
+		var state := State.OWNED if GameState.has_building(type) \
+				else _ladder_state(1, 0 if GameState.has_building(entry[2]) else -1, recipe["cost"])
+		steps.append(_step(entry[1], recipe["name"], recipe["name"], 0, recipe["cost"], state,
+				GameState.build_requested.emit.bind(type), true))
+	steps[STEP_CARPENTRY]["new_chain"] = true
 	return steps
 
 

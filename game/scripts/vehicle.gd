@@ -15,7 +15,13 @@ const CRANE_SEARCH_PAUSE := 0.25
 ## Ein Stamm am Boden ist größer als einer im Stapel. Im Flug schrumpft er auf dieses Maß.
 const CRANE_LOG_SHRINK := 0.7
 
+## Möbel stehen auf dem, was sonst geladen ist. Ein gezeigtes steht für so viele echte.
+const FURNITURE_PER_PIECE := 3
+const FURNITURE_SIZE := 0.62
+
 var _load_logs: Array[MeshInstance3D] = []
+var _furniture: Array[MultiMeshInstance3D] = []
+var _furniture_floor: Node3D
 ## Ausleger samt Greifer, drehbar um die Säule.
 var _crane: Node3D
 ## Der Stamm, der gerade zur Ladefläche schwebt. Gezählt ist er schon, zu sehen nur als Bild.
@@ -149,6 +155,9 @@ func _show_load() -> void:
 	if _flying_log != null:
 		landed.pop_back()
 	LowPoly.show_logs(_load_logs, landed)
+	var rows := ceili(float(landed.size()) / (LOAD_GRID.x * LOAD_GRID.z))
+	_furniture_floor.position.y = 1.1 + rows * 0.28
+	FurnitureModel.show_at(_furniture, Wood.lineup(GameState, "vehicle_furniture", FURNITURE_PER_PIECE), FURNITURE_SIZE)
 
 
 func _build_load() -> void:
@@ -172,6 +181,11 @@ func _build_load() -> void:
 				log_mesh.visible = false
 				add_child(log_mesh)
 				_load_logs.append(log_mesh)
+	_furniture_floor = Node3D.new()
+	add_child(_furniture_floor)
+	@warning_ignore("integer_division")
+	for i in Balance.VEHICLE["capacity"] / Balance.SLOTS_PER_FURNITURE / FURNITURE_PER_PIECE:
+		_furniture.append(FurnitureModel.add_place(_furniture_floor, Vector3(0.0, 0.0, -0.25 + i * 0.6), PI / 2.0 if i % 2 == 0 else -PI / 2.0))
 
 
 func _build_model() -> void:

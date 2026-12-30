@@ -16,6 +16,10 @@ const BARK := {
 	"fir": Color(0.6, 0.42, 0.23), "birch": Color(0.9, 0.88, 0.84), "pine": Color(0.74, 0.4, 0.22),
 	"oak": Color(0.36, 0.26, 0.2),
 }
+## Gesägte Bretter und die Möbel daraus, je Baumart.
+const PLANK := {
+	"fir": Color("dcc090"), "birch": Color("f1ead9"), "pine": Color("c98a55"), "oak": Color("6f4a2f"),
+}
 const BIRCH_LEAF := Color(0.62, 0.72, 0.3)
 const BIRCH_MARK := Color(0.13, 0.13, 0.14)
 const PINE_LEAF := Color(0.1, 0.34, 0.33)
@@ -74,6 +78,23 @@ static func show_logs(pieces: Array[MeshInstance3D], kinds: Array[String]) -> vo
 			pieces[i].material_override = bark_material(kinds[i])
 
 
+static func plank_material(kind: String) -> StandardMaterial3D:
+	var key := "plank_" + kind
+	if not _cache.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_color = PLANK[kind]
+		_cache[key] = material
+	return _cache[key]
+
+
+## Wie show_logs, nur für Bretter.
+static func show_boards(pieces: Array[MeshInstance3D], kinds: Array[String]) -> void:
+	for i in pieces.size():
+		pieces[i].visible = i < kinds.size()
+		if i < kinds.size():
+			pieces[i].material_override = plank_material(kinds[i])
+
+
 ## Glänzendes Gold, das auch im Nebel und in der Dämmerung auffällt.
 static func gold_material() -> StandardMaterial3D:
 	if _gold_material == null:
@@ -107,6 +128,7 @@ static func make_stump(at: Vector3, size: float, kind := "fir") -> MeshInstance3
 	instance.mesh = stump(kind)
 	instance.position = at
 	instance.scale = Vector3.ONE * size
+	instance.add_to_group("stump")
 	return instance
 
 

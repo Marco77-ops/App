@@ -195,6 +195,12 @@ func _place_building(index: int) -> void:
 			node = Storage.new()
 		"elf_hut":
 			node = ElfHut.new()
+		"carpentry":
+			node = Carpentry.new()
+		HouseSim.WORKS:
+			node = HouseWorks.new()
+		HouseSim.HOUSE:
+			node = ElfHouse.new()
 		_:
 			node = Sawmill.new()
 	node.index = index

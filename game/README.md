@@ -104,12 +104,18 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   einer Hütte ans Steuer. Er fällt dann allein im Revier der Fahne. Noch einmal **F** schickt ihn zurück
 - **Skidder** (im Laden nach dem Rückewagen): mit dem Heck an Stämme heranfahren, **Linksklick** greift bis zu 20 auf einmal.
   Am Polter zieht **Linksklick** das ganze Bündel hinein, **G** legt es an Ort und Stelle ab
+- **Schreinerei** (im Laden hinter dem Sägewerk): Acht Bretter einer Art werden ein Möbelstück, und das Holz entscheidet,
+  welches: Tanne ein Schaukelpferd, Kiefer ein Schrank, Birke ein Stuhl, Eiche ein Tisch. **E** legt Bretter ab oder nimmt
+  Möbel mit. Der Holz-LKW fährt sie auch von selbst an
+- **Fertighaus-Werk** (im Laden nach der Schreinerei): Aus 60 Brettern und vier Möbeln wächst auf dem Hof ein Haus, die Tafel
+  zeigt, was noch fehlt. Ein Tieflader holt es ab und bringt Geld. Mit **E** behältst du es stattdessen, noch einmal **E**
+  nimmt das zurück. Ist es fertig, stellst du es mit **E** selbst auf: Platz für vier Elfen, höchstens drei Häuser
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
   ein. Jede Minute geht Lohn ab, zum ersten Mal, wenn die Elfen genug Holz dafür gebracht haben. Fehlt
   das Geld, machen alle Pause, bis es da ist
 - **Fahne der Elfen**: Im roten Kreis darum fällen die Elfen und bringen das Holz ins Polter, ohne Polter zur
   Zentrale. **E** an der Fahne oder an der vollen Hütte nimmt sie auf, **Linksklick** setzt sie
-- **Lampen** auf Sägewerk, Polter, Elfenhütte und LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
+- **Lampen** auf allen Gebäuden und dem LKW: Grün läuft, Gelb wartet, Rot steht. Steht eine Maschine und braucht
   dich, erscheint links eine kurze Meldung, und ein Pfeil zeigt hin
 - **Ausbauen** im Laden: Die Zentrale zahlt je Stufe besser, das Sägewerk sägt je Stufe schneller, das Polter
   bekommt mehr Plätze. Meistens kostet das auch Stämme einer bestimmten Baumart. Sie zählen, wenn sie im
@@ -126,7 +132,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 
 **F1** schaltet ihn ein und aus, oben rechts stehen dann die Tasten: **1** gibt 1.000 €, **2** spult
 vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei",
-**5** "Stunde drei" (mit Harvester und Skidder). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
+**5** "Stunde drei" (mit Harvester und Skidder), **6** "Stunde vier" (mit Schreinerei und Fertighaus-Werk). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
 nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffentlichung abschaltet:
 `docs/specs/testabkuerzungen.md`.
 
@@ -141,7 +147,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `house_sim.gd` baut und verkauft das Fertighaus, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -165,6 +171,10 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/carry_view.gd` | Zeigt getragene Stämme im Arm oder auf dem Schlitten, der hinterhergezogen wird oder abgestellt ist |
 | `scripts/building.gd` | Gemeinsames aller Gebäude: Nähe, Hinweis, Taste E, Rückewagen daneben |
 | `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
+| `scripts/carpentry.gd`, `scripts/house_works.gd` | Schreinerei und Fertighaus-Werk: Modell und Anzeige. Was E dort tut, steht in `scripts/goods_model.gd` |
+| `scripts/house_model.gd`, `scripts/furniture_model.gd`, `scripts/low_loader.gd` | Das Haus in jedem Bauabschnitt, die vier Möbel und der Tieflader, der das Haus abholt |
+| `scripts/elf_house.gd` | Ein behaltenes Haus, eine Unterkunft wie die Elfenhütte |
+| `scripts/blocks.gd`, `scripts/sign_bar.gd` | Bauteile für Modelle: viele Klötze als ein Mesh, Balken mit Text für Schilder |
 | `scripts/elf_hut.gd`, `scripts/elf_view.gd` | Elfenhütte und die Figur des Forst-Elfs: Modell und Anzeige |
 | `scripts/elf_crew.gd`, `scripts/elf_flag.gd`, `scripts/walk_map.gd` | Elfen bei der Arbeit, die Fahne ihres Reviers und ihre Wege um Hindernisse |
 | `scripts/drivable.gd` | Gemeinsames aller Fahrzeuge zum Selberfahren: einsteigen, Gas, Lenkung, Kamera, Bauteile |

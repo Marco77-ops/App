@@ -26,7 +26,9 @@ signal building_placed(index: int)
 ## Zahltag für die Elfen: So viel Lohn ging gerade ab.
 signal wages_paid(amount: int)
 ## Ein Gebäude hat einen Durchgang fertig (zum Beispiel einen Stamm zersägt).
-signal building_worked
+signal building_worked(index: int)
+## Der Tieflader hat ein Fertighaus abgeholt, das Geld ist schon gebucht. "index" ist das Werk.
+signal house_sold(index: int, amount: int)
 ## Ein Auftrag der Zentrale ist erfüllt, der Bonus ist schon gebucht.
 signal order_done(bonus: int)
 
@@ -37,6 +39,7 @@ const START_POSITION := Vector3(0.0, 0.1, 11.0)
 ## Alle Stückzahlen hier, bei denen dabeisteht, welche Arten es sind (siehe sim/wood.gd).
 const WOOD_KEYS: Array[String] = [
 	"carrying", "carrying_boards", "vehicle_load", "vehicle_boards", "sled_load", "sled_boards",
+	"carrying_furniture", "vehicle_furniture", "sled_furniture",
 ]
 
 var money := 0
@@ -65,6 +68,10 @@ var near_vehicle := false
 ## mit den Stämmen: Balance.BOARDS_PER_SLOT Bretter brauchen so viel wie ein Stamm.
 var carrying_boards := 0
 var vehicle_boards := 0
+## Möbel aus der Schreinerei. Auch sie teilen sich den Platz: Eins braucht so viel wie Balance.SLOTS_PER_FURNITURE Stämme.
+var carrying_furniture := 0
+var vehicle_furniture := 0
+var sled_furniture := 0
 ## Welche Arten in den Stückzahlen stecken (siehe sim/wood.gd). Was hier nicht steht, ist Tanne.
 var carrying_kinds := {}
 var carrying_boards_kinds := {}
@@ -72,6 +79,9 @@ var vehicle_load_kinds := {}
 var vehicle_boards_kinds := {}
 var sled_load_kinds := {}
 var sled_boards_kinds := {}
+var carrying_furniture_kinds := {}
+var vehicle_furniture_kinds := {}
+var sled_furniture_kinds := {}
 ## Abgestellter Schlitten (docs/specs/schlitten.md): Er bleibt mit seiner Ladung stehen, der Spieler
 ## trägt so lange mit bloßen Händen. Ort und Drehung nennt die Ansicht beim Abstellen.
 var sled_parked := false
@@ -156,7 +166,7 @@ func sled_capacity() -> int:
 
 ## Belegter Platz auf dem abgestellten Schlitten, gezählt in Stämmen.
 func sled_used() -> int:
-	return sled_load + ceili(float(sled_boards) / Balance.BOARDS_PER_SLOT)
+	return Cargo.used(self, Cargo.SLED)
 
 
 ## Stellt den Schlitten samt Ladung an diesem Ort ab. Gibt false zurück, wenn es keinen gibt,
@@ -165,8 +175,7 @@ func park_sled(at: Vector3, turn: float) -> bool:
 	if not has_sled() or sled_parked or driving:
 		return false
 	sled_parked = true
-	Wood.move(self, "carrying", self, "sled_load", carrying)
-	Wood.move(self, "carrying_boards", self, "sled_boards", carrying_boards)
+	Cargo.move(self, Cargo.HAND, Cargo.SLED, sled_capacity())
 	sled_position = at
 	sled_rotation = turn
 	changed.emit()
@@ -179,15 +188,12 @@ func park_sled(at: Vector3, turn: float) -> bool:
 func take_sled() -> bool:
 	if not sled_parked:
 		return false
-	Wood.move(self, "carrying", self, "sled_load", mini(carrying, sled_capacity() - sled_used()))
-	var free_boards := (sled_capacity() - sled_load) * Balance.BOARDS_PER_SLOT - sled_boards
-	Wood.move(self, "carrying_boards", self, "sled_boards", mini(carrying_boards, maxi(0, free_boards)))
-	if carrying > 0 or carrying_boards > 0:
+	Cargo.move(self, Cargo.HAND, Cargo.SLED, sled_capacity())
+	if not Cargo.is_empty(self, Cargo.HAND):
 		toast.emit(tr("TOAST_SLED_FULL"))
 		changed.emit()
 		return false
-	Wood.move(self, "sled_load", self, "carrying", sled_load)
-	Wood.move(self, "sled_boards", self, "carrying_boards", sled_boards)
+	Cargo.move(self, Cargo.SLED, Cargo.HAND, sled_capacity())
 	sled_parked = false
 	near_sled = false
 	changed.emit()
@@ -250,51 +256,62 @@ func drop_all() -> int:
 
 ## Belegter Platz beim Spieler und auf dem Rückewagen, gezählt in Stämmen.
 func carry_used() -> int:
-	return carrying + ceili(float(carrying_boards) / Balance.BOARDS_PER_SLOT)
+	return Cargo.used(self, Cargo.HAND)
 
 
 func vehicle_used() -> int:
-	return vehicle_load + ceili(float(vehicle_boards) / Balance.BOARDS_PER_SLOT)
+	return Cargo.used(self, Cargo.VEHICLE)
 
 
 func sell_carried() -> void:
-	_sell_load("carrying", "carrying_boards")
+	_sell_load(Cargo.HAND)
 
 
 ## Verkauft, was der Spieler mitbringt. Kann er damit sofort etwas ausbauen, behält er das Holz dafür.
-func _sell_load(logs_key: String, boards_key: String) -> void:
-	var kept := _kept_for_upgrade(logs_key, boards_key)
-	if _sell(self, logs_key, kept, boards_key):
+func _sell_load(place: Dictionary) -> void:
+	var kept := _kept_for_upgrade(place)
+	if _sell(self, place, kept):
 		changed.emit()
 	if not kept.is_empty():
 		var kind: String = kept.keys()[0]
 		toast.emit(tr("TOAST_WOOD_KEPT") % [kept[kind], tr(Balance.TREE_KINDS[kind]["name"])])
 
 
-## Verkauft Stämme und Bretter aus einem Behälter, jede Art zu ihrem Preis. Was in "kept" steht (Stämme je Art), bleibt
-## darin. Gibt false zurück, wenn nichts zu verkaufen ist.
-func _sell(holder: Variant, logs_key: String, kept: Dictionary, boards_key: String) -> bool:
-	var spare := Wood.spare(holder, logs_key, kept)
-	var boards: int = holder[boards_key]
-	if spare.is_empty() and boards == 0:
-		return false
-	var goods := {"logs": 0, "boards": 0}
+## Verkauft Stämme, Bretter und Möbel aus einem Behälter, jede Art zu ihrem Preis. "place" sagt, unter welchen Schlüsseln
+## sie stehen (siehe Cargo). Was in "kept" steht (Stämme je Art), bleibt darin. Gibt false zurück, wenn nichts zu
+## verkaufen ist.
+func _sell(holder: Variant, place: Dictionary, kept: Dictionary) -> bool:
+	var goods := {"logs": 0, "boards": 0, "furniture": 0}
+	var spare := Wood.spare(holder, place["logs"], kept)
 	for kind: String in spare:
-		Wood.add(goods, "logs", kind, Wood.take(holder, logs_key, kind, spare[kind]))
-	var logs: int = goods["logs"]
-	Wood.move(holder, boards_key, goods, "boards", boards)
-	var earned := roundi((Wood.value(goods, "logs", "log_price") + Wood.value(goods, "boards", "board_price")) * price_factor())
+		Wood.add(goods, "logs", kind, Wood.take(holder, place["logs"], kind, spare[kind]))
+	for good: String in ["boards", "furniture"]:
+		Wood.move(holder, place[good], goods, good, holder[place[good]])
+	var items: int = goods["logs"] + goods["boards"] + goods["furniture"]
+	if items == 0:
+		return false
+	_book(roundi(Cargo.value(goods, Cargo.TRUCK) * price_factor()), goods, items)
+	return true
+
+
+## Bucht einen Verkauf samt Bonus, falls damit ein Auftrag erfüllt ist. Gibt zurück, was zusammenkam.
+func _book(earned: int, goods: Dictionary, items: int) -> int:
 	earned += _count_for_order(goods)
 	money += earned
 	sold.emit(earned)
-	payout.emit(earned, logs + boards)
-	return true
+	payout.emit(earned, items)
+	return earned
 
 
 ## Rechnet verkauftes Holz auf den Auftrag an und gibt den Bonus zurück, falls er damit erfüllt ist. Dann hängt sofort
 ## der nächste da.
 func _count_for_order(goods: Dictionary) -> int:
-	if not Orders.deliver(order, Wood.tally(goods, "logs"), Wood.tally(goods, "boards")):
+	# Ein Möbelstück zählt so viele Bretter, wie drinstecken.
+	var boards := Wood.tally(goods, "boards")
+	var furniture := Wood.tally(goods, "furniture")
+	for kind: String in furniture:
+		boards[kind] = boards.get(kind, 0) + furniture[kind] * Balance.BUILDINGS["carpentry"]["boards_in"]
+	if not Orders.deliver(order, Wood.tally(goods, "logs"), boards):
 		return 0
 	var bonus := Orders.bonus(order, price_factor())
 	orders_done += 1
@@ -426,19 +443,14 @@ func release_driver() -> void:
 		changed.emit()
 
 
-## Legt getragene Stämme auf den Rückewagen, bis er voll ist. Gibt zurück, wie viele es waren.
+## Legt auf den Rückewagen, was der Spieler trägt, bis er voll ist. Gibt zurück, wie viele Stücke es waren.
 func load_vehicle() -> int:
 	if not has_vehicle:
 		return 0
-	var count := mini(carrying, Balance.VEHICLE["capacity"] - vehicle_used())
-	Wood.move(self, "carrying", self, "vehicle_load", count)
-	var free_boards := Balance.VEHICLE["capacity"] * Balance.BOARDS_PER_SLOT \
-			- vehicle_load * Balance.BOARDS_PER_SLOT - vehicle_boards
-	var boards := mini(carrying_boards, free_boards)
-	Wood.move(self, "carrying_boards", self, "vehicle_boards", boards)
-	if count + boards > 0:
+	var count := Cargo.move(self, Cargo.HAND, Cargo.VEHICLE, Balance.VEHICLE["capacity"])
+	if count > 0:
 		changed.emit()
-	return count + boards
+	return count
 
 
 ## Ob der Kran gerade arbeiten darf: Rückewagen da, Platz frei, und er steht.
@@ -457,7 +469,7 @@ func crane_load(kind := Wood.PLAIN) -> bool:
 
 
 func sell_vehicle_load() -> void:
-	_sell_load("vehicle_load", "vehicle_boards")
+	_sell_load(Cargo.VEHICLE)
 
 
 ## Faktor auf alle Verkaufspreise, je nach Ausbaustufe der Zentrale.
@@ -555,9 +567,9 @@ func wanted_wood() -> Dictionary:
 
 ## Was von dieser Ladung nicht verkauft wird: das Holz für den Ausbau, der sich mit ihr sofort bezahlen lässt. Ist es mehr
 ## als einer, zählt der günstigste.
-func _kept_for_upgrade(logs_key: String, boards_key: String) -> Dictionary:
-	var load_kinds := Wood.tally(self, logs_key)
-	var worth := Wood.value(self, logs_key, "log_price") + Wood.value(self, boards_key, "board_price")
+func _kept_for_upgrade(place: Dictionary) -> Dictionary:
+	var load_kinds := Wood.tally(self, place["logs"])
+	var worth := Cargo.value(self, place)
 	var best := {}
 	var best_cost := 0
 	for step in _wood_steps():
@@ -594,24 +606,58 @@ func building_position(index: int) -> Vector3:
 ## Baut ein Gebäude und zieht den Preis ab. Ob der Platz frei ist, prüft vorher der Bau-Umriss.
 func place_building(type: String, at: Vector3, turn: float) -> bool:
 	var recipe: Dictionary = Balance.BUILDINGS.get(type, {})
-	if recipe.is_empty() or money < recipe["cost"]:
+	if not recipe.has("cost") or money < recipe["cost"]:
 		return false
 	if recipe.has("most") and building_count(type) >= recipe["most"]:
 		return false
 	money -= recipe["cost"]
-	var building := {
-		"type": type, "position": [at.x, at.y, at.z], "rotation": turn,
-		"input": 0, "output": 0, "progress": 0.0, "level": 0,
-	}
-	if recipe.has("places"):
-		building["elves"] = 0
-		var flag := Territory.default_flag(at, turn)
-		building["flag"] = [flag.x, flag.y, flag.z]
-	buildings.append(building)
+	_add_building(type, at, turn)
 	bought.emit(recipe["name"])
 	toast.emit(tr("TOAST_NEW_ITEM") % tr(recipe["name"]))
 	building_placed.emit(buildings.size() - 1)
 	changed.emit()
+	return true
+
+
+func _add_building(type: String, at: Vector3, turn: float) -> void:
+	var building := {
+		"type": type, "position": [at.x, at.y, at.z], "rotation": turn,
+		"input": 0, "output": 0, "progress": 0.0, "level": 0,
+	}
+	if Balance.BUILDINGS[type].has("places"):
+		building["elves"] = 0
+		var flag := Territory.default_flag(at, turn)
+		building["flag"] = [flag.x, flag.y, flag.z]
+	if type == HouseSim.WORKS:
+		building.merge(HouseSim.fields())
+	buildings.append(building)
+
+
+## Merkt das Haus auf dem Hof dieses Werks für den Spieler vor oder gibt es wieder zum Verkauf frei. Ist es fertig, bleibt
+## es vorgemerkt. Gibt false zurück, wenn es nicht geht.
+func keep_house(index: int, keep: bool) -> bool:
+	if index < 0 or index >= buildings.size() or buildings[index]["type"] != HouseSim.WORKS:
+		return false
+	var works := buildings[index]
+	if not (HouseSim.may_keep(buildings) if keep else not HouseSim.is_ready(works)):
+		return false
+	works["kept"] = keep
+	works["waited"] = 0.0
+	changed.emit()
+	return true
+
+
+## Stellt das vorgemerkte, fertige Haus auf. Es kostet nichts. Ob der Platz frei ist, prüft vorher der Bau-Umriss.
+func place_house(at: Vector3, turn: float) -> bool:
+	var works := HouseSim.with_kept_house(buildings)
+	if works.is_empty() or not HouseSim.may_keep(buildings):
+		return false
+	HouseSim.clear_yard(works)
+	_add_building(HouseSim.HOUSE, at, turn)
+	toast.emit(tr("TOAST_HOUSE_PLACED"))
+	building_placed.emit(buildings.size() - 1)
+	changed.emit()
+	save_requested.emit()
 	return true
 
 
@@ -620,6 +666,8 @@ func deliver_logs(index: int, from_vehicle := false) -> int:
 	if index < 0 or index >= buildings.size():
 		return 0
 	var building := buildings[index]
+	if not FactorySim.takes_logs(building["type"]):
+		return 0
 	var free: int = FactorySim.input_capacity(building) - building["input"]
 	var count := mini(vehicle_load if from_vehicle else carrying, free)
 	if count <= 0:
@@ -635,7 +683,7 @@ func take_logs(index: int, onto_vehicle := false) -> int:
 	if index < 0 or index >= buildings.size() or (onto_vehicle and not has_vehicle):
 		return 0
 	var building := buildings[index]
-	if Balance.BUILDINGS[building["type"]].has("logs_in"):
+	if building["type"] != "storage":
 		return 0
 	var free: int = Balance.VEHICLE["capacity"] - vehicle_used() if onto_vehicle else capacity() - carry_used()
 	var count := mini(building["input"], free)
@@ -650,25 +698,72 @@ func take_logs(index: int, onto_vehicle := false) -> int:
 func take_boards(index: int, onto_vehicle := false) -> int:
 	if index < 0 or index >= buildings.size():
 		return 0
-	var building := buildings[index]
-	var free := 0
-	if onto_vehicle:
-		free = (Balance.VEHICLE["capacity"] - vehicle_load) * Balance.BOARDS_PER_SLOT - vehicle_boards
-	else:
-		free = (capacity() - carrying) * Balance.BOARDS_PER_SLOT - carrying_boards
-	var count := mini(building["output"], free)
+	return _take_output(index, "boards", onto_vehicle) if Balance.BUILDINGS[buildings[index]["type"]].has("boards_out") else 0
+
+
+## Nimmt fertige Möbel aus der Schreinerei mit, so viele wie Platz ist. Gibt zurück, wie viele es waren.
+func take_furniture(index: int, onto_vehicle := false) -> int:
+	if index < 0 or index >= buildings.size():
+		return 0
+	return _take_output(index, "furniture", onto_vehicle) if Balance.BUILDINGS[buildings[index]["type"]].has("furniture_out") else 0
+
+
+func _take_output(index: int, good: String, onto_vehicle: bool) -> int:
+	var place := Cargo.VEHICLE if onto_vehicle else Cargo.HAND
+	var free := Cargo.room(self, place, good, Balance.VEHICLE["capacity"] if onto_vehicle else capacity())
+	var count := mini(buildings[index]["output"], free)
 	if count <= 0:
 		return 0
-	Wood.move(building, "output", self, "vehicle_boards" if onto_vehicle else "carrying_boards", count)
+	Wood.move(buildings[index], "output", self, place[good], count)
 	changed.emit()
 	return count
 
 
+## Gibt Bretter und Möbel in der Schreinerei oder im Fertighaus-Werk ab. Gibt zurück, wie viele Stücke es waren.
+func deliver_goods(index: int, from_vehicle := false) -> int:
+	if index < 0 or index >= buildings.size():
+		return 0
+	var place := Cargo.VEHICLE if from_vehicle else Cargo.HAND
+	var moved := 0
+	for good: String in ["boards", "furniture"]:
+		var count := mini(get(place[good]), FactorySim.room_for(buildings[index], good))
+		if count > 0:
+			moved += Wood.move(self, place[good], buildings[index], HouseSim.STOCK[good], count)
+	if moved > 0:
+		changed.emit()
+	return moved
+
+
 ## Lässt alle Gebäude weiterarbeiten. Die Hauptszene ruft das in festem Takt auf.
 func tick_buildings(seconds: float) -> void:
-	if FactorySim.step(buildings, seconds) > 0:
-		building_worked.emit()
+	_tick_house_sale(seconds)
+	var worked := false
+	for i in buildings.size():
+		if FactorySim.step(buildings[i], seconds) > 0:
+			worked = true
+			building_worked.emit(i)
+	if worked:
 		changed.emit()
+
+
+## Fertige Häuser, die keiner behalten will, holt der Tieflader. Er wartet, solange der Holz-LKW am Werk ist, und im
+## Hauptmenü, sonst verdiente das Spiel Geld, bevor man es fortsetzt.
+func _tick_house_sale(seconds: float) -> void:
+	if in_main_menu:
+		return
+	var yard_taken: bool = has_truck() and truck["stop"] == TruckSim.Stop.HOUSE_WORKS
+	for i in buildings.size():
+		if buildings[i]["type"] == HouseSim.WORKS and HouseSim.tick_sale(buildings[i], seconds, yard_taken):
+			_sell_house(i)
+
+
+func _sell_house(index: int) -> void:
+	var goods := HouseSim.goods(buildings[index])
+	var earned := roundi(HouseSim.price(buildings[index]) * price_factor())
+	HouseSim.clear_yard(buildings[index])
+	toast.emit(tr("TOAST_HOUSE_SOLD") % ShopModel.thousands(earned))
+	house_sold.emit(index, _book(earned, goods, goods["boards"] + goods["furniture"]))
+	changed.emit()
 
 
 ## Stellt einen Elf in dieser Hütte ein. Gibt false zurück, wenn Geld oder Platz fehlt.
@@ -703,7 +798,7 @@ func move_flag(hut: int, at: Vector3) -> bool:
 ## waren. "kinds" sagt, welche Arten er trägt. Hier gibt es keinen Zahltag, er käme sonst alle paar Sekunden.
 func deliver_from_elf(count: int, kinds := {}) -> int:
 	var storage := elf_storage()
-	var brought := {"logs": count, "logs_kinds": kinds, "boards": 0}
+	var brought := {"logs": count, "logs_kinds": kinds, "boards": 0, "furniture": 0}
 	var worth := Wood.value(brought, "logs", "log_price")
 	if storage.is_empty():
 		money += roundi(Wood.value(brought, "logs", "log_price") * price_factor())
@@ -795,7 +890,7 @@ func tick_truck(seconds: float, lying: int, blocked: bool, lying_kind := Wood.PL
 
 ## Stämme verkauft der LKW nur, wenn es kein Sägewerk gibt. Sonst bleiben sie für die nächste Runde drauf.
 func _sell_truck_load() -> void:
-	_sell(truck, "logs", {} if TruckSim.sawmill(buildings).is_empty() else Wood.tally(truck, "logs"), "boards")
+	_sell(truck, Cargo.TRUCK, {} if TruckSim.sawmill(buildings).is_empty() else Wood.tally(truck, "logs"))
 
 
 ## Setzt alles auf Anfang und würfelt einen neuen Wald.
@@ -811,12 +906,9 @@ func new_game() -> void:
 	vehicle_rotation = 0.0
 	driving = false
 	near_vehicle = false
-	carrying_boards = 0
-	vehicle_boards = 0
 	sled_parked = false
-	sled_load = 0
-	sled_boards = 0
 	for key in WOOD_KEYS:
+		set(key, 0)
 		set(key + Wood.SUFFIX, {})
 	near_sled = false
 	buildings.clear()
@@ -879,6 +971,9 @@ func save_game() -> void:
 		"sled_parked": sled_parked,
 		"sled_load": sled_load,
 		"sled_boards": sled_boards,
+		"carrying_furniture": carrying_furniture,
+		"vehicle_furniture": vehicle_furniture,
+		"sled_furniture": sled_furniture,
 		"sled": [sled_position.x, sled_position.y, sled_position.z, sled_rotation],
 	}
 	for key in WOOD_KEYS:
@@ -902,6 +997,8 @@ func load_game() -> bool:
 	sled_load = clampi(int(data.get("sled_load", 0)), 0, sled_capacity()) if sled_parked else 0
 	var board_room := (sled_capacity() - sled_load) * Balance.BOARDS_PER_SLOT
 	sled_boards = clampi(int(data.get("sled_boards", 0)), 0, board_room) if sled_parked else 0
+	sled_furniture = maxi(0, int(data.get("sled_furniture", 0))) if sled_parked else 0
+	carrying_furniture = maxi(0, int(data.get("carrying_furniture", 0)))
 	near_sled = false
 	carrying = clampi(int(data.get("carrying", 0)), 0, capacity())
 	world_seed = int(data.get("world_seed", 0))
@@ -924,6 +1021,7 @@ func load_game() -> bool:
 	hut_level = clampi(int(data.get("hut_level", 0)), 0, Balance.HUT_LEVELS.size() - 1)
 	carrying_boards = maxi(0, int(data.get("carrying_boards", 0)))
 	vehicle_boards = maxi(0, int(data.get("vehicle_boards", 0))) if has_vehicle else 0
+	vehicle_furniture = maxi(0, int(data.get("vehicle_furniture", 0))) if has_vehicle else 0
 	for key in WOOD_KEYS:
 		set(key + Wood.SUFFIX, Wood.from_save(data.get(key + Wood.SUFFIX), get(key)))
 	_load_buildings(data.get("buildings", []))
@@ -985,6 +1083,8 @@ func _load_buildings(saved: Variant) -> void:
 		if recipe.has("places"):
 			building["elves"] = clampi(int(entry.get("elves", 0)), 0, recipe["places"])
 			building["flag"] = _load_flag(entry.get("flag"), building)
+		if building["type"] == HouseSim.WORKS:
+			HouseSim.load_fields(building, entry)
 		buildings.append(building)
 
 

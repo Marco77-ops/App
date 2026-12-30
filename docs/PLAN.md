@@ -14,11 +14,12 @@ Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gea
 
 **Reihenfolge:**
 
-1. `P5-01` Schreinerei und Fertighaus-Werk. Die Entwürfe sind fertig, vier Fragen warten auf Alexandros.
-   Sie stehen unten bei der Aufgabe. Erst seine Antworten holen, dann bauen.
-2. `P5-03` Förderstrecken
-3. `P5-04` Story (O1)
-4. `P6-01` das neue Design
+1. `P5-03` Förderstrecken zwischen Gebäuden. Dafür gibt es noch keine Entwürfe. Erst Varianten zeigen und
+   Alexandros wählen lassen, dann bauen.
+2. `P5-04` Story (O1)
+3. `P6-01` das neue Design
+
+`P5-01` Schreinerei und Fertighaus-Werk ist gebaut (30.12.2026).
 
 **Wo das neue Design steckt:** in `docs/entwuerfe/stilbilder/`. Die Datei `index.html` dort im Browser
 öffnen, sie zeigt den Entwurf neben dem heutigen Stand. Im Spiel ist davon noch nichts eingebaut. Die Modelle
@@ -29,7 +30,7 @@ Was zu beachten ist, steht bei `P6-01`, die Meinungen stehen bei O17.
 großen Testplan. Den gibt es noch nicht. Er entsteht aus den Checklisten "Selberspielen" in `docs/specs/` und
 prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch getestet sind:
 
-- Preise, Tempo, Holzmengen und Lohn
+- Preise, Tempo, Holzmengen und Lohn, auch von Möbeln und Häusern
 - Stau-Meldung und die Taste E am Lager
 - Fahrgefühl von LKW und Harvester
 - Laufwege der Elfen
@@ -402,10 +403,19 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
 
 ## Phase 5: Fabrik, Story und Welt
 
-- [ ] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten (E37 bis E40). Spec: `docs/specs/schreinerei.md`.
-  Entwürfe: `docs/entwuerfe/schreinerei/`. In Arbeit (Alexandros mit Claude, 30.12.2026), ändert `game_state.gd`.
+- [x] `P5-01` Schreinerei und Fertighaus-Werk mit eigenen Produkten (E37 bis E40). Spec: `docs/specs/schreinerei.md`.
+  Entwürfe: `docs/entwuerfe/schreinerei/`.
   - **Gewählt:** Schreinerei C (das Holz entscheidet), Hausbau A (wächst auf dem Hof), fertiges Haus C (du entscheidest),
     Aussehen A (rot wie das Sägewerk).
+  - **Gebaut:** Aus acht Brettern einer Art wird ein Möbelstück, aus 60 Brettern und vier Möbeln ein Haus auf dem Hof. Ein
+    Tieflader holt es ab, oder der Spieler behält es mit **E** und stellt es als Unterkunft für vier Elfen auf.
+  - **Gemessen:** Ein LKW reicht für die ganze Kette, bis etwa 15 Elfen bleibt nichts liegen. Tabelle in der Spec.
+  - **Für `P5-03`:** Was der LKW wo ablädt, steht in `TruckSim._handover`, was ein Gebäude annimmt, in `FactorySim`. Möbel sind
+    neben Stämmen und Brettern die dritte Ware (`scripts/sim/cargo.gd`).
+  - Geändert: `game_state.gd`, `main.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests, Rauchtest und Kettentest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [x] `P5-02` Harvester und Skidder (E33 bis E36). Spec: `docs/specs/maschinen.md`. Entwürfe: `docs/entwuerfe/maschinen/`.
   - **Gebaut:** Der Harvester fällt mit einem Klick und legt die Stämme als Bündel ab, der Skidder zieht ein ganzes Bündel
     ins Polter. Ein Elf aus einer Hütte kann den Harvester im Revier seiner Fahne fahren.

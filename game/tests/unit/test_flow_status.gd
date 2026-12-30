@@ -237,3 +237,49 @@ func test_hut_lamp_shows_an_empty_territory_and_waiting_elves() -> void:
 	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": true, "waiting": 0}), FlowStatus.State.STUCK)
 	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": false, "waiting": 2}), FlowStatus.State.WAITS)
 	assert_eq(FlowStatus.hut_state(_hut(), false, {"idle": false, "waiting": 1}), FlowStatus.State.RUNS)
+
+
+# --- Schreinerei und Fertighaus-Werk (P5-01) ---
+
+func _works(fields := {}) -> Dictionary:
+	var works := _building("house_works", 0, 0, Vector3(5.0, 0.0, 6.0))
+	works.merge(HouseSim.fields())
+	works.merge(fields, true)
+	return works
+
+
+func test_carpentry_runs_waits_and_is_stuck_full_of_furniture() -> void:
+	assert_eq(FlowStatus.building_state(_building("carpentry", 8), false), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.building_state(_building("carpentry", 7), false), FlowStatus.State.WAITS)
+	var full: int = Balance.BUILDINGS["carpentry"]["output_storage"]
+	assert_eq(FlowStatus.building_state(_building("carpentry", 8, full), false), FlowStatus.State.STUCK)
+	assert_eq(FlowStatus.building_state(_building("carpentry", 8, full), true), FlowStatus.State.WAITS, "Der LKW holt sie")
+
+
+func test_works_run_with_boards_and_wait_without() -> void:
+	assert_eq(FlowStatus.building_state(_works({"input": 1}), false), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.building_state(_works(), false), FlowStatus.State.WAITS)
+	assert_eq(FlowStatus.building_state(_works({"used": 60}), false), FlowStatus.State.WAITS, "Möbel fehlen")
+
+
+func test_a_ready_house_needs_the_player_only_when_kept() -> void:
+	assert_eq(FlowStatus.building_state(_works({"used": 60, "fitted": 4}), true), FlowStatus.State.RUNS)
+	assert_eq(FlowStatus.building_state(_works({"used": 60, "fitted": 4, "kept": true}), true), FlowStatus.State.STUCK)
+
+
+func test_full_carpentry_and_kept_house_are_reported() -> void:
+	var full: int = Balance.BUILDINGS["carpentry"]["output_storage"]
+	var carpentry := _building("carpentry", 8, full, Vector3(1.0, 0.0, 2.0))
+	var works := _works({"used": 60, "fitted": 4, "kept": true})
+	var found := FlowStatus.problem(_list([works, carpentry]), {})
+	assert_eq(found["title"], "HUD_ALERT_CARPENTRY", "Was Geld bringt, kommt zuerst")
+	assert_eq(found["at"], Vector3(1.0, 0.0, 2.0))
+	found = FlowStatus.problem(_list([works]), {})
+	assert_eq(found["title"], "HUD_ALERT_HOUSE")
+	assert_eq(found["at"], Vector3(5.0, 0.0, 6.0))
+	assert_eq(FlowStatus.problem(_list([_works({"used": 60, "fitted": 4})]), {}), {})
+
+
+func test_truck_at_the_new_stops_is_at_work() -> void:
+	for stop: TruckSim.Stop in [TruckSim.Stop.CARPENTRY, TruckSim.Stop.HOUSE_WORKS]:
+		assert_eq(FlowStatus.truck_state(_truck_at(stop), _list([_building("sawmill"), _building("carpentry"), _works()])), FlowStatus.State.RUNS)

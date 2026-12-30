@@ -14,27 +14,34 @@ const TREE_HP := 60.0
 ## Verkaufspreis eines Tannenbretts in Euro und wie viele Bretter so viel Platz brauchen wie ein Stamm.
 const BOARD_PRICE := 3
 const BOARDS_PER_SLOT := 4
+## So viel Platz braucht ein Möbelstück, gezählt in Stämmen. Seine acht Bretter brauchen genauso viel.
+const SLOTS_PER_FURNITURE := 2
 
 ## Baumarten (docs/specs/baumarten.md), von der Mitte nach außen. Alle Zahlen dürfen sich ändern, Spielstände bleiben
 ## gültig. "hp" ist die Härte, "logs" die Stämme je Baum, die Preise gelten je Stamm und je Brett. "from" ist der Abstand
 ## zur Mitte in Metern, ab dem die Art die häufigste ist, "stray" ihr Gewicht unter den Bäumen, die überall stehen.
-## Ab der Werkzeugstufe "order_from" darf ein Auftrag die Art verlangen.
+## Ab der Werkzeugstufe "order_from" darf ein Auftrag die Art verlangen. "furniture" ist, was die Schreinerei daraus baut,
+## es bringt doppelt so viel wie die Bretter, die drinstecken.
 const TREE_KINDS := {
 	"fir": {
 		"name": "TREE_FIR", "hp": TREE_HP, "logs": LOGS_PER_TREE, "log_price": LOG_PRICE, "board_price": BOARD_PRICE,
 		"from": 0.0, "stray": 4.0, "order_from": 1,
+		"furniture": "FURNITURE_HORSE", "furniture_price": 48,
 	},
 	"birch": {
 		"name": "TREE_BIRCH", "hp": 90.0, "logs": 3, "log_price": 8, "board_price": 5, "from": 72.0, "stray": 4.0,
 		"order_from": 1,
+		"furniture": "FURNITURE_CHAIR", "furniture_price": 80,
 	},
 	"pine": {
 		"name": "TREE_PINE", "hp": 150.0, "logs": 6, "log_price": 6, "board_price": 4, "from": 97.0, "stray": 3.0,
 		"order_from": 1,
+		"furniture": "FURNITURE_CUPBOARD", "furniture_price": 64,
 	},
 	"oak": {
 		"name": "TREE_OAK", "hp": 480.0, "logs": 4, "log_price": 25, "board_price": 15, "from": 120.0, "stray": 1.0,
 		"order_from": 2,
+		"furniture": "FURNITURE_TABLE", "furniture_price": 240,
 	},
 }
 ## Wie weich die Gegenden ineinander übergehen: Um bis zu so viele Meter schlängelt sich die Grenze, um bis zu so viele
@@ -115,9 +122,9 @@ const MACHINES := {"harvester": HARVESTER, "skidder": SKIDDER}
 ## So viele Stämme am Boden merkt sich der Spielstand höchstens.
 const LYING_MOST := 600
 
-## Holz-LKW mit festem Ladeplatz (docs/specs/holz-lkw.md). "logs" und "boards" sind getrennte Plätze.
+## Holz-LKW mit festem Ladeplatz (docs/specs/holz-lkw.md). "logs", "boards" und "furniture" sind getrennte Plätze.
 const TRUCK := {
-	"name": "VEHICLE_TRUCK", "cost": 3500, "logs": 60, "boards": 240,
+	"name": "VEHICLE_TRUCK", "cost": 3500, "logs": 60, "boards": 240, "furniture": 12,
 	# Meter pro Sekunde, Meter pro Sekunde im Quadrat, Grad pro Sekunde.
 	"speed": 7.0, "acceleration": 3.0, "turn": 80.0,
 	# Sekunden je Stamm beim Laden und beim Tausch am Sägewerk, Sekunden für den Verkauf, und wie
@@ -161,6 +168,33 @@ const BUILDINGS := {
 	# Unterkunft für Elfen (docs/specs/elfenhuette.md): "places" Elfen je Hütte, höchstens "most" Hütten.
 	"elf_hut": {
 		"name": "BUILDING_ELF_HUT", "cost": 1000, "places": 4, "most": 3,
+		"input_storage": 0, "output_storage": 0, "levels": [],
+	},
+	# Schreinerei (docs/specs/schreinerei.md): so viele Bretter einer Art werden ein Möbelstück.
+	"carpentry": {
+		"name": "BUILDING_CARPENTRY", "cost": 3000, "most": 1,
+		"boards_in": 8, "furniture_out": 1, "seconds": 10.0,
+		"input_storage": 64, "output_storage": 12, "levels": [],
+	},
+	# Fertighaus-Werk: Die Abschnitte kommen der Reihe nach dran, "good" ist, was darin verbaut wird. Ein fertiges Haus wird
+	# nach "sell_seconds" verkauft, davon ist der Tieflader die letzten "pickup_seconds" da. Es bringt "value_factor" mal
+	# so viel wie das, was drinsteckt. Es braucht mehr Platz als andere Gebäude: "spots" sind die Punkte vom Gebäude aus
+	# (x, z), an denen frei sein muss, zwei an der Halle, zwei am Hof und einer an der Ausfahrt.
+	"house_works": {
+		"name": "BUILDING_HOUSE_WORKS", "cost": 10000, "most": 1,
+		"stages": [
+			{"good": "boards", "count": 15, "seconds": 15.0},
+			{"good": "boards", "count": 21, "seconds": 20.0},
+			{"good": "boards", "count": 24, "seconds": 15.0},
+			{"good": "furniture", "count": 4, "seconds": 10.0},
+		],
+		"sell_seconds": 10.0, "pickup_seconds": 6.0, "value_factor": 2,
+		"spots": [Vector2(-2.5, -3.4), Vector2(2.5, -3.4), Vector2(-2.5, 3.8), Vector2(2.5, 3.8), Vector2(0.0, 10.0)],
+		"input_storage": 120, "furniture_storage": 8, "output_storage": 0, "levels": [],
+	},
+	# Ein behaltenes Fertighaus. Ohne "cost" gibt es das nicht zu kaufen.
+	"elf_house": {
+		"name": "BUILDING_ELF_HOUSE", "places": 4, "most": 3,
 		"input_storage": 0, "output_storage": 0, "levels": [],
 	},
 }

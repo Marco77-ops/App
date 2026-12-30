@@ -6,18 +6,21 @@ class_name FlowStatus
 enum State { RUNS, WAITS, STUCK }
 
 
-## "with_truck" heißt, dass der LKW hier abholt: am Sägewerk immer, am Polter nur in Reichweite (truck_empties).
+## "with_truck" heißt, dass der LKW hier abholt: an Sägewerk und Schreinerei immer, am Polter nur in Reichweite
+## (truck_empties).
 static func building_state(building: Dictionary, with_truck: bool) -> State:
-	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
-	if not recipe.has("logs_in"):
+	if building["type"] == HouseSim.WORKS and HouseSim.is_ready(building):
+		# Ein Haus zum Verkauf holt der Tieflader, ein vorgemerktes wartet auf den Spieler.
+		return State.STUCK if building["kept"] else State.RUNS
+	if building["type"] == "storage":
 		if FactorySim.is_full(building):
 			return State.WAITS if with_truck else State.STUCK
 		return State.RUNS if building["input"] > 0 else State.WAITS
 	if FactorySim.can_work(building):
 		return State.RUNS
-	# Kann es trotz Stämmen nicht sägen, ist das Bretterlager voll. Der LKW räumt es von selbst leer.
-	var has_logs: bool = building["input"] >= recipe["logs_in"]
-	return State.STUCK if has_logs and not with_truck else State.WAITS
+	# Steht es trotz Holz, ist das Lager für fertige Ware voll. Der LKW räumt es von selbst leer.
+	var has_wood := FactorySim.next_kind(building) != ""
+	return State.STUCK if has_wood and not with_truck else State.WAITS
 
 
 ## Ob der LKW dieses Polter leert, weil sein Ladeplatz nah genug steht.
@@ -63,9 +66,15 @@ static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_pause
 	for building in buildings:
 		if building["type"] == "sawmill" and building_state(building, not truck.is_empty()) == State.STUCK:
 			return {"title": "HUD_ALERT_SAWMILL", "why": "HUD_ALERT_SAWMILL_WHY", "at": _place(building["position"])}
+	for building in buildings:
+		if building["type"] == "carpentry" and building_state(building, not truck.is_empty()) == State.STUCK:
+			return {"title": "HUD_ALERT_CARPENTRY", "why": "HUD_ALERT_CARPENTRY_WHY", "at": _place(building["position"])}
 	if not truck.is_empty() and truck_state(truck, buildings) == State.STUCK:
 		var why := "HUD_ALERT_TRUCK_BLOCKED_WHY" if truck["driving"] else "HUD_ALERT_TRUCK_WHY"
 		return {"title": "HUD_ALERT_TRUCK", "why": why, "at": truck["position"]}
+	for building in buildings:
+		if building["type"] == HouseSim.WORKS and building_state(building, false) == State.STUCK:
+			return {"title": "HUD_ALERT_HOUSE", "why": "HUD_ALERT_HOUSE_WHY", "at": _place(building["position"])}
 	var waiting := 0
 	for status: Dictionary in elf_status.values():
 		waiting += status["waiting"]

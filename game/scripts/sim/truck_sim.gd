@@ -1,13 +1,15 @@
 class_name TruckSim
-## Die Runde des Holz-LKW: Ladeplatz, Sägewerk, Zentrale (P4-03, docs/specs/holz-lkw.md).
+## Die Runde des Holz-LKW: Ladeplatz, Sägewerk, Schreinerei, Fertighaus-Werk, Zentrale (P4-03, docs/specs/holz-lkw.md,
+## und P5-01, docs/specs/schreinerei.md).
 ## Reine Rechnung ohne Szenen. Der Zustand ist ein Dictionary in GameState.truck, truck.gd zeigt ihn an.
 ##
 ## Felder: "sign" und "turn" (Ort und Drehung des Schilds), "position", "heading", "speed", "stop" (Halt,
 ## an dem er steht oder zu dem er fährt), "driving", "route" (Rest der Strecke, leer heißt: noch suchen),
-## "logs", "boards", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit),
+## "logs", "boards", "furniture", "work" (angesparte Zeit für den nächsten Handgriff), "idle" (Sekunden ohne Arbeit),
 ## "blocked" (Sekunden, die ihm unterwegs jemand im Weg steht) und "wood" (Art des zuletzt geladenen Stamms).
 
-enum Stop { SIGN, MILL, HUT }
+## Die Zahlen stehen im Spielstand, deshalb kommen neue Halte hinten dran.
+enum Stop { SIGN, MILL, HUT, CARPENTRY, HOUSE_WORKS }
 ## Was in einem Schritt passiert ist, für Ton, Bild und Kasse.
 enum Event { ARRIVED, LEFT, LOADED_GROUND, LOADED_STORAGE, TRADED, SELL }
 
@@ -17,6 +19,10 @@ const BUILD_TYPE := "loading"
 const BAY_OFFSET := Vector3(0.0, 0.0, 4.6)
 ## So weit neben der Mitte des Sägewerks hält er, vorn oder hinten.
 const MILL_OFFSET := 7.5
+## So weit vor dem Werk. Dort hält er quer vor dem Hof, hinten steht die Halle im Weg.
+const YARD_OFFSET := 11.5
+## Welches Gebäude zu welchem Halt gehört, in der Reihenfolge der Runde.
+const BUILDING_STOPS := {Stop.MILL: "sawmill", Stop.CARPENTRY: "carpentry", Stop.HOUSE_WORKS: HouseSim.WORKS}
 ## Schaut er weiter als das (Radiant) an der Strecke vorbei, dreht er erst auf der Stelle.
 const TURN_FIRST := 0.6
 
@@ -25,7 +31,7 @@ static func create(sign_at: Vector3, turn: float) -> Dictionary:
 	return {
 		"sign": sign_at, "turn": turn, "position": Balance.TRUCK_HUT_STOP, "heading": 0.0, "speed": 0.0,
 		"stop": Stop.SIGN, "driving": true, "route": PackedVector2Array(),
-		"logs": 0, "boards": 0, "work": 0.0, "idle": 0.0, "blocked": 0.0, "wood": Wood.PLAIN,
+		"logs": 0, "boards": 0, "furniture": 0, "work": 0.0, "idle": 0.0, "blocked": 0.0, "wood": Wood.PLAIN,
 	}
 
 
@@ -41,6 +47,8 @@ static func step(truck: Dictionary, buildings: Array[Dictionary], seconds: float
 			return _load(truck, buildings, seconds, lying, lying_kind, keep)
 		Stop.MILL:
 			return _trade(truck, buildings, seconds)
+		Stop.CARPENTRY, Stop.HOUSE_WORKS:
+			return _deliver(truck, buildings, seconds)
 	return _sell(truck, seconds)
 
 
@@ -54,25 +62,69 @@ static func bay(sign_at: Vector3, turn: float) -> Vector3:
 
 ## Wo der LKW am aktuellen Halt stehen soll.
 static func stop_position(truck: Dictionary, buildings: Array[Dictionary]) -> Vector3:
-	match truck["stop"]:
-		Stop.SIGN:
-			return bay(truck["sign"], truck["turn"])
-		Stop.MILL:
-			var mill := sawmill(buildings)
-			if not mill.is_empty():
-				var side := Vector3(0.0, 0.0, MILL_OFFSET).rotated(Vector3.UP, mill["rotation"])
-				var front := _place(mill) + side
-				var back := _place(mill) - side
-				var at: Vector3 = truck["position"]
-				return front if at.distance_to(front) <= at.distance_to(back) else back
-	return Balance.TRUCK_HUT_STOP
+	if truck["stop"] == Stop.SIGN:
+		return bay(truck["sign"], truck["turn"])
+	var building := building_at(truck["stop"], buildings)
+	if building.is_empty():
+		return Balance.TRUCK_HUT_STOP
+	var offset := YARD_OFFSET if truck["stop"] == Stop.HOUSE_WORKS else MILL_OFFSET
+	var side := Vector3(0.0, 0.0, offset).rotated(Vector3.UP, building["rotation"])
+	var front := _place(building) + side
+	var back := _place(building) - side
+	var at: Vector3 = truck["position"]
+	if truck["stop"] == Stop.HOUSE_WORKS or at.distance_to(front) <= at.distance_to(back):
+		return front
+	return back
 
 
 static func sawmill(buildings: Array[Dictionary]) -> Dictionary:
-	for building in buildings:
-		if building["type"] == "sawmill":
-			return building
+	return building_at(Stop.MILL, buildings)
+
+
+## Das Gebäude zu diesem Halt oder ein leeres Dictionary, wenn es keins gibt.
+static func building_at(stop: Stop, buildings: Array[Dictionary]) -> Dictionary:
+	if BUILDING_STOPS.has(stop):
+		for building in buildings:
+			if building["type"] == BUILDING_STOPS[stop]:
+				return building
 	return {}
+
+
+## Wohin es nach diesem Halt weitergeht. Schreinerei und Werk lässt er aus, wenn er dort nichts zu tun hat. Hat er danach
+## nichts mehr zu verkaufen, spart er sich auch die Zentrale.
+static func next_stop(truck: Dictionary, buildings: Array[Dictionary]) -> Stop:
+	var round_trip: Array = BUILDING_STOPS.keys()
+	for stop: Stop in round_trip.slice(round_trip.find(truck["stop"]) + 1):
+		if building_at(stop, buildings).is_empty():
+			continue
+		if stop == Stop.MILL or not _handover(truck, stop, buildings).is_empty():
+			return stop
+	var delivered: bool = truck["stop"] in [Stop.CARPENTRY, Stop.HOUSE_WORKS]
+	var sells_logs: bool = truck["logs"] > 0 and sawmill(buildings).is_empty()
+	if delivered and truck["boards"] + truck["furniture"] == 0 and not sells_logs:
+		return Stop.SIGN
+	return Stop.HUT
+
+
+## Was an Schreinerei oder Werk den Besitzer wechselt, je Eintrag Ware und Stückzahl: "boards" und "furniture" lädt er ab,
+## "pick_up" sind Möbel, die er mitnimmt. Leer heißt, dass er hier nichts zu tun hat.
+static func _handover(truck: Dictionary, stop: Stop, buildings: Array[Dictionary]) -> Dictionary:
+	var building := building_at(stop, buildings)
+	var found := {}
+	if building.is_empty():
+		return found
+	var boards: int = truck["boards"]
+	if stop == Stop.CARPENTRY:
+		# Das Haus geht vor. Bekäme die Schreinerei zuerst, entstünde mit wenig Holz nie eins.
+		var works := building_at(Stop.HOUSE_WORKS, buildings)
+		boards -= 0 if works.is_empty() else HouseSim.missing(works, "boards")
+		found["pick_up"] = mini(building["output"], Balance.TRUCK["furniture"] - truck["furniture"])
+	found["boards"] = mini(boards, FactorySim.room_for(building, "boards"))
+	found["furniture"] = mini(truck["furniture"], FactorySim.room_for(building, "furniture"))
+	for good: String in found.keys():
+		if found[good] <= 0:
+			found.erase(good)
+	return found
 
 
 ## Das nächste Polter in Reichweite dieses Ladeplatzes oder ein leeres Dictionary.
@@ -123,10 +175,8 @@ static func route_hits(truck: Dictionary, point: Vector2, radius: float, ahead: 
 
 static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: float, lying: int,
 		lying_kind: String, keep: Dictionary) -> Array[Event]:
-	var mill := sawmill(buildings)
-	var next := Stop.HUT if mill.is_empty() else Stop.MILL
 	if truck["logs"] >= Balance.TRUCK["logs"]:
-		return _leave(truck, next)
+		return _leave_for_next(truck, buildings)
 	var storage := storage_in_reach(bay(truck["sign"], truck["turn"]), buildings)
 	var from_ground := lying > 0
 	var stored := {} if storage.is_empty() else Wood.spare(storage, "input", keep)
@@ -143,16 +193,18 @@ static func _load(truck: Dictionary, buildings: Array[Dictionary], seconds: floa
 		return [Event.LOADED_GROUND if from_ground else Event.LOADED_STORAGE]
 	truck["work"] = 0.0
 	truck["idle"] += seconds
-	var worth_it: bool = truck["logs"] > 0 or truck["boards"] > 0 or mill.get("output", 0) > 0
-	if worth_it and truck["idle"] >= Balance.TRUCK["patience"]:
-		return _leave(truck, next)
+	var ready: int = truck["logs"] + truck["boards"] + truck["furniture"]
+	for stop: Stop in [Stop.MILL, Stop.CARPENTRY]:
+		ready += building_at(stop, buildings).get("output", 0)
+	if ready > 0 and truck["idle"] >= Balance.TRUCK["patience"]:
+		return _leave_for_next(truck, buildings)
 	return []
 
 
 static func _trade(truck: Dictionary, buildings: Array[Dictionary], seconds: float) -> Array[Event]:
 	var mill := sawmill(buildings)
 	if mill.is_empty():
-		return _leave(truck, Stop.HUT)
+		return _leave_for_next(truck, buildings)
 	truck["idle"] += seconds
 	truck["work"] += seconds
 	if truck["work"] < Balance.TRUCK["trade_seconds"]:
@@ -170,8 +222,27 @@ static func _trade(truck: Dictionary, buildings: Array[Dictionary], seconds: flo
 	var boards_done: bool = mill["output"] == 0 or truck["boards"] >= Balance.TRUCK["boards"]
 	# Kann das Sägewerk nicht weiter und der LKW ihm nichts abnehmen, hülfe Warten keinem von beiden.
 	if boards_done and (truck["logs"] == 0 or (logs == 0 and not FactorySim.can_work(mill))):
-		events.append_array(_leave(truck, Stop.HUT))
+		events.append_array(_leave_for_next(truck, buildings))
 	return events
+
+
+## Schreinerei und Werk: vier Bretter und ein Möbelstück je Handgriff. Warten bringt hier nichts, deshalb fährt er weiter,
+## sobald nichts mehr zu tun ist.
+static func _deliver(truck: Dictionary, buildings: Array[Dictionary], seconds: float) -> Array[Event]:
+	truck["work"] += seconds
+	if truck["work"] < Balance.TRUCK["trade_seconds"]:
+		return []
+	truck["work"] -= Balance.TRUCK["trade_seconds"]
+	var building := building_at(truck["stop"], buildings)
+	var todo := _handover(truck, truck["stop"], buildings)
+	if todo.is_empty():
+		return _leave_for_next(truck, buildings)
+	Wood.move(truck, "boards", building, HouseSim.STOCK["boards"], mini(Balance.BOARDS_PER_SLOT, todo.get("boards", 0)))
+	if todo.has("furniture"):
+		Wood.move(truck, "furniture", building, HouseSim.STOCK["furniture"], 1)
+	if todo.has("pick_up"):
+		Wood.move(building, "output", truck, "furniture", 1)
+	return [Event.TRADED]
 
 
 static func _sell(truck: Dictionary, seconds: float) -> Array[Event]:
@@ -181,6 +252,15 @@ static func _sell(truck: Dictionary, seconds: float) -> Array[Event]:
 	var events: Array[Event] = [Event.SELL]
 	events.append_array(_leave(truck, Stop.SIGN))
 	return events
+
+
+## Schickt ihn zum nächsten Halt. Holt am Werk gerade der Tieflader ein Haus ab, wartet er noch, wo er ist. Beide halten
+## vor dem Hof und führen sonst durcheinander hindurch.
+static func _leave_for_next(truck: Dictionary, buildings: Array[Dictionary]) -> Array[Event]:
+	var stop := next_stop(truck, buildings)
+	if stop == Stop.HOUSE_WORKS and HouseSim.loader_is_there(building_at(stop, buildings)):
+		return []
+	return _leave(truck, stop)
 
 
 static func _leave(truck: Dictionary, stop: Stop) -> Array[Event]:
@@ -248,7 +328,8 @@ static func to_save(truck: Dictionary) -> Dictionary:
 		"sign": [sign_at.x, sign_at.y, sign_at.z, truck["turn"]],
 		"position": [at.x, at.y, at.z, truck["heading"]],
 		"stop": truck["stop"], "driving": truck["driving"], "logs": truck["logs"], "boards": truck["boards"],
-		"logs_kinds": truck.get("logs_kinds", {}), "boards_kinds": truck.get("boards_kinds", {}),
+		"furniture": truck["furniture"], "logs_kinds": truck.get("logs_kinds", {}),
+		"boards_kinds": truck.get("boards_kinds", {}), "furniture_kinds": truck.get("furniture_kinds", {}),
 	}
 
 
@@ -265,11 +346,13 @@ static func from_save(saved: Variant) -> Dictionary:
 		var at: Array = saved["position"]
 		truck["position"] = Vector3(at[0], at[1], at[2])
 		truck["heading"] = float(at[3])
-	truck["stop"] = clampi(int(saved.get("stop", Stop.SIGN)), 0, Stop.size() - 1)
+	var stop := int(saved.get("stop", Stop.SIGN))
+	truck["stop"] = stop if stop in Stop.values() else Stop.HUT
 	truck["driving"] = bool(saved.get("driving", true))
 	truck["logs"] = clampi(int(saved.get("logs", 0)), 0, Balance.TRUCK["logs"])
 	truck["boards"] = clampi(int(saved.get("boards", 0)), 0, Balance.TRUCK["boards"])
-	for key: String in ["logs", "boards"]:
+	truck["furniture"] = clampi(int(saved.get("furniture", 0)), 0, Balance.TRUCK["furniture"])
+	for key: String in ["logs", "boards", "furniture"]:
 		truck[key + Wood.SUFFIX] = Wood.from_save(saved.get(key + Wood.SUFFIX), truck[key])
 	return truck
 

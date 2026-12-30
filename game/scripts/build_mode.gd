@@ -5,6 +5,8 @@ extends Node3D
 ## Bezahlt wird erst beim Bauen.
 
 const DISTANCE := 10.0
+## Das Werk ist so tief, dass man sonst mitten auf seinem Hof stünde.
+const DISTANCE_WORKS := 17.0
 const TURN_STEP := PI / 12.0
 const FREE_COLOR := Color(0.3, 0.9, 0.4, 0.3)
 const BLOCKED_COLOR := Color(0.95, 0.25, 0.2, 0.35)
@@ -38,6 +40,9 @@ func _ready() -> void:
 		_show_old_flag(false)
 	else:
 		_build_outline()
+	if type in [HouseSim.WORKS, HouseSim.HOUSE]:
+		# Beide haben eine Vorderseite, auf die es ankommt. Sie schaut zuerst zum Spieler.
+		rotation.y = snappedf(_player.rotation.y, TURN_STEP)
 	_follow_player()
 
 
@@ -54,6 +59,18 @@ func _build_outline() -> void:
 			outline = ElfHut.OUTLINE
 			center = ElfHut.OUTLINE_CENTER
 			ElfHut.build_model(self)
+		HouseSim.HOUSE:
+			outline = HouseModel.SIZE + Vector3(1.4, 0.0, 2.2)
+			center = Vector3(0.4, outline.y / 2.0, 0.6)
+			ElfHouse.build_house_model(self, GameState.building_count(HouseSim.HOUSE))
+		"carpentry":
+			outline = Carpentry.OUTLINE
+			center.y = outline.y / 2.0
+			Carpentry.build_model(self)
+		HouseSim.WORKS:
+			outline = HouseWorks.OUTLINE
+			center = HouseWorks.OUTLINE_CENTER
+			HouseWorks.build_model(self)
 		TruckSim.BUILD_TYPE:
 			outline = LoadingSpot.OUTLINE
 			center = LoadingSpot.OUTLINE_CENTER
@@ -113,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _follow_player() -> void:
 	var forward := -_player.global_basis.z
 	forward.y = 0.0
-	var spot := _player.global_position + forward.normalized() * DISTANCE
+	var spot := _player.global_position + forward.normalized() * (DISTANCE_WORKS if type == HouseSim.WORKS else DISTANCE)
 	global_position = Vector3(spot.x, 0.0, spot.z)
 	spot_free = _check_spot()
 	_marker.albedo_color = FREE_COLOR if spot_free else BLOCKED_COLOR
@@ -133,10 +150,7 @@ func _check_spot() -> bool:
 	var trees: Array[Vector2] = []
 	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
 		trees.append(Vector2(tree.global_position.x, tree.global_position.z))
-	var others: Array[Vector2] = []
-	for i in GameState.buildings.size():
-		var at := GameState.building_position(i)
-		others.append(Vector2(at.x, at.z))
+	var others := FactorySim.occupied(GameState.buildings)
 	if _flag_of >= 0:
 		if GameState.has_truck():
 			others.append(TruckSim.flat(GameState.truck["sign"]))
@@ -149,7 +163,7 @@ func _check_spot() -> bool:
 		return TruckSim.spot_is_free(global_position, rotation.y, trees, others)
 	if GameState.has_truck():
 		others.append(TruckSim.flat(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"])))
-	return FactorySim.spot_is_free(Vector2(global_position.x, global_position.z), trees, others)
+	return FactorySim.fits(type, global_position, rotation.y, trees, others)
 
 
 ## Baut an der gezeigten Stelle, wenn sie frei ist und das Geld reicht.
@@ -159,6 +173,11 @@ func confirm() -> void:
 		return
 	if _flag_of >= 0:
 		GameState.move_flag(_flag_of, global_position)
+		queue_free()
+		return
+	if type == HouseSim.HOUSE:
+		# Bezahlt ist es schon mit Brettern und Möbeln.
+		GameState.place_house(global_position, rotation.y)
 		queue_free()
 		return
 	var built := GameState.place_loading_spot(global_position, rotation.y) if type == TruckSim.BUILD_TYPE \

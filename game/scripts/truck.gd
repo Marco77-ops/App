@@ -20,6 +20,10 @@ const LOG_RADIUS := 0.17
 const LOGS_PER_PIECE := 3
 const PIECES_PER_ROW := 5
 const BOARD_LAYERS := 10
+const BOARD_HEIGHT := 0.13
+## Möbel stehen hinten auf den Brettern. Ein gezeigtes steht für so viele echte.
+const FURNITURE_PER_PIECE := 2
+const FURNITURE_SIZE := 0.62
 const FLIGHT_SECONDS := 0.45
 const FLIGHT_LIFT := 1.6
 ## So weit voraus muss für den Spieler und für einen Rückewagen frei sein, in Metern ab der Mitte.
@@ -36,6 +40,8 @@ const PLAYER_RADIUS := 0.6
 var _player: Player
 var _logs: Array[MeshInstance3D] = []
 var _boards: Array[MeshInstance3D] = []
+var _furniture: Array[MultiMeshInstance3D] = []
+var _furniture_floor: Node3D
 var _log_mesh: CylinderMesh
 var _engine: AudioStreamPlayer3D
 ## Ob er auf dieser Strecke schon einmal einem geparkten Rückewagen ausgewichen ist.
@@ -148,13 +154,12 @@ func _obstacles() -> Array[Vector3]:
 		found.append(_circle(tree.global_position, TREE_RADIUS))
 	for rock: Node3D in get_tree().get_nodes_in_group("rock"):
 		found.append(_circle(rock.global_position, rock.get_meta(&"radius")))
-	for node: Node3D in get_tree().get_nodes_in_group("building"):
-		if node is LoadingSpot or node is ElfFlag:
-			found.append(_circle(node.global_position, 1.0))
+	for building: Building in get_tree().get_nodes_in_group("building"):
+		if building is LoadingSpot or building is ElfFlag:
+			found.append(_circle(building.global_position, 1.0))
 			continue
-		# Gebäude sind breiter als tief, deshalb drei Kreise nebeneinander.
-		for x: float in [-4.0, 0.0, 4.0]:
-			found.append(_circle(node.to_global(Vector3(x, 0.0, 0.0)), 3.2))
+		for part in building.bulk():
+			found.append(_circle(building.to_global(Vector3(part.x, 0.0, part.y)), part.z))
 	for vehicle: Node3D in get_tree().get_nodes_in_group("drivable"):
 		found.append(_circle(vehicle.global_position, VEHICLE_RADIUS))
 	if _around_player and _player != null and not GameState.driving:
@@ -235,6 +240,8 @@ func _show_load() -> void:
 	var layers := ceili(float(GameState.truck["boards"]) / Balance.TRUCK["boards"] * BOARD_LAYERS)
 	for i in _boards.size():
 		_boards[i].visible = i < layers
+	_furniture_floor.position.y = DECK + layers * BOARD_HEIGHT
+	FurnitureModel.show_at(_furniture, Wood.lineup(GameState.truck, "furniture", FURNITURE_PER_PIECE), FURNITURE_SIZE)
 
 
 func _build_model() -> void:
@@ -275,8 +282,16 @@ func _build_model() -> void:
 		add_child(piece)
 		_logs.append(piece)
 	for i in BOARD_LAYERS:
-		_boards.append(_box(Vector3(1.9, 0.11, 2.2), BOARDS_AT + Vector3(0.0, 0.07 + i * 0.13, 0.0),
+		_boards.append(_box(Vector3(1.9, 0.11, 2.2), BOARDS_AT + Vector3(0.0, 0.07 + i * BOARD_HEIGHT, 0.0),
 				PLANK if i % 2 == 0 else PLANK.darkened(0.14)))
+	_furniture_floor = Node3D.new()
+	_furniture_floor.position = BOARDS_AT
+	add_child(_furniture_floor)
+	@warning_ignore("integer_division")
+	for i in Balance.TRUCK["furniture"] / FURNITURE_PER_PIECE:
+		@warning_ignore("integer_division")
+		var at := Vector3(0.5 if i % 2 == 0 else -0.5, 0.0, 0.75 - i / 2 * 0.75)
+		_furniture.append(FurnitureModel.add_place(_furniture_floor, at, PI / 2.0 if i % 2 == 0 else -PI / 2.0))
 
 
 func _wheel(at: Vector3) -> void:

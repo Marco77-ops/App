@@ -33,8 +33,8 @@ var _notes: Array[Label3D] = []
 
 
 func _build() -> void:
-	build_model(self)
-	_add_collision(CABIN)
+	_build_cabin()
+	build_front(self)
 	_build_bench_collision()
 	for turn: float in [0.0, PI]:
 		_build_sign_face(turn)
@@ -45,6 +45,12 @@ func _build() -> void:
 	var crew := ElfCrew.new()
 	crew.hut = self
 	add_child(crew)
+
+
+## Das Haus selbst. Ein aufgestelltes Fertighaus (elf_house.gd) überschreibt das.
+func _build_cabin() -> void:
+	build_cabin(self)
+	_add_collision(CABIN)
 
 
 func interact() -> void:
@@ -87,19 +93,19 @@ func _hint() -> String:
 
 
 func _lamp_state() -> FlowStatus.State:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return FlowStatus.State.WAITS
 	return FlowStatus.hut_state(GameState.buildings[index], GameState.elves_paused,
 			GameState.elf_status.get(index, {}))
 
 
 func _refresh() -> void:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return
 	var elves: int = GameState.buildings[index]["elves"]
 	var paused := GameState.elves_paused and elves > 0
 	for label in _counts:
-		label.text = tr("BUILDING_ELF_HUT_SIGN") % [elves, Balance.BUILDINGS["elf_hut"]["places"]]
+		label.text = tr("BUILDING_ELF_HUT_SIGN") % [elves, Balance.BUILDINGS[GameState.buildings[index]["type"]]["places"]]
 	for label in _notes:
 		label.modulate = PAUSE_TEXT if paused else TEXT
 		if paused:
@@ -142,6 +148,11 @@ static func _label(face: Node3D, height: float, font_size: int) -> Label3D:
 
 ## Baut Hütte, Bank und Schild in den gegebenen Knoten. Der Bau-Umriss benutzt dasselbe Modell.
 static func build_model(parent: Node3D) -> void:
+	build_cabin(parent)
+	build_front(parent)
+
+
+static func build_cabin(parent: Node3D) -> void:
 	_box(parent, CABIN - Vector3(0.2, 0.0, 0.2), Vector3(0.0, CABIN.y / 2.0, 0.0), LOG_WOOD.darkened(0.35))
 	var thick := CABIN.y / WALL_LOGS
 	for i in WALL_LOGS:
@@ -171,6 +182,9 @@ static func build_model(parent: Node3D) -> void:
 	_box(parent, Vector3(0.06, 0.65, 0.04), Vector3(0.85, 1.2, front + 0.1), DARK)
 	_box(parent, Vector3(0.85, 0.06, 0.04), Vector3(0.85, 1.2, front + 0.1), DARK)
 
+
+## Die Bank und das Schild davor.
+static func build_front(parent: Node3D) -> void:
 	_lying(parent, BENCH_RADIUS, BENCH_LENGTH, BENCH_AT, LOG_WOOD.darkened(0.2), true)
 	# Der Pfosten endet unter der Tafel, sonst verdeckt er die Schrift.
 	var post := SIGN_AT.y - SIGN_SIZE.y / 2.0

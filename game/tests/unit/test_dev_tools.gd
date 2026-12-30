@@ -150,8 +150,8 @@ func test_switching_test_mode_off_ends_fast_forward() -> void:
 
 # --- Fertige Spielstände ---
 
-func test_there_are_saves_for_three_hours() -> void:
-	assert_eq(DevTools.PRESETS.size(), 3)
+func test_there_are_saves_for_four_hours() -> void:
+	assert_eq(DevTools.PRESETS.size(), 4)
 
 
 func test_preset_sets_the_state_it_describes() -> void:
@@ -233,14 +233,27 @@ func test_hour_two_is_further_than_hour_one() -> void:
 func test_everything_in_hour_three_stands_on_free_ground() -> void:
 	DevTools.toggle(true)
 	DevTools.load_preset(2)
+	_check_places()
+
+
+func test_hour_four_has_the_whole_chain_with_wood_to_start() -> void:
+	DevTools.toggle(true)
+	DevTools.load_preset(3)
+	_check_places()
+	for type: String in ["storage", "sawmill", "carpentry", "house_works", "elf_hut"]:
+		assert_true(GameState.has_building(type), type)
+	assert_true(GameState.has_truck())
+	var works := TruckSim.building_at(TruckSim.Stop.HOUSE_WORKS, GameState.buildings)
+	assert_gt(works["used"], 0, "Ein Haus ist angefangen")
+
+
+func _check_places() -> void:
 	var standing := _standing(GameState.felled)
 	for i in GameState.buildings.size():
-		var others: Array[Vector2] = []
-		for other in GameState.buildings.size():
-			if other != i:
-				others.append(TruckSim.flat(GameState.building_position(other)))
-		assert_true(FactorySim.spot_is_free(TruckSim.flat(GameState.building_position(i)), standing, others),
-				GameState.buildings[i]["type"])
+		var others := GameState.buildings.duplicate()
+		others.remove_at(i)
+		assert_true(FactorySim.fits(GameState.buildings[i]["type"], GameState.building_position(i),
+				GameState.buildings[i]["rotation"], standing, FactorySim.occupied(others)), GameState.buildings[i]["type"])
 	assert_true(TruckSim.spot_is_free(GameState.truck["sign"], GameState.truck["turn"], standing, []))
 	assert_false(TruckSim.storage_in_reach(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"]),
 			GameState.buildings).is_empty(), "Der LKW kommt ans Polter")

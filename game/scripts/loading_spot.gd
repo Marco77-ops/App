@@ -29,6 +29,11 @@ func footprint() -> Array[Vector3]:
 	return [Vector3(0.0, 0.0, 1.0)]
 
 
+## Das Schild gehört zum LKW und steht nicht in GameState.buildings.
+func _is_current() -> bool:
+	return GameState.has_truck()
+
+
 func _reach() -> float:
 	return SIGN_REACH
 

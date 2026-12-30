@@ -46,7 +46,7 @@ func test_six_rows_with_one_step_per_balance_entry() -> void:
 	assert_eq(rows.size(), 6)
 	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size() + 1)
 	assert_eq(rows[ShopModel.ROW_TRANSPORT]["steps"].size(), Balance.CARRY.size() + 3)
-	assert_eq(rows[ShopModel.ROW_SAWMILL]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size())
+	assert_eq(rows[ShopModel.ROW_PRODUCTION]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size() + 2)
 	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size())
 	assert_eq(rows[ShopModel.ROW_ELVES]["steps"].size(), Balance.BUILDINGS["elf_hut"]["most"])
 	assert_eq(rows[ShopModel.ROW_HUT]["steps"].size(), Balance.HUT_LEVELS.size())
@@ -118,12 +118,38 @@ func test_vehicle_goes_from_too_expensive_to_owned() -> void:
 	assert_eq(_states(ShopModel.ROW_TRANSPORT).slice(forwarder, ShopModel.STEP_SKIDDER), [ShopModel.State.OWNED, ShopModel.State.POOR])
 
 
-func test_forwarder_and_skidder_start_a_new_chain() -> void:
-	for row: Dictionary in ShopModel.rows():
-		var steps: Array = row["steps"]
+func test_some_steps_start_a_new_chain() -> void:
+	var expected := {
+		ShopModel.ROW_TRANSPORT: [ShopModel.STEP_FORWARDER, ShopModel.STEP_SKIDDER],
+		ShopModel.ROW_PRODUCTION: [ShopModel.STEP_CARPENTRY],
+	}
+	var rows := ShopModel.rows()
+	for r in rows.size():
+		var steps: Array = rows[r]["steps"]
 		for i in steps.size():
-			var expected: bool = row["title"] == "SHOP_TRANSPORT" and i in [ShopModel.STEP_FORWARDER, ShopModel.STEP_SKIDDER]
-			assert_eq(steps[i].get("new_chain", false), expected)
+			assert_eq(steps[i].get("new_chain", false), i in expected.get(r, []), "Reihe %d, Stufe %d" % [r, i])
+
+
+func test_carpentry_needs_a_sawmill_and_the_works_need_a_carpentry() -> void:
+	var carpentry := Vector2i(ShopModel.ROW_PRODUCTION, ShopModel.STEP_CARPENTRY)
+	var works := Vector2i(ShopModel.ROW_PRODUCTION, ShopModel.STEP_HOUSE_WORKS)
+	GameState.money = 100000
+	assert_eq(_step(carpentry.x, carpentry.y)["state"], ShopModel.State.LOCKED)
+	_build_mill()
+	assert_eq(_step(carpentry.x, carpentry.y)["state"], ShopModel.State.POOR, "Ein Ausbau des Sägewerks ist nicht nötig")
+	GameState.money = Balance.BUILDINGS["carpentry"]["cost"]
+	assert_eq(_step(carpentry.x, carpentry.y)["state"], ShopModel.State.BUY)
+	assert_true(_step(carpentry.x, carpentry.y)["closes"], "Gebaut wird draußen")
+	assert_eq(_step(works.x, works.y)["state"], ShopModel.State.LOCKED)
+	GameState.place_building("carpentry", Vector3(-30, 0, 30), 0.0)
+	assert_eq(_step(carpentry.x, carpentry.y)["state"], ShopModel.State.OWNED)
+	assert_eq(_step(works.x, works.y)["state"], ShopModel.State.POOR)
+	GameState.money = Balance.BUILDINGS["house_works"]["cost"]
+	watch_signals(GameState)
+	_step(works.x, works.y)["buy"].call()
+	assert_signal_emitted_with_parameters(GameState, "build_requested", ["house_works"])
+	GameState.place_building("house_works", Vector3(-30, 0, -30), 0.0)
+	assert_eq(_step(works.x, works.y)["state"], ShopModel.State.OWNED)
 
 
 func test_machines_unlock_and_can_be_bought() -> void:
@@ -143,14 +169,14 @@ func test_machines_unlock_and_can_be_bought() -> void:
 
 func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:
 	GameState.money = Balance.BUILDINGS["sawmill"]["cost"]
-	var step := _step(ShopModel.ROW_SAWMILL, 0)
+	var step := _step(ShopModel.ROW_PRODUCTION, 0)
 	assert_eq(step["state"], ShopModel.State.BUY)
 	assert_true(step["closes"])
 	watch_signals(GameState)
 	step["buy"].call()
 	assert_signal_emitted_with_parameters(GameState, "build_requested", ["sawmill"])
 	assert_eq(GameState.money, Balance.BUILDINGS["sawmill"]["cost"], "Bezahlt wird erst beim Bauen")
-	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
 		ShopModel.State.BUY, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
 	])
 
@@ -158,20 +184,20 @@ func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:
 func test_sawmill_levels_unlock_after_building() -> void:
 	_build_mill()
 	var levels: Array = Balance.BUILDINGS["sawmill"]["levels"]
-	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
 		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
 	])
 	GameState.money = levels[0]["cost"]
 	_bring_wood(levels[0])
-	var step := _step(ShopModel.ROW_SAWMILL, 1)
+	var step := _step(ShopModel.ROW_PRODUCTION, 1)
 	assert_eq(step["cost"], levels[0]["cost"])
 	assert_false(step["closes"])
 	step["buy"].call()
 	assert_eq(GameState.buildings[0]["level"], 1)
 	GameState.money = levels[1]["cost"]
 	_bring_wood(levels[1])
-	_step(ShopModel.ROW_SAWMILL, 2)["buy"].call()
-	assert_eq(_states(ShopModel.ROW_SAWMILL), [
+	_step(ShopModel.ROW_PRODUCTION, 2)["buy"].call()
+	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
 		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED,
 	])
 

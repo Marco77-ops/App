@@ -269,7 +269,7 @@ func test_upgrades_hit_the_right_building_when_both_stand() -> void:
 	GameState.place_building("sawmill", -SPOT, 0.0)
 	GameState.money = Balance.BUILDINGS["sawmill"]["levels"][0]["cost"]
 	_bring_wood(Balance.BUILDINGS["sawmill"]["levels"][0])
-	ShopModel.rows()[ShopModel.ROW_SAWMILL]["steps"][1]["buy"].call()
+	ShopModel.rows()[ShopModel.ROW_PRODUCTION]["steps"][1]["buy"].call()
 	assert_eq(GameState.buildings[0]["level"], 0)
 	assert_eq(GameState.buildings[1]["level"], 1)
 

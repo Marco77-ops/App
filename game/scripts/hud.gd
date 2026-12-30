@@ -117,10 +117,13 @@ func _refresh() -> void:
 	var boards := GameState.carrying_boards + GameState.vehicle_boards + GameState.sled_boards
 	if boards > 0:
 		_stats.text += "\n" + tr("HUD_BOARDS") % boards
-	var huts := GameState.building_count("elf_hut")
-	if huts > 0:
+	var furniture := GameState.carrying_furniture + GameState.vehicle_furniture + GameState.sled_furniture
+	if furniture > 0:
+		_stats.text += "\n" + tr("HUD_FURNITURE") % furniture
+	var places := Crew.places(GameState.buildings)
+	if places > 0:
 		_stats.text += "\n" + tr("HUD_ELVES_PAUSED" if GameState.elves_paused else "HUD_ELVES") % [
-			Crew.count(GameState.buildings), huts * Balance.BUILDINGS["elf_hut"]["places"],
+			Crew.count(GameState.buildings), places,
 		]
 	# Das Ziel steht unter dem Textblock, der je nach Spielstand zwei Zeilen länger wird.
 	_goal.position = Vector2(_stats.position.x, _stats.position.y + _stats.get_minimum_size().y + 8.0)

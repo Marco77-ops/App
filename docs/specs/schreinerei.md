@@ -1,6 +1,6 @@
 # Spec: Schreinerei und Fertighaus-Werk
 
-Aufgabe im Plan: `P5-01` · Stand: Regeln gewählt, wird gebaut · 30.12.2026
+Aufgabe im Plan: `P5-01` · Stand: gebaut, Selberspielen steht aus · 30.12.2026
 
 ## Wozu
 
@@ -47,6 +47,7 @@ Vorlage: `docs/entwuerfe/schreinerei/index.html`.
 | Abschnitte | Boden 15 Bretter in 15 s, Wände 21 in 20 s, Dach 24 in 15 s, 4 Möbel in 10 s | Aus dem Entwurf |
 | Preis je Haus | doppelter Wert von allem, was drinsteckt, 744 € aus Tanne | Aus dem Entwurf |
 | Wartezeit bis zum Verkauf | 10 s | Reicht, um danebenzustehen und E zu drücken |
+| Davon ist der Tieflader da | die letzten 6 s | Reicht für hinfahren, aufladen und wegfahren |
 | Eigene Häuser | höchstens 3, je 4 Plätze | Mit 12 Elfen reicht der Wald gerechnet 4 Stunden, mit 24 noch 2 |
 | Platz in der Schreinerei | 64 Bretter, 12 Möbel | Ab 29 Brettern sind immer 8 von einer Art dabei, Reste verstopfen sie also nie |
 | Platz im Werk | 120 Bretter, 8 Möbel | Zwei Häuser |
@@ -67,7 +68,7 @@ Vorlage: `docs/entwuerfe/schreinerei/index.html`.
 ## Regeln und Sonderfälle
 
 Jede Zeile ist ein Unit-Test in `test_carpentry.gd`, `test_house_works.gd`, `test_cargo.gd`, `test_goods_truck.gd`,
-`test_goods_model.gd` oder, wo es um Bestehendes geht, in der Datei dafür.
+`test_goods_model.gd`, `test_goods_views.gd`, `test_house_model.gd` oder, wo es um Bestehendes geht, in der Datei dafür.
 
 **Schreinerei**
 
@@ -86,7 +87,9 @@ Jede Zeile ist ein Unit-Test in `test_carpentry.gd`, `test_house_works.gd`, `tes
 - Die Tafel zählt Verbautes und Vorrat zusammen, aber nie mehr, als ein Haus braucht.
 - Ein fertiges Haus wird nach zehn Sekunden verkauft, zum doppelten Wert von allem, was drinsteckt, mal dem Faktor der
   Zentrale. Danach fängt das nächste an. Solange es dasteht, wird nicht weitergebaut.
-- Solange der Holz-LKW am Werk steht oder dorthin fährt, wartet der Tieflader.
+- Solange der Holz-LKW am Werk steht oder dorthin fährt, wartet der Tieflader. Ist er schon auf dem Hof, holt er das
+  Haus zu Ende ab, und der Holz-LKW fährt erst danach los. So fahren sie nie ineinander.
+- Wo Hof, Ausfahrt und Werkstatt sind, verschwinden beim Bauen Felsen und Baumstümpfe.
 - Ein vorgemerktes Haus wird nicht verkauft. Vormerken lässt sich bis zur Fertigstellung zurücknehmen.
 - Aufstellen macht den Hof frei und kostet nichts. Bricht man ab, bleibt das Haus stehen.
 - Ein aufgestelltes Haus hat vier leere Plätze. Elfen darin zählen beim Lohn und arbeiten wie die aus der Hütte.
@@ -113,6 +116,23 @@ Jede Zeile ist ein Unit-Test in `test_carpentry.gd`, `test_house_works.gd`, `tes
 - Möbel, das halbe Haus, die Vormerkung und die eigenen Häuser stehen im Spielstand. Alte Spielstände laden wie bisher,
   kaputte Werte werden auf die Grenzen gekürzt.
 
+## Gemessen: Ein LKW reicht
+
+Gerechnet nur mit Tanne und ohne Bäume im Weg, Einnahmen je Minute:
+
+| Stämme je Minute (Elfen etwa) | nur Sägewerk | mit Schreinerei | mit Werk |
+|---|---|---|---|
+| 11 (4) | 144 € | 176 € | 266 € |
+| 21 (8) | 240 € | 304 € | 576 € |
+| 32 (12) | 384 € | 486 € | 782 € |
+| 40 (15) | 480 € | nicht gemessen | 889 € |
+
+Bis dahin bleibt nichts liegen. Ab etwa 50 Stämmen je Minute staut es sich, aber ohne die neuen Gebäude genauso, dort ist
+der LKW selbst die Grenze. Bei 32 Stämmen entstehen rund 0,8 Häuser je Minute. Ist jeder fünfte Stamm eine Eiche, bringt
+das 1.880 € statt 782 €. Der Unit-Test `test_one_truck_is_enough_for_twelve_elves` hält das fest.
+
+Zum Testen: F1, dann **6** lädt "Stunde vier" mit beiden Gebäuden und einem halben Haus (`testabkuerzungen.md`).
+
 ## Ohne Rückfrage entschieden, leicht zurückzunehmen
 
 1. **Von beiden Gebäuden gibt es je eins, ohne Ausbaustufen.** Der LKW kennt je Art nur ein Gebäude, wie beim Sägewerk.
@@ -125,6 +145,7 @@ Jede Zeile ist ein Unit-Test in `test_carpentry.gd`, `test_house_works.gd`, `tes
 8. **Der Laden legt beide zum Sägewerk,** die Reihe heißt jetzt "Produktion". Eine siebte Reihe passt nicht ins Bild.
 9. **Das Werk braucht mehr Platz als andere Gebäude,** weil der Hof und die Ausfahrt frei sein müssen.
 10. **Der Tieflader ist nur Bild.** Er braucht keinen Weg durch den Wald und kostet nichts.
+11. **"Stunde vier" als Testspielstand,** damit niemand für den Test 13.000 € verdienen muss.
 
 ## Nicht Teil dieser Aufgabe
 
@@ -138,10 +159,10 @@ danach weiter, sie werden mit einer Warnung übersprungen.
 
 ## Fertig, wenn
 
-- [ ] Unit-Tests für alle Regeln sind grün
-- [ ] Rauchtest baut beide Gebäude, liefert, baut ein Haus, behält es und stellt es auf
-- [ ] Gemessen, ob ein LKW für die ganze Kette reicht
-- [ ] Bildschirmfoto-Werkzeug hat Aufnahmen von beiden Gebäuden, den Bauabschnitten und einem eigenen Haus
+- [x] Unit-Tests für alle Regeln sind grün
+- [x] Rauchtest baut beide Gebäude, liefert, baut ein Haus, behält es und stellt es auf
+- [x] Gemessen, ob ein LKW für die ganze Kette reicht (ja, siehe oben)
+- [x] Bildschirmfoto-Werkzeug hat Aufnahmen von beiden Gebäuden, den Bauabschnitten und einem eigenen Haus
 - [ ] Checkliste zum Selberspielen (Alexandros):
   - [ ] Ohne Erklärung ist klar, dass das Holz bestimmt, was gebaut wird
   - [ ] Die Tafel zeigt verständlich, was dem Haus noch fehlt

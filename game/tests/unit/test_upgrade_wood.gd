@@ -32,7 +32,7 @@ func _build(type: String, at: Vector3) -> Dictionary:
 
 
 func _mill_step() -> Dictionary:
-	return ShopModel.rows()[ShopModel.ROW_SAWMILL]["steps"][1]
+	return ShopModel.rows()[ShopModel.ROW_PRODUCTION]["steps"][1]
 
 
 func test_upgrade_needs_the_right_wood() -> void:

@@ -5,10 +5,6 @@ extends Building
 
 const WOOD_DARK := Color(0.24, 0.17, 0.12)
 const PANEL := Color(0.09, 0.13, 0.17)
-const BAR_BACK := Color(0.2, 0.27, 0.35)
-const BAR_OK := Color(0.45, 0.72, 0.42)
-const BAR_FULL := Color(0.85, 0.27, 0.2)
-const TEXT := Color(0.95, 0.95, 0.92)
 
 ## Größe des Bau-Umrisses.
 const OUTLINE := Vector3(8.2, 3.2, 3.4)
@@ -22,15 +18,12 @@ const ROW_HEIGHT := 0.35
 const STACK_WIDTH := PIECES_PER_ROW * PIECE_RADIUS * 2.0
 const GROUND := 0.2
 const SIGN_AT := Vector3(3.6, 2.0, 0.9)
-const BAR_SIZE := Vector2(1.4, 0.16)
 
 ## Ein Stapel je Baumart, alle teilen sich dieselben Plätze.
 var _stacks := {}
 var _shown: Array[String] = []
 var _posts: Array[MeshInstance3D] = []
-var _labels: Array[Label3D] = []
-var _bars: Array[MeshInstance3D] = []
-var _bar_material: StandardMaterial3D
+var _bars: Array[SignBar] = []
 
 
 func _build() -> void:
@@ -38,9 +31,15 @@ func _build() -> void:
 	_add_collision(Vector3(STACK_WIDTH + 0.5, 3.4, PIECE_LENGTH))
 	_build_stack()
 	# Das Schild ist von beiden Seiten lesbar, weil man das Polter frei drehen kann.
-	_bar_material = _material(BAR_OK)
 	for turn: float in [0.0, PI]:
-		_build_sign_face(turn)
+		var face := Node3D.new()
+		face.position = SIGN_AT
+		face.rotation.y = turn
+		add_child(face)
+		var bar := SignBar.new()
+		bar.position = Vector3(0.0, -0.2, 0.05)
+		face.add_child(bar)
+		_bars.append(bar)
 	_add_lamp(SIGN_AT + Vector3.UP * 0.4)
 
 
@@ -58,7 +57,7 @@ func footprint() -> Array[Vector3]:
 
 ## Ein volles Polter steht nur dann still, wenn der LKW es nicht leert.
 func _lamp_state() -> FlowStatus.State:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return FlowStatus.State.WAITS
 	var building := GameState.buildings[index]
 	return FlowStatus.building_state(building, FlowStatus.truck_empties(building, GameState.truck))
@@ -69,7 +68,7 @@ func _hint() -> String:
 
 
 func _refresh() -> void:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return
 	var building := GameState.buildings[index]
 	var amount: int = building["input"]
@@ -78,13 +77,9 @@ func _refresh() -> void:
 	for post in _posts:
 		_set_post_height(post, _height_for(places))
 	var full := FactorySim.is_full(building)
-	_bar_material.albedo_color = BAR_FULL if full else BAR_OK
-	var share := clampf(float(amount) / places, 0.0, 1.0)
-	for i in _labels.size():
-		_labels[i].text = tr("BUILDING_STORAGE_SIGN_FULL" if full else "BUILDING_STORAGE_SIGN") % [amount, places]
-		_bars[i].visible = amount > 0
-		_bars[i].scale.x = maxf(share, 0.01)
-		_bars[i].position.x = -BAR_SIZE.x * (1.0 - share) / 2.0
+	var text := tr("BUILDING_STORAGE_SIGN_FULL" if full else "BUILDING_STORAGE_SIGN") % [amount, places]
+	for bar in _bars:
+		bar.show_share(text, float(amount) / places, full)
 
 
 ## Höhe des Stapels in Metern, wenn alle Plätze belegt sind.
@@ -135,28 +130,6 @@ func _show_stack(kinds: Array[String]) -> void:
 		used[kinds[i]] = number + 1
 	for kind: String in _stacks:
 		_stacks[kind].visible_instance_count = used.get(kind, 0)
-
-
-func _build_sign_face(turn: float) -> void:
-	var face := Node3D.new()
-	face.position = SIGN_AT
-	face.rotation.y = turn
-	add_child(face)
-	var label := Label3D.new()
-	label.font_size = 64
-	label.outline_size = 0
-	label.pixel_size = 0.0036
-	label.modulate = TEXT
-	label.position = Vector3(0.0, 0.14, 0.07)
-	face.add_child(label)
-	_labels.append(label)
-	_box(face, Vector3(BAR_SIZE.x, BAR_SIZE.y, 0.02), Vector3(0.0, -0.2, 0.06), BAR_BACK)
-	var holder := Node3D.new()
-	holder.position = Vector3(0.0, -0.2, 0.08)
-	face.add_child(holder)
-	var bar := _box(holder, Vector3(BAR_SIZE.x, BAR_SIZE.y, 0.02), Vector3.ZERO, BAR_OK)
-	bar.material_override = _bar_material
-	_bars.append(bar)
 
 
 ## Baut Unterlage, Stützen und Schild in den gegebenen Knoten und gibt die Stützen zurück.

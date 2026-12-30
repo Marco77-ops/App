@@ -105,7 +105,7 @@ func hint() -> String:
 		return tr("HUD_HINT_HARVEST") % tr(Balance.TREE_KINDS[target.kind]["name"])
 	if _drives_itself():
 		return "HUD_HINT_DRIVER_OFF"
-	return "HUD_HINT_DRIVER_ON" if GameState.has_building("elf_hut") else super()
+	return "HUD_HINT_DRIVER_ON" if Crew.places(GameState.buildings) > 0 else super()
 
 
 func enter() -> void:

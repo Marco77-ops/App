@@ -308,6 +308,7 @@ func _ready() -> void:
 				"Goldene Tanne bringt den Bonus und zählt mit")
 	await _check_kinds(reloaded, driver)
 	await _check_machines(reloaded, driver)
+	await _check_goods(reloaded, driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -821,6 +822,170 @@ func _check_machines(main: Node, driver: Player) -> void:
 	_check(GameState.load_game() and GameState.machines["harvester"]["hut"] == hut and not GameState.lying.is_empty(),
 			"Der Spielstand kennt Fahrer und Stämme am Boden")
 	GameState.release_driver()
+
+
+## Schreinerei und Fertighaus-Werk (docs/specs/schreinerei.md): bauen, Bretter abgeben, Möbel mitnehmen, ein Haus
+## verkaufen, eins behalten und aufstellen, dazu eine Fahrt des LKW zu beiden.
+func _check_goods(main: Node, driver: Player) -> void:
+	var shop_spot := Vector3(-40.0, 0.0, -82.0)
+	var works_spot := Vector3(-66.0, 0.0, -82.0)
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if minf(tree.global_position.distance_to(shop_spot), tree.global_position.distance_to(works_spot + Vector3(0.0, 0.0, 5.0))) < 24.0:
+			tree.remove_from_group("tree")
+			tree.queue_free()
+	await _frames(2)
+	GameState.carrying = 0
+	GameState.sled_parked = false
+	GameState.carry_level = 2
+	GameState.money = 0
+	var carpentry := await _build(main, driver, "carpentry", shop_spot, BuildMode.DISTANCE) as Carpentry
+	_check(carpentry != null and GameState.money == 0, "Schreinerei steht und ist bezahlt")
+	var works := await _build(main, driver, HouseSim.WORKS, works_spot, BuildMode.DISTANCE_WORKS) as HouseWorks
+	_check(works != null and GameState.money == 0, "Fertighaus-Werk steht und ist bezahlt")
+	if carpentry == null or works == null:
+		return
+	var shop := GameState.buildings[carpentry.index]
+	var yard := GameState.buildings[works.index]
+
+	Wood.add(GameState, "carrying_boards", "oak", 8)
+	await _stand_at(driver, shop_spot + Vector3(0.0, 0.1, 5.5), shop_spot)
+	_check(GameState.building_hint == "HUD_HINT_DELIVER_BOARDS", "An der Schreinerei steht der Hinweis zum Abgeben")
+	await _press_interact()
+	_check(shop["input"] == 8 and GameState.carrying_boards == 0, "Acht Bretter in der Schreinerei abgegeben")
+	Engine.time_scale = 4.0
+	await get_tree().create_timer(Balance.BUILDINGS["carpentry"]["seconds"] + 1.0).timeout
+	Engine.time_scale = 1.0
+	await _press_interact()
+	_check(Wood.tally(GameState, "carrying_furniture") == {"oak": 1}, "Aus Eiche wurde ein Tisch, er kommt mit")
+
+	await _stand_at(driver, works_spot + Vector3(0.0, 0.1, 9.0), works_spot)
+	await _press_interact()
+	_check(Wood.tally(yard, "furniture") == {"oak": 1}, "Der Tisch steht im Fertighaus-Werk")
+	Wood.add(yard, "used", "fir", 52)
+	Wood.add(yard, "input", "fir", 8)
+	Wood.add(yard, "furniture", "fir", 3)
+	await _press_interact()
+	_check(yard["kept"], "E merkt das Haus vor, noch während es wächst")
+	await _press_interact()
+	_check(not yard["kept"], "Noch einmal E gibt es zum Verkauf frei")
+	# Nebenher geht Lohn ab, und Elfen verkaufen Holz. Deshalb zählt der gemeldete Preis und nicht der Kontostand.
+	# Ein Haus zählt auch für den Auftrag. Dessen Bonus käme sonst je nach Welt noch dazu.
+	GameState.order = {}
+	var sold: Array[int] = []
+	var note := func(_index: int, amount: int) -> void: sold.append(amount)
+	GameState.house_sold.connect(note)
+	var loader_seen := false
+	var tallest := 0.0
+	Engine.time_scale = 4.0
+	for i in 600:
+		await get_tree().physics_frame
+		var loader: LowLoader = works.get("_loader")
+		loader_seen = loader_seen or loader.visible
+		tallest = maxf(tallest, (works.get("_house") as Node3D).position.y)
+		if not sold.is_empty():
+			break
+	Engine.time_scale = 1.0
+	GameState.house_sold.disconnect(note)
+	var worth := roundi(2 * (60 * Balance.BOARD_PRICE + 3 * 48 + 240) * GameState.price_factor())
+	_check(sold.size() == 1 and sold[0] == worth and GameState.money > 0, "Haus für %d € verkauft (%s)" % [worth, sold])
+	_check(loader_seen and tallest > 0.8 and yard["used"] == 0, "Der Tieflader hat es geholt, der Hof ist frei")
+
+	Wood.add(yard, "used", "fir", 60)
+	Wood.add(yard, "fitted", "fir", 4)
+	await _press_interact()
+	var outline: BuildMode = main.get_node_or_null("Bauplatz")
+	_check(outline != null and yard["kept"] and outline.type == HouseSim.HOUSE, "E am fertigen Haus zeigt den Umriss zum Aufstellen")
+	if outline == null:
+		return
+	outline.cancel()
+	await _frames(2)
+	_check(HouseSim.is_ready(yard), "Wer abbricht, behält das Haus")
+	await _press_interact()
+	outline = main.get_node_or_null("Bauplatz")
+	await _stand_at(driver, shop_spot + Vector3(0.0, 0.1, 26.0), shop_spot)
+	_check(outline != null and outline.spot_free, "Neben der Schreinerei ist Platz für das Haus")
+	if outline == null:
+		return
+	outline.confirm()
+	await _frames(3)
+	var home: ElfHouse = null
+	for building: Building in get_tree().get_nodes_in_group("building"):
+		if building is ElfHouse:
+			home = building
+	_check(home != null and yard["used"] == 0 and not yard["kept"], "Das eigene Haus steht, der Hof ist frei")
+	if home != null:
+		_check(Crew.free_places(GameState.buildings[home.index]) == 4, "Darin ist Platz für vier Elfen")
+		GameState.money = Balance.ELF["cost"]
+		_check(GameState.hire_elf(home.index), "Ein Elf zieht ein")
+		await _frames(3)
+		_check(not home.find_children("*", "ElfView", true, false).is_empty(), "Er steht vor dem Haus")
+	main.save()
+	_check(GameState.load_game() and GameState.has_building(HouseSim.HOUSE), "Der Spielstand kennt das eigene Haus")
+	await _check_goods_truck(main, driver, shop_spot)
+
+
+## Der LKW kommt von der Schreinerei zum Werk und weiter, ohne durch ein Gebäude zu fahren.
+func _check_goods_truck(main: Node, driver: Player, shop_spot: Vector3) -> void:
+	var post := shop_spot + Vector3(0.0, 0.0, 30.0)
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.global_position.distance_to(post) < 12.0:
+			tree.remove_from_group("tree")
+			tree.queue_free()
+	driver.global_position = Vector3(0.0, 0.1, 15.0)
+	GameState.money = Balance.TRUCK["cost"]
+	GameState.place_loading_spot(post, 0.0)
+	await _frames(3)
+	var truck := GameState.truck
+	var shop := TruckSim.building_at(TruckSim.Stop.CARPENTRY, GameState.buildings)
+	var yard := TruckSim.building_at(TruckSim.Stop.HOUSE_WORKS, GameState.buildings)
+	Wood.add(shop, "output", "birch", 2)
+	Wood.add(truck, "boards", "fir", 80)
+	truck["stop"] = TruckSim.Stop.CARPENTRY
+	truck["position"] = TruckSim.stop_position(truck, GameState.buildings)
+	truck["driving"] = false
+	var delivered := false
+	var closest := INF
+	Engine.time_scale = 4.0
+	for i in 1200:
+		await get_tree().physics_frame
+		var here := TruckSim.flat(truck["position"])
+		for building: Building in get_tree().get_nodes_in_group("building"):
+			if building is Carpentry or building is HouseWorks:
+				for part in building.footprint():
+					closest = minf(closest, here.distance_to(TruckSim.flat(building.to_global(Vector3(part.x, 0.0, part.y)))) - part.z)
+		delivered = delivered or yard["furniture"] + yard["fitted"] >= 2
+		if delivered and truck["stop"] == TruckSim.Stop.SIGN and truck["driving"]:
+			break
+	Engine.time_scale = 1.0
+	_check(delivered and shop["input"] + shop["output"] * 8 > 0,
+			"Der LKW bringt 60 Bretter und die Möbel ins Werk, der Rest bleibt in der Schreinerei")
+	_check(truck["stop"] == TruckSim.Stop.SIGN, "Leer fährt er gleich wieder zum Ladeplatz")
+	_check(closest > 0.6, "Er fährt an den neuen Gebäuden vorbei, nicht hindurch (%.1f m)" % closest)
+	main.save()
+
+
+## Stellt den Umriss auf, bestätigt ihn und gibt das neue Gebäude zurück.
+func _build(main: Node, driver: Player, type: String, at: Vector3, distance: float) -> Building:
+	await _stand_at(driver, at + Vector3(0.0, 0.1, distance), at)
+	GameState.money = Balance.BUILDINGS[type]["cost"]
+	GameState.build_requested.emit(type)
+	await _frames(3)
+	var outline: BuildMode = main.get_node_or_null("Bauplatz")
+	if outline == null or not outline.spot_free:
+		return null
+	outline.confirm()
+	await _frames(3)
+	for building: Building in get_tree().get_nodes_in_group("building"):
+		if building.index == GameState.buildings.size() - 1 and not building is ElfFlag:
+			return building
+	return null
+
+
+func _stand_at(driver: Player, at: Vector3, look: Vector3) -> void:
+	driver.global_position = at
+	driver.velocity = Vector3.ZERO
+	driver.look_at(Vector3(look.x, at.y, look.z))
+	await _frames(3)
 
 
 ## Drückt E über die echte Taste, damit auch geprüft ist, wer sie bekommt.

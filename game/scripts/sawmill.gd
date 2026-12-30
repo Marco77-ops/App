@@ -61,7 +61,7 @@ func _hint() -> String:
 
 
 func _refresh() -> void:
-	if index < 0 or index >= GameState.buildings.size():
+	if not _is_current():
 		return
 	var building := GameState.buildings[index]
 	var recipe: Dictionary = Balance.BUILDINGS[building["type"]]
@@ -85,7 +85,9 @@ func _show_share(pile: Array[MeshInstance3D], amount: int, storage: int) -> void
 		pile[i].visible = i < shown
 
 
-func _on_worked() -> void:
+func _on_worked(worked: int) -> void:
+	if worked != index:
+		return
 	Fx.burst(global_transform * Vector3(2.9, 1.1, 0.0), Fx.CHIP_COLOR, 6, 2.0)
 	if _player != null and _player.global_position.distance_to(global_position) < 25.0:
 		Sfx.play(&"hit_saw", -16.0, 0.15)

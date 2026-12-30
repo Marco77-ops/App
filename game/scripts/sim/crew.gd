@@ -11,6 +11,14 @@ static func count(buildings: Array[Dictionary]) -> int:
 	return total
 
 
+## Alle Plätze für Elfen, in Hütten und eigenen Häusern.
+static func places(buildings: Array[Dictionary]) -> int:
+	var total := 0
+	for building in buildings:
+		total += Balance.BUILDINGS[building["type"]].get("places", 0)
+	return total
+
+
 ## Freie Plätze in diesem Gebäude. Wo keine Elfen wohnen, sind es immer null.
 static func free_places(building: Dictionary) -> int:
 	return Balance.BUILDINGS[building["type"]].get("places", 0) - building.get("elves", 0)
