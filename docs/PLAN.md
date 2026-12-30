@@ -12,10 +12,14 @@ Licht und Ton (O17, Phase 6) heißt es nicht mehr MVP.
 Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gearbeitet wird, steht in
 [ARBEITSWEISE.md](ARBEITSWEISE.md): sichtbare Varianten vor jeder Aufgabe, gebaut wird erst nach der Wahl.
 
-**Reihenfolge:**
+**Reihenfolge (Alexandros, 30.12.2026, E46):** erst alles einbauen, dann schön machen, dann beleben, dann selbst testen.
+Für keinen der Punkte gibt es fertige Varianten, außer beim Design. Also vor jedem Varianten zeigen und wählen lassen.
 
-1. `P5-04` Story (O1). Dafür gibt es noch keine Entwürfe. Erst Varianten zeigen und Alexandros wählen lassen, dann bauen.
-2. `P6-01` das neue Design
+1. Die übrigen Mechaniken: `P5-04` Story (O1), `P3-13` Sammelobjekte, `P5-06` Weihnachts-Optik für Upgrades
+2. `P6-01` das neue Design, so sparsam, dass es auf dem Laptop von Alexandros mit 30 Bildern pro Sekunde läuft (`P6-05`)
+3. `P6-07` eine deutlich lebhaftere Welt
+4. `P6-08` Easter Eggs und Geheimnisse
+5. Endspurt: Alexandros spielt selbst und prüft vor allem, ob es Spaß macht
 
 `P5-01` Schreinerei und Fertighaus-Werk und `P5-03` Förderstrecken sind gebaut (30.12.2026).
 
@@ -486,8 +490,15 @@ bis vier Stunden.
 - [ ] `P6-02` Musik und Ton
 - [ ] `P6-03` Tutorial in den ersten Minuten
 - [ ] `P6-04` Balance über die ganze Spielzeit
-- [ ] `P6-05` Performance auf schwächeren Rechnern
+- [ ] `P6-05` Performance auf schwächeren Rechnern. **Ziel: mindestens 30 Bilder pro Sekunde auf dem Laptop von Alexandros**
+  (30.12.2026). Mehr muss es dort nicht sein, laut ihm ist nur sein Rechner so schwach. Gemessen darauf (Intel Iris Plus), Zentrale in
+  1280 × 720: heutige Optik 66 Bilder pro Sekunde, neues Design in der sparsamen Fassung 33 (`docs/entwuerfe/stilbilder/`).
+  Das reicht knapp, in Full HD ist die sparsame Fassung noch nicht gemessen. Was `P6-07` an Tieren, Figuren und Wetter dazubringt, muss woanders eingespart werden, also nach jedem
+  Schritt nachmessen.
 - [ ] `P6-06` Erfolge
+- [ ] `P6-07` Die Welt wird deutlich lebhafter (Alexandros, 30.12.2026). Was das heißt, ist offen. Erst Varianten zeigen.
+- [ ] `P6-08` Easter Eggs und Geheimnisse zum Entdecken, im Geist von GTA und Red Dead Redemption (Alexandros, 30.12.2026).
+  Nur die Idee übernehmen, keine Figuren, Namen oder Orte. Erst Varianten zeigen. `P3-13` Sammelobjekte passt dazu.
 
 Fertig, wenn: Fünf fremde Testspieler spielen ohne Hilfe bis zum Ende.
 

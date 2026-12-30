@@ -56,6 +56,7 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E43 | Holz-LKW neben den Strecken (`P5-03`) | Er macht, was übrig ist: Wo eine Strecke liegt, lässt er die Finger davon. Er liefert, wo eine fehlt, und verkauft den Rest. (Alexandros, 30.12.2026) | Variante A. Gemessen brächte eine einzelne Strecke sonst weniger als gar keine. |
 | E44 | Aussehen der Förderstrecken (`P5-03`) | Seilbahn: Das Holz hängt an Seilen zwischen Masten, LKW und Elfen gehen darunter durch. (Alexandros, 30.12.2026) | Variante C. So etwas gibt es im echten Forst (E20), und am Boden bleibt alles frei. Im Spiel heißt sie Seilbahn. |
 | E45 | Sägewerk Stufe 4 (`P5-03`) | Doppelt so schnell wie Stufe 3, für 6.000 € und 30 Birkenstämme. (Alexandros, 30.12.2026) | Variante B. Ohne sie bremst ab etwa 40 Stämmen je Minute die Säge, und die Strecken brächten wenig. |
+| E46 | Reihenfolge bis zum großen Test | Erst alle Mechaniken einbauen, dann das neue Design mit mindestens 30 Bildern pro Sekunde auf seinem Laptop, dazu eine deutlich lebhaftere Welt und Easter Eggs. Danach testet Alexandros selbst. (Alexandros, 30.12.2026) | Ob es Spaß macht, zeigt sich erst, wenn alles zusammen da ist. |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei
