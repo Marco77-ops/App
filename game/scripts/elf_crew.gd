@@ -24,6 +24,7 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 	_flag = GameState.flag_position(hut.index)
 	GameState.building_placed.connect(_on_building_placed)
+	GameState.ropeways_changed.connect(_on_building_placed.bind(-1))
 	WalkMap.forget()
 	_match_count()
 

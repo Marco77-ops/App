@@ -244,7 +244,8 @@ func test_too_many_logs_in_a_save_are_cut_to_the_places_of_the_level() -> void:
 # --- Laden und nächstes Ziel ---
 
 func _states() -> Array:
-	return ShopModel.rows()[ShopModel.ROW_STORAGE]["steps"].map(
+	# Hinter dem Polter steht in derselben Reihe die Seilbahn (test_ropeway.gd).
+	return ShopModel.rows()[ShopModel.ROW_STORAGE]["steps"].slice(0, 1 + _recipe["levels"].size()).map(
 			func(step: Dictionary) -> int: return step["state"])
 
 

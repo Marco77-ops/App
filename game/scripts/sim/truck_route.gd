@@ -81,13 +81,14 @@ static func _nearest_free(grid: AStarGrid2D, cell: Vector2i) -> Vector2i:
 static func _straighten(grid: AStarGrid2D, points: PackedVector2Array) -> PackedVector2Array:
 	var result := PackedVector2Array([points[0]])
 	for i in range(2, points.size()):
-		if not _in_sight(grid, result[-1], points[i]):
+		if not in_sight(grid, result[-1], points[i]):
 			result.append(points[i - 1])
 	result.append(points[-1])
 	return result
 
 
-static func _in_sight(grid: AStarGrid2D, a: Vector2, b: Vector2) -> bool:
+## Ob zwischen zwei Punkten alles frei ist.
+static func in_sight(grid: AStarGrid2D, a: Vector2, b: Vector2) -> bool:
 	var samples := ceili(a.distance_to(b) / (CELL * 0.5))
 	for i in samples + 1:
 		var cell := _cell(a.lerp(b, float(i) / maxi(samples, 1)))

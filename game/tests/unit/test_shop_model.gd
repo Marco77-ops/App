@@ -47,7 +47,7 @@ func test_six_rows_with_one_step_per_balance_entry() -> void:
 	assert_eq(rows[ShopModel.ROW_TOOLS]["steps"].size(), Balance.TOOLS.size() + 1)
 	assert_eq(rows[ShopModel.ROW_TRANSPORT]["steps"].size(), Balance.CARRY.size() + 3)
 	assert_eq(rows[ShopModel.ROW_PRODUCTION]["steps"].size(), 1 + Balance.BUILDINGS["sawmill"]["levels"].size() + 2)
-	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size())
+	assert_eq(rows[ShopModel.ROW_STORAGE]["steps"].size(), 1 + Balance.BUILDINGS["storage"]["levels"].size() + 1)
 	assert_eq(rows[ShopModel.ROW_ELVES]["steps"].size(), Balance.BUILDINGS["elf_hut"]["most"])
 	assert_eq(rows[ShopModel.ROW_HUT]["steps"].size(), Balance.HUT_LEVELS.size())
 
@@ -122,6 +122,7 @@ func test_some_steps_start_a_new_chain() -> void:
 	var expected := {
 		ShopModel.ROW_TRANSPORT: [ShopModel.STEP_FORWARDER, ShopModel.STEP_SKIDDER],
 		ShopModel.ROW_PRODUCTION: [ShopModel.STEP_CARPENTRY],
+		ShopModel.ROW_STORAGE: [1 + Balance.BUILDINGS["storage"]["levels"].size()],
 	}
 	var rows := ShopModel.rows()
 	for r in rows.size():
@@ -177,7 +178,7 @@ func test_sawmill_is_built_outside_so_the_first_step_closes_the_shop() -> void:
 	assert_signal_emitted_with_parameters(GameState, "build_requested", ["sawmill"])
 	assert_eq(GameState.money, Balance.BUILDINGS["sawmill"]["cost"], "Bezahlt wird erst beim Bauen")
 	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
-		ShopModel.State.BUY, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
+		ShopModel.State.BUY, ShopModel.State.LOCKED, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
 	])
 
 
@@ -185,7 +186,7 @@ func test_sawmill_levels_unlock_after_building() -> void:
 	_build_mill()
 	var levels: Array = Balance.BUILDINGS["sawmill"]["levels"]
 	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
-		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED,
+		ShopModel.State.OWNED, ShopModel.State.POOR, ShopModel.State.LOCKED, ShopModel.State.LOCKED,
 	])
 	GameState.money = levels[0]["cost"]
 	_bring_wood(levels[0])
@@ -197,8 +198,11 @@ func test_sawmill_levels_unlock_after_building() -> void:
 	GameState.money = levels[1]["cost"]
 	_bring_wood(levels[1])
 	_step(ShopModel.ROW_PRODUCTION, 2)["buy"].call()
+	GameState.money = levels[2]["cost"]
+	_bring_wood(levels[2])
+	_step(ShopModel.ROW_PRODUCTION, 3)["buy"].call()
 	assert_eq(_states(ShopModel.ROW_PRODUCTION).slice(0, ShopModel.STEP_CARPENTRY), [
-		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED,
+		ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED, ShopModel.State.OWNED,
 	])
 
 

@@ -110,6 +110,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 - **Fertighaus-Werk** (im Laden nach der Schreinerei): Aus 60 Brettern und vier Möbeln wächst auf dem Hof ein Haus, die Tafel
   zeigt, was noch fehlt. Ein Tieflader holt es ab und bringt Geld. Mit **E** behältst du es stattdessen, noch einmal **E**
   nimmt das zurück. Ist es fertig, stellst du es mit **E** selbst auf: Platz für vier Elfen, höchstens drei Häuser
+- **Seilbahn** (im Laden beim Polter): bringt Ware von selbst weiter, vom Polter zum Sägewerk, von dort zur Schreinerei und zum
+  Fertighaus-Werk. Ein Gebäude anschauen und **Linksklick**, dann das nächste anschauen: Strecke und Preis erscheinen, noch ein
+  **Linksklick** baut sie. Dieselben zwei Klicks reißen sie wieder ab, das Geld kommt zurück. **Rechtsklick** bricht ab
 - **Elfenhütte** (im Laden wählen, bauen wie das Sägewerk): Platz für vier Elfen. **E** an der Hütte stellt einen
   ein. Jede Minute geht Lohn ab, zum ersten Mal, wenn die Elfen genug Holz dafür gebracht haben. Fehlt
   das Geld, machen alle Pause, bis es da ist
@@ -132,7 +135,8 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 
 **F1** schaltet ihn ein und aus, oben rechts stehen dann die Tasten: **1** gibt 1.000 €, **2** spult
 vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei",
-**5** "Stunde drei" (mit Harvester und Skidder), **6** "Stunde vier" (mit Schreinerei und Fertighaus-Werk). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
+**5** "Stunde drei" (mit Harvester und Skidder), **6** "Stunde vier" (mit Schreinerei und Fertighaus-Werk),
+**7** "Stunde fünf" (mit Seilbahnen). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
 nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffentlichung abschaltet:
 `docs/specs/testabkuerzungen.md`.
 
@@ -147,7 +151,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `house_sim.gd` baut und verkauft das Fertighaus, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `house_sim.gd` baut und verkauft das Fertighaus, `ropeway_sim.gd` und `ropeway_route.gd` rechnen Ware und Strecke der Seilbahn, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -173,6 +177,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/sawmill.gd`, `scripts/storage.gd` | Sägewerk und Polter: Modell und Anzeige. Was E am Polter tut, steht in `scripts/storage_model.gd` |
 | `scripts/carpentry.gd`, `scripts/house_works.gd` | Schreinerei und Fertighaus-Werk: Modell und Anzeige. Was E dort tut, steht in `scripts/goods_model.gd` |
 | `scripts/house_model.gd`, `scripts/furniture_model.gd`, `scripts/low_loader.gd` | Das Haus in jedem Bauabschnitt, die vier Möbel und der Tieflader, der das Haus abholt |
+| `scripts/ropeway.gd`, `scripts/ropeway_hook.gd`, `scripts/ropeway_mode.gd` | Seilbahn: Masten und Seile, die Haken mit der Ware, und das Bauen mit zwei Klicks |
 | `scripts/elf_house.gd` | Ein behaltenes Haus, eine Unterkunft wie die Elfenhütte |
 | `scripts/blocks.gd`, `scripts/sign_bar.gd` | Bauteile für Modelle: viele Klötze als ein Mesh, Balken mit Text für Schilder |
 | `scripts/elf_hut.gd`, `scripts/elf_view.gd` | Elfenhütte und die Figur des Forst-Elfs: Modell und Anzeige |

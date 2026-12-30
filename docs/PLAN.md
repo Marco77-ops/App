@@ -14,12 +14,10 @@ Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gea
 
 **Reihenfolge:**
 
-1. `P5-03` Förderstrecken zwischen Gebäuden. Dafür gibt es noch keine Entwürfe. Erst Varianten zeigen und
-   Alexandros wählen lassen, dann bauen.
-2. `P5-04` Story (O1)
-3. `P6-01` das neue Design
+1. `P5-04` Story (O1). Dafür gibt es noch keine Entwürfe. Erst Varianten zeigen und Alexandros wählen lassen, dann bauen.
+2. `P6-01` das neue Design
 
-`P5-01` Schreinerei und Fertighaus-Werk ist gebaut (30.12.2026).
+`P5-01` Schreinerei und Fertighaus-Werk und `P5-03` Förderstrecken sind gebaut (30.12.2026).
 
 **Wo das neue Design steckt:** in `docs/entwuerfe/stilbilder/`. Die Datei `index.html` dort im Browser
 öffnen, sie zeigt den Entwurf neben dem heutigen Stand. Im Spiel ist davon noch nichts eingebaut. Die Modelle
@@ -33,6 +31,7 @@ prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch geteste
 - Preise, Tempo, Holzmengen und Lohn, auch von Möbeln und Häusern
 - Stau-Meldung und die Taste E am Lager
 - Fahrgefühl von LKW und Harvester
+- Ob sich die Seilbahnen lohnen und die Masten nicht im Weg stehen
 - Laufwege der Elfen
 
 **Noch offen:**
@@ -428,7 +427,20 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_machines.gd`, `test_harvester_sim.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P5-03` Förderstrecken zwischen Gebäuden
+- [x] `P5-03` Förderstrecken zwischen Gebäuden (E41 bis E45). Spec: `docs/specs/foerderstrecken.md`.
+  Entwürfe: `docs/entwuerfe/foerderstrecken/`.
+  - **Gewählt:** Verbinden B (die ganze Kette), Bauen A (zwei Klicks), LKW A (macht, was übrig ist), Aussehen C (Seilbahn),
+    Säge B (neue Stufe 4).
+  - **Gebaut:** Eine Seilbahn bringt Stämme vom Polter ins Sägewerk, Bretter zur Schreinerei und Möbel samt Brettern ins
+    Fertighaus-Werk. Jede kostet 50 € je Meter, sucht sich ihren Weg selbst und lässt sich für das ganze Geld wieder abreißen.
+  - **Gemessen:** Ab etwa 15 Elfen lohnt sich die erste, mit der neuen Säge bringt sie ab 24 Elfen rund die Hälfte mehr. Die dritte
+    lohnt sich erst mit sehr viel Holz. Tabelle in der Spec.
+  - **Für neue Gebäude:** Was wohin fährt, steht in `RopewaySim` (`NEXT`, `TAKEN_FROM`, `feeds`), wo eine Seilbahn anlegen darf, in
+    `RopewayRoute.DOCKS`. Der LKW fragt `RopewaySim.feeds`, bevor er etwas bringt.
+  - Geändert: `game_state.gd`, `main.gd`. `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests, Rauchtest und Kettentest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
 - [x] `P5-05` Baumarten: Tanne, Birke, Kiefer und Eiche in weichen Gegenden (E31). Spec: `docs/specs/baumarten.md`.
   Entwürfe: `docs/entwuerfe/baumarten/index.html`, gewählt ist eine Mischung aus A und B.

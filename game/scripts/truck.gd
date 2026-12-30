@@ -74,6 +74,7 @@ func _ready() -> void:
 	add_child(_engine)
 	GameState.changed.connect(_show_load)
 	GameState.building_placed.connect(_find_new_route.unbind(1))
+	GameState.ropeways_changed.connect(_find_new_route)
 	_follow()
 	_show_load()
 
@@ -125,17 +126,18 @@ func _follow() -> void:
 	rotation.y = GameState.truck["heading"]
 
 
-## Ein neues Gebäude kann mitten auf der Strecke stehen.
+## Ein neues Gebäude oder ein Mast kann mitten auf der Strecke stehen.
 func _find_new_route() -> void:
 	if GameState.has_truck():
 		GameState.truck["route"] = PackedVector2Array()
 
 
-## Stämme am Boden rund um den Ladeplatz, solange er dort steht. Der nächste zuerst.
+## Stämme am Boden rund um den Ladeplatz, solange er irgendwo steht. Der nächste zuerst. Mit einer Seilbahn vom Polter fährt er
+## nur noch hin, wenn dort welche liegen (TruckSim.home).
 func _lying_logs() -> Array[RigidBody3D]:
 	var found: Array[RigidBody3D] = []
 	var truck := GameState.truck
-	if truck["driving"] or truck["stop"] != TruckSim.Stop.SIGN:
+	if truck["driving"] or (truck["stop"] != TruckSim.Stop.SIGN and TruckSim.home(GameState.buildings) == TruckSim.Stop.SIGN):
 		return found
 	var center := TruckSim.flat(TruckSim.bay(truck["sign"], truck["turn"]))
 	for log_body: RigidBody3D in get_tree().get_nodes_in_group("log"):
@@ -154,6 +156,8 @@ func _obstacles() -> Array[Vector3]:
 		found.append(_circle(tree.global_position, TREE_RADIUS))
 	for rock: Node3D in get_tree().get_nodes_in_group("rock"):
 		found.append(_circle(rock.global_position, rock.get_meta(&"radius")))
+	for foot: Node3D in get_tree().get_nodes_in_group("mast"):
+		found.append(_circle(foot.global_position, foot.get_meta(&"radius")))
 	for building: Building in get_tree().get_nodes_in_group("building"):
 		if building is LoadingSpot or building is ElfFlag:
 			found.append(_circle(building.global_position, 1.0))

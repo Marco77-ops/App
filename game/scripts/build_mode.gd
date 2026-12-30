@@ -155,15 +155,23 @@ func _check_spot() -> bool:
 		if GameState.has_truck():
 			others.append(TruckSim.flat(GameState.truck["sign"]))
 			others.append(TruckSim.flat(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"])))
-		return Territory.spot_is_free(TruckSim.flat(global_position), trees, others)
+		return Territory.spot_is_free(TruckSim.flat(global_position), trees, others) and _clear_of_ropeways([global_position], 2.0)
 	# Eine Fahne braucht nicht mehr Abstand als ein Baum.
 	for flag: Node3D in get_tree().get_nodes_in_group("elf_flag"):
 		trees.append(TruckSim.flat(flag.global_position))
 	if type == TruckSim.BUILD_TYPE:
-		return TruckSim.spot_is_free(global_position, rotation.y, trees, others)
+		return TruckSim.spot_is_free(global_position, rotation.y, trees, others) \
+				and _clear_of_ropeways([global_position, TruckSim.bay(global_position, rotation.y)], 4.0)
 	if GameState.has_truck():
 		others.append(TruckSim.flat(TruckSim.bay(GameState.truck["sign"], GameState.truck["turn"])))
-	return FactorySim.fits(type, global_position, rotation.y, trees, others)
+	var spots: Array = FactorySim.spots(type, global_position, rotation.y).map(
+			func(spot: Vector2) -> Vector3: return Vector3(spot.x, 0.0, spot.y))
+	return FactorySim.fits(type, global_position, rotation.y, trees, others) \
+			and _clear_of_ropeways(spots, Balance.ROPEWAY["building_distance"])
+
+
+func _clear_of_ropeways(spots: Array, distance: float) -> bool:
+	return spots.all(func(spot: Vector3) -> bool: return RopewaySim.is_clear(TruckSim.flat(spot), GameState.buildings, distance))
 
 
 ## Baut an der gezeigten Stelle, wenn sie frei ist und das Geld reicht.

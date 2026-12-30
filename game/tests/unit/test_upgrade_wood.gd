@@ -145,8 +145,8 @@ func test_same_kind_is_put_aside_only_once() -> void:
 	assert_eq(GameState.wanted_wood(), {"birch": 20}, "Zurückgelegt wird erst, wenn das Geld da ist")
 	GameState.money = 99999
 	assert_eq(GameState.wanted_wood(), {"pine": 30, "birch": 20}, "Polter und Zentrale wollen beide 20 Birken")
-	GameState.buildings[0]["level"] = 2
-	GameState.buildings[1]["level"] = 2
+	for building in GameState.buildings:
+		building["level"] = Balance.BUILDINGS[building["type"]]["levels"].size()
 	GameState.hut_level = 3
 	assert_eq(GameState.wanted_wood(), {})
 

@@ -55,14 +55,6 @@ func footprint() -> Array[Vector3]:
 	]
 
 
-## Ein volles Polter steht nur dann still, wenn der LKW es nicht leert.
-func _lamp_state() -> FlowStatus.State:
-	if not _is_current():
-		return FlowStatus.State.WAITS
-	var building := GameState.buildings[index]
-	return FlowStatus.building_state(building, FlowStatus.truck_empties(building, GameState.truck))
-
-
 func _hint() -> String:
 	return StorageModel.hint(index, _vehicle_parked())
 

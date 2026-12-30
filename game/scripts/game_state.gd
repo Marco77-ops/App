@@ -31,6 +31,8 @@ signal building_worked(index: int)
 signal house_sold(index: int, amount: int)
 ## Ein Auftrag der Zentrale ist erfüllt, der Bonus ist schon gebucht.
 signal order_done(bonus: int)
+## Eine Seilbahn wurde gebaut oder abgerissen.
+signal ropeways_changed
 
 const SAVE_VERSION := 1
 ## Namenszusatz für die Kopie eines Spielstands, den diese Fassung nicht lesen kann.
@@ -746,6 +748,49 @@ func tick_buildings(seconds: float) -> void:
 		changed.emit()
 
 
+## Lässt die Seilbahnen weiterlaufen. Die Hauptszene ruft das in jedem Physik-Schritt auf, sonst ruckelte die Ware.
+func tick_ropeways(seconds: float) -> void:
+	var moved := false
+	for building in buildings:
+		if building.has("rope"):
+			var keep := wanted_wood() if building["type"] == "storage" else {}
+			moved = RopewaySim.step(building, buildings, seconds, keep) or moved
+	if moved:
+		changed.emit()
+
+
+## Baut eine Seilbahn von diesem Gebäude zum nächsten in der Kette und zieht den Preis ab. Den Weg sucht vorher
+## ropeway_mode.gd, leer heißt, dass es keinen gibt.
+func build_ropeway(from: int, path: PackedVector2Array) -> bool:
+	if from < 0 or from >= buildings.size() or path.size() < 2 or buildings[from].has("rope"):
+		return false
+	var cost := RopewaySim.price(path)
+	if RopewaySim.target(buildings[from], buildings).is_empty() or money < cost:
+		return false
+	money -= cost
+	buildings[from]["rope"] = RopewaySim.create(path)
+	# Erst die Ansicht, dann speichert die Hauptszene.
+	ropeways_changed.emit()
+	bought.emit(Balance.ROPEWAY["name"])
+	toast.emit(tr("TOAST_NEW_ITEM") % tr(Balance.ROPEWAY["name"]))
+	changed.emit()
+	return true
+
+
+## Reißt die Seilbahn ab, die hier beginnt. Das ganze Geld kommt zurück, die Ware liegt wieder am Start.
+func remove_ropeway(from: int) -> bool:
+	if from < 0 or from >= buildings.size() or not buildings[from].has("rope"):
+		return false
+	var refund := RopewaySim.price(RopewaySim.points(buildings[from]["rope"]))
+	RopewaySim.take_down(buildings[from])
+	money += refund
+	ropeways_changed.emit()
+	toast.emit(tr("TOAST_ROPEWAY_GONE") % ShopModel.thousands(refund))
+	changed.emit()
+	save_requested.emit()
+	return true
+
+
 ## Fertige Häuser, die keiner behalten will, holt der Tieflader. Er wartet, solange der Holz-LKW am Werk ist, und im
 ## Hauptmenü, sonst verdiente das Spiel Geld, bevor man es fortsetzt.
 func _tick_house_sale(seconds: float) -> void:
@@ -1085,7 +1130,24 @@ func _load_buildings(saved: Variant) -> void:
 			building["flag"] = _load_flag(entry.get("flag"), building)
 		if building["type"] == HouseSim.WORKS:
 			HouseSim.load_fields(building, entry)
+		if entry.has("rope"):
+			building["rope"] = RopewaySim.from_save(entry["rope"])
 		buildings.append(building)
+	_check_ropeways()
+
+
+## Kaputte Seilbahnen und solche ohne Ziel fallen weg.
+func _check_ropeways() -> void:
+	for building in buildings:
+		if not building.has("rope"):
+			continue
+		if building["rope"].is_empty():
+			building.erase("rope")
+		elif RopewaySim.target(building, buildings).is_empty():
+			RopewaySim.take_down(building)
+		else:
+			continue
+		push_warning("Seilbahn im Spielstand ist unlesbar oder hat kein Ziel und wird übersprungen.")
 
 
 ## Stämme am Boden. Kaputte Einträge fallen weg, unbekannte Arten zählen als Tanne.

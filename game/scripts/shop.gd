@@ -249,7 +249,7 @@ func _build_step(id: Vector2i, step: Dictionary) -> VBoxContainer:
 	var label: String = tr(step["label"])
 	if step["level"] > 0:
 		label = label % step["level"]
-	var price: String = tr("SHOP_BUY") % ShopModel.thousands(step["cost"])
+	var price: String = tr(step.get("price", "SHOP_BUY")) % ShopModel.thousands(step["cost"])
 	if step["wood"] != "" and state != ShopModel.State.OWNED:
 		var kind := tr(Balance.TREE_KINDS[step["wood"]]["name"])
 		if state == ShopModel.State.POOR:

@@ -75,6 +75,8 @@ static func obstacles(tree: SceneTree, except: Node3D = null) -> Array[Vector3]:
 		found.append(_circle(fir.global_position, TREE_RADIUS))
 	for rock: Node3D in tree.get_nodes_in_group("rock"):
 		found.append(_circle(rock.global_position, rock.get_meta(&"radius")))
+	for foot: Node3D in tree.get_nodes_in_group("mast"):
+		found.append(_circle(foot.global_position, foot.get_meta(&"radius")))
 	for building: Building in tree.get_nodes_in_group("building"):
 		for part in building.footprint():
 			found.append(_circle(building.to_global(Vector3(part.x, 0.0, part.y)), part.z))

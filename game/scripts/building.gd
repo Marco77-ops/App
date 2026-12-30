@@ -167,7 +167,8 @@ func _add_lamp(at: Vector3, size := 1.0) -> void:
 func _lamp_state() -> FlowStatus.State:
 	if not _is_current():
 		return FlowStatus.State.WAITS
-	return FlowStatus.building_state(GameState.buildings[index], GameState.has_truck())
+	var building := GameState.buildings[index]
+	return FlowStatus.building_state(building, FlowStatus.is_emptied(building, GameState.truck))
 
 
 func _add_collision(size: Vector3, at := Vector3.ZERO) -> CollisionShape3D:

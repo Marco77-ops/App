@@ -6,8 +6,7 @@ class_name FlowStatus
 enum State { RUNS, WAITS, STUCK }
 
 
-## "with_truck" heißt, dass der LKW hier abholt: an Sägewerk und Schreinerei immer, am Polter nur in Reichweite
-## (truck_empties).
+## "with_truck" heißt, dass hier jemand abholt, der LKW oder eine Seilbahn (is_emptied).
 static func building_state(building: Dictionary, with_truck: bool) -> State:
 	if building["type"] == HouseSim.WORKS and HouseSim.is_ready(building):
 		# Ein Haus zum Verkauf holt der Tieflader, ein vorgemerktes wartet auf den Spieler.
@@ -21,6 +20,14 @@ static func building_state(building: Dictionary, with_truck: bool) -> State:
 	# Steht es trotz Holz, ist das Lager für fertige Ware voll. Der LKW räumt es von selbst leer.
 	var has_wood := FactorySim.next_kind(building) != ""
 	return State.STUCK if has_wood and not with_truck else State.WAITS
+
+
+## Ob hier etwas von selbst abgeholt wird: von der Seilbahn, die hier beginnt, oder vom LKW. Der kommt an Sägewerk und
+## Schreinerei immer vorbei, am Polter nur in Reichweite.
+static func is_emptied(building: Dictionary, truck: Dictionary) -> bool:
+	if building.has("rope"):
+		return true
+	return truck_empties(building, truck) if building["type"] == "storage" else not truck.is_empty()
 
 
 ## Ob der LKW dieses Polter leert, weil sein Ladeplatz nah genug steht.
@@ -48,7 +55,9 @@ static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> Stat
 		return State.WAITS if truck["blocked"] > 0.0 else State.RUNS
 	match truck["stop"]:
 		TruckSim.Stop.MILL:
-			return State.WAITS if _waits_for_room(truck, buildings) else State.RUNS
+			# Mit einer Seilbahn vom Polter wartet er hier auf Bretter statt am Ladeplatz auf Stämme.
+			var waits_for_boards: bool = truck["idle"] > 1.0 and TruckSim.home(buildings) == TruckSim.Stop.MILL
+			return State.WAITS if waits_for_boards or _waits_for_room(truck, buildings) else State.RUNS
 		TruckSim.Stop.SIGN:
 			if truck["idle"] <= 0.0:
 				return State.RUNS
@@ -64,10 +73,10 @@ static func truck_state(truck: Dictionary, buildings: Array[Dictionary]) -> Stat
 ## Gemeldet wird immer nur eins. Was Geld bringt, kommt zuerst, denn davon wird auch der Lohn bezahlt.
 static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_paused := false, elf_status := {}) -> Dictionary:
 	for building in buildings:
-		if building["type"] == "sawmill" and building_state(building, not truck.is_empty()) == State.STUCK:
+		if building["type"] == "sawmill" and building_state(building, is_emptied(building, truck)) == State.STUCK:
 			return {"title": "HUD_ALERT_SAWMILL", "why": "HUD_ALERT_SAWMILL_WHY", "at": _place(building["position"])}
 	for building in buildings:
-		if building["type"] == "carpentry" and building_state(building, not truck.is_empty()) == State.STUCK:
+		if building["type"] == "carpentry" and building_state(building, is_emptied(building, truck)) == State.STUCK:
 			return {"title": "HUD_ALERT_CARPENTRY", "why": "HUD_ALERT_CARPENTRY_WHY", "at": _place(building["position"])}
 	if not truck.is_empty() and truck_state(truck, buildings) == State.STUCK:
 		var why := "HUD_ALERT_TRUCK_BLOCKED_WHY" if truck["driving"] else "HUD_ALERT_TRUCK_WHY"
@@ -80,7 +89,7 @@ static func problem(buildings: Array[Dictionary], truck: Dictionary, elves_pause
 		waiting += status["waiting"]
 	for building in buildings:
 		if waiting > 0 and building["type"] == "storage" \
-				and building_state(building, truck_empties(building, truck)) == State.STUCK:
+				and building_state(building, is_emptied(building, truck)) == State.STUCK:
 			return {"title": "HUD_ALERT_STORAGE", "why": "HUD_ALERT_STORAGE_WHY", "at": _place(building["position"])}
 	if elves_paused:
 		# Ohne Ort: An der Hütte gibt es nichts zu tun, es fehlt nur Geld.
@@ -109,6 +118,6 @@ static func _wood_is_out_of_reach(truck: Dictionary, buildings: Array[Dictionary
 	if not TruckSim.storage_in_reach(TruckSim.bay(truck["sign"], truck["turn"]), buildings).is_empty():
 		return false
 	for building in buildings:
-		if building["type"] == "storage" and building["input"] > 0:
+		if building["type"] == "storage" and building["input"] > 0 and not building.has("rope"):
 			return true
 	return false

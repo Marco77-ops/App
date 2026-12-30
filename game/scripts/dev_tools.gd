@@ -29,6 +29,12 @@ const SKIDDER_SPOT := Vector3(-6.0, 0.0, -66.0)
 ## Schreinerei und Fertighaus-Werk für den Spielstand mit "goods".
 const CARPENTRY_SPOT := Vector3(-22.0, 0.0, -14.0)
 const WORKS_SPOT := Vector3(-26.0, 0.0, 14.0)
+## Seilbahnen für den Spielstand mit "ropeways", nach ihrem Startgebäude. So legt sie auch das Spiel in dieser Welt.
+const ROPEWAY_PATHS := {
+	"storage": [Vector2(4.9, -56.0), Vector2(15.0, -12.0)],
+	"sawmill": [Vector2(25.0, -12.0), Vector2(29.0, -8.0), Vector2(20.0, 1.0), Vector2(0.0, -11.0), Vector2(-15.6, -13.4)],
+	"carpentry": [Vector2(-27.6, -13.0), Vector2(-36.0, 10.0), Vector2(-33.4, 16.6)],
+}
 ## Fertige Spielstände. "felled" ist die Zahl der gefällten Bäume, es sind immer die, die der
 ## Zentrale am nächsten stehen. "sawmill_level" ist die Ausbaustufe des Sägewerks, -1 heißt: keins.
 ## Die Werte sind geschätzt, die Balance über die ganze Spielzeit kommt mit P6-04.
@@ -51,6 +57,13 @@ const PRESETS: Array[Dictionary] = [
 		"name": "Stunde vier", "money": 8000, "tool_level": 3, "carry_level": 2, "hut_level": 3,
 		"felled": 320, "vehicle": true, "sawmill_level": 2, "sawmill_input": 0, "sawmill_output": 80, "machines": true,
 		"goods": true,
+	},
+	# Dieselbe Kette mit allen drei Seilbahnen und der schnellsten Säge (docs/specs/foerderstrecken.md). Das Polter ist gut
+	# gefüllt, damit etwas zu tun ist.
+	{
+		"name": "Stunde fünf", "money": 12000, "tool_level": 3, "carry_level": 2, "hut_level": 3,
+		"felled": 320, "vehicle": true, "sawmill_level": 3, "sawmill_input": 0, "sawmill_output": 80, "machines": true,
+		"goods": true, "ropeways": true,
 	},
 ]
 
@@ -125,6 +138,8 @@ static func load_preset(index: int) -> bool:
 		_add_machines()
 	if preset.get("goods", false):
 		_add_goods()
+	if preset.get("ropeways", false):
+		_add_ropeways()
 	GameState.save_game()
 	# Das Laden ergänzt, was sich aus dem Stand ergibt, zum Beispiel den ersten Auftrag.
 	return GameState.load_game()
@@ -162,6 +177,16 @@ static func _add_goods() -> void:
 	Wood.add(GameState.buildings[-1], "furniture", "birch", 2)
 	GameState.player_position = Vector3(-8.0, 0.1, 12.0)
 	GameState.money = money
+
+
+static func _add_ropeways() -> void:
+	for type: String in ROPEWAY_PATHS:
+		RopewaySim.find(type, GameState.buildings)["rope"] = RopewaySim.create(PackedVector2Array(ROPEWAY_PATHS[type]))
+	var storage := RopewaySim.find("storage", GameState.buildings)
+	storage["level"] = Balance.BUILDINGS["storage"]["levels"].size()
+	for kind: String in Balance.TREE_KINDS:
+		Wood.add(storage, "input", kind, 100)
+	GameState.player_position = Vector3(8.0, 0.1, -16.0)
 
 
 ## Alles aus, wie nach dem Start. Für Tests und Werkzeuge.

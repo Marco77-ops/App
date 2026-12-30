@@ -57,6 +57,8 @@ func _ready() -> void:
 	GameState.build_requested.connect(_start_build)
 	for i in GameState.buildings.size():
 		_place_building(i)
+	GameState.ropeways_changed.connect(_place_ropeways)
+	_place_ropeways()
 	var factory := Timer.new()
 	factory.wait_time = FACTORY_STEP
 	factory.autostart = true
@@ -70,6 +72,10 @@ func _ready() -> void:
 		var dev := DevOverlay.new()
 		dev.name = "Testmodus"
 		add_child(dev)
+
+
+func _physics_process(delta: float) -> void:
+	GameState.tick_ropeways(delta)
 
 
 func _apply_settings() -> void:
@@ -209,9 +215,31 @@ func _place_building(index: int) -> void:
 	add_child(node)
 
 
+## Stellt neue Seilbahnen auf und räumt abgerissene weg (docs/specs/foerderstrecken.md).
+func _place_ropeways() -> void:
+	var standing: Array[int] = []
+	for ropeway: Ropeway in get_tree().get_nodes_in_group("ropeway"):
+		if GameState.buildings[ropeway.index].has("rope"):
+			standing.append(ropeway.index)
+		else:
+			# Wer gerade einen Weg sucht, soll die Masten schon nicht mehr finden.
+			remove_child(ropeway)
+			ropeway.queue_free()
+	for i in GameState.buildings.size():
+		if GameState.buildings[i].has("rope") and not standing.has(i):
+			var ropeway := Ropeway.new()
+			ropeway.index = i
+			add_child(ropeway)
+
+
 ## Zeigt den Bau-Umriss. Läuft schon einer, bleibt es bei dem.
 func _start_build(type: String) -> void:
 	if get_node_or_null("Bauplatz") != null:
+		return
+	if type == RopewaySim.BUILD_TYPE:
+		var ropeway := RopewayMode.new()
+		ropeway.name = "Bauplatz"
+		add_child(ropeway)
 		return
 	var build := BuildMode.new()
 	build.name = "Bauplatz"

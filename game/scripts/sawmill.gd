@@ -101,7 +101,7 @@ func _build_piles() -> void:
 		var width := 4 - row
 		_logs.append(_cylinder(self, 0.22, 2.6,
 				Vector3(-4.4, 0.22 + row * 0.4, 2.6 + (column - (width - 1) / 2.0) * 0.46), WOOD))
-	for x: float in [0.4, -0.8]:
+	for x: float in [0.4, -0.8, -2.0]:
 		_chimneys.append(_box(self, Vector3(0.5, 1.6, 0.5), Vector3(x, 5.3, 0.0), DARK))
 	for i in PILE_BOARDS:
 		_boards.append(_box(self, Vector3(2.4, 0.12, 1.2), Vector3(4.4, 0.1 + i * 0.16, 2.6),

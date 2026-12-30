@@ -11,7 +11,7 @@ static func current(money: int) -> Dictionary:
 		if not row.get("goal", true):
 			continue
 		for step: Dictionary in row["steps"]:
-			if step["state"] == ShopModel.State.OWNED:
+			if step["state"] == ShopModel.State.OWNED or not step.get("goal", true):
 				continue
 			# Stufen gibt es nur der Reihe nach, deshalb zählt je Reihe nur die erste offene.
 			if best.is_empty() or step["cost"] < best["cost"]:

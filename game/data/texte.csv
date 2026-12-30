@@ -168,3 +168,18 @@ BUILDING_HOUSE_WORKS_BOARDS,Bretter %d/%d
 BUILDING_HOUSE_WORKS_FURNITURE,Möbel %d/%d
 BUILDING_HOUSE_WORKS_SALE,Wird verkauft
 BUILDING_HOUSE_WORKS_KEPT,Behältst du
+BUILDING_ROPEWAY,Seilbahn
+SHOP_STORAGE,"Polter,
+Seilbahn"
+SHOP_PER_METRE,%s € je Meter
+HUD_HINT_ROPEWAY_FIRST,Schau das erste Gebäude an und klick mit links.
+HUD_HINT_ROPEWAY_SECOND,Schau jetzt das zweite Gebäude an.
+HUD_HINT_ROPEWAY_BUILD,"Linksklick: Seilbahn bauen, %d m für %s €."
+HUD_HINT_ROPEWAY_POOR,"%d m kosten %s €, dafür reicht das Geld nicht"
+HUD_HINT_ROPEWAY_REMOVE,"Linksklick: Seilbahn abreißen, du bekommst %s € zurück."
+HUD_HINT_ROPEWAY_NO_WAY,"Hier ist kein Weg frei. Fäll Bäume, die im Weg stehen"
+HUD_HINT_ROPEWAY_PAIR,"Das passt nicht zusammen. Es geht vom Polter zum Sägewerk, weiter zur Schreinerei und zum Werk"
+HUD_HINT_ROPEWAY_CANCEL,Rechtsklick: abbrechen
+TOAST_ROPEWAY_GONE,"Seilbahn abgerissen, +%s €"
+TOAST_ROPEWAY_NO_WAY,Hier ist kein Weg frei
+TOAST_ROPEWAY_PAIR,Diese beiden passen nicht zusammen

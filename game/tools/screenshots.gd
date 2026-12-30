@@ -99,8 +99,18 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "moebel_rueckewagen", "setup": &"_shot_furniture_vehicle"},
 	# Danach steht der Ladeplatz falsch und die Meldung bliebe auf jedem weiteren Bild.
 	{"name": "stau_lkw", "setup": &"_shot_jam_truck"},
-	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Steht deshalb ganz hinten.
+	# Lädt einen fertigen Spielstand und baut dafür die Welt ein drittes Mal auf. Die Seilbahnen stehen darin schon, deshalb
+	# kommen ihre Bilder danach.
 	{"name": "testmodus", "setup": &"_shot_test_mode"},
+	{"name": "seilbahn_kette", "setup": &"_shot_ropeways"},
+	{"name": "seilbahn_staemme", "setup": &"_shot_ropeway_logs"},
+	{"name": "seilbahn_bretter", "setup": &"_shot_ropeway_boards"},
+	{"name": "seilbahn_moebel", "setup": &"_shot_ropeway_furniture"},
+	{"name": "seilbahn_abreissen", "setup": &"_shot_ropeway_remove"},
+	{"name": "laden_seilbahn", "setup": &"_shot_shop_ropeway"},
+	{"name": "seilbahn_erster_klick", "setup": &"_shot_ropeway_first"},
+	{"name": "seilbahn_bauen", "setup": &"_shot_ropeway_build"},
+	{"name": "seilbahn_zu_teuer", "setup": &"_shot_ropeway_poor"},
 ]
 
 ## Hier steht die Fahne auf den Bildern im Wald.
@@ -110,6 +120,8 @@ const SKIDDER_SPOT := Vector3(-55.0, 0.0, -10.0)
 const CARPENTRY_SPOT := Vector3(6.0, 0.0, -64.0)
 const WORKS_SPOT := Vector3(-20.0, 0.0, -64.0)
 const HOUSE_SPOT := Vector3(-20.0, 0.0, -92.0)
+
+const HOUR_FIVE := 4
 
 var _main: Node3D
 ## Ob die gerade aufgebaute Welt mit Hauptmenü gestartet wurde.
@@ -1159,7 +1171,7 @@ func _shot_test_mode() -> bool:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TOOL_DEV_SAVE.get_base_dir()))
 	DevTools.reset()
 	DevTools.test_save_path = TOOL_DEV_SAVE
-	if not DevTools.toggle(true) or not DevTools.load_preset(1):
+	if not DevTools.toggle(true) or not DevTools.load_preset(HOUR_FIVE):
 		return false
 	_main.queue_free()
 	await _wait(0.5)
@@ -1169,3 +1181,130 @@ func _shot_test_mode() -> bool:
 	await _wait(0.5)
 	_place_player(Vector3(2.0, 0.1, 16.0), Vector3(DevTools.SAWMILL_SPOT.x * 0.5, 0.0, DevTools.SAWMILL_SPOT.y))
 	return _main.get_node_or_null("Testmodus") != null
+
+
+# --- Seilbahn (docs/specs/foerderstrecken.md) ---
+
+## Die Welt von "Stunde fünf" mit allen drei Seilbahnen. Aufgebaut wird sie nur einmal.
+func _hour_five() -> bool:
+	if GameState.world_seed != DevTools.PRESET_SEED and not await _shot_test_mode():
+		return false
+	_leave_test_mode()
+	for camera: Node in get_tree().get_nodes_in_group("overview_camera"):
+		camera.queue_free()
+	_player().camera.make_current()
+	# Sonst kostete der Lohn Geld, oder jemand liefe ins Bild.
+	GameState.elves_paused = false
+	return true
+
+
+## Hängt an die Seilbahn von diesem Gebäude alle sechs Meter dieselbe Ware, abwechselnd in diesen Holzarten.
+func _hang(type: String, good: String, kinds: Array[String]) -> void:
+	var rope: Dictionary = RopewaySim.find(type, GameState.buildings)["rope"]
+	rope["loads"].clear()
+	var end := RopewaySim.length(RopewaySim.points(rope))
+	var at := end - 3.0
+	while at > 0.0:
+		var item := {"good": good, "count": 0, "at": at}
+		Wood.add(item, "count", kinds[rope["loads"].size() % kinds.size()], Balance.ROPEWAY["load"][good])
+		rope["loads"].append(item)
+		at -= Balance.ROPEWAY["spacing"]
+
+
+func _shot_ropeways() -> bool:
+	if not await _hour_five():
+		return false
+	_hang("storage", "logs", ["fir", "birch", "pine", "oak"])
+	_hang("sawmill", "boards", ["oak", "fir", "birch"])
+	_hang("carpentry", "furniture", ["oak", "birch", "fir", "pine"])
+	var camera := Camera3D.new()
+	camera.fov = 60.0
+	camera.add_to_group("overview_camera")
+	_main.add_child(camera)
+	camera.look_at_from_position(Vector3(16.0, 22.0, 26.0), Vector3(-4.0, 0.0, -16.0))
+	camera.make_current()
+	await _wait(0.5)
+	return true
+
+
+func _shot_ropeway_logs() -> bool:
+	if not await _hour_five():
+		return false
+	_hang("storage", "logs", ["fir", "birch", "pine", "oak"])
+	_place_player(Vector3(17.0, 0.1, -34.0), Vector3(7.0, 0.0, -44.0))
+	_player().camera.rotation.x = 0.2
+	return true
+
+
+func _shot_ropeway_boards() -> bool:
+	if not await _hour_five():
+		return false
+	_hang("sawmill", "boards", ["oak", "fir", "birch"])
+	_place_player(Vector3(-4.0, 0.1, -20.0), Vector3(-13.0, 0.0, -13.0))
+	_player().camera.rotation.x = 0.15
+	return true
+
+
+func _shot_ropeway_furniture() -> bool:
+	if not await _hour_five():
+		return false
+	_hang("carpentry", "furniture", ["oak", "birch", "fir", "pine"])
+	_place_player(Vector3(-22.0, 0.1, 2.0), Vector3(-33.0, 0.0, 4.0))
+	_player().camera.rotation.x = 0.22
+	return true
+
+
+## Zweiter Klick auf zwei Gebäude, die schon verbunden sind: Die Strecke leuchtet rot.
+func _shot_ropeway_remove() -> bool:
+	return await _aim_ropeway(100, false)
+
+
+## Der Laden, wenn alles steht: Die Reihe mit dem Sägewerk ist jetzt am längsten.
+func _shot_shop_ropeway() -> bool:
+	if not await _hour_five():
+		return false
+	GameState.money = 700
+	GameState.has_vehicle = true
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	await _wait(0.2)
+	(_main.get_node("Laden") as CanvasLayer).call(&"open")
+	return true
+
+
+func _shot_ropeway_first() -> bool:
+	if not await _hour_five():
+		return false
+	_place_player(Vector3(8.0, 0.1, -42.0), GameState.building_position(_index_of("storage")))
+	GameState.build_requested.emit(RopewaySim.BUILD_TYPE)
+	await _wait(0.3)
+	return _main.get_node_or_null("Bauplatz") != null
+
+
+func _shot_ropeway_build() -> bool:
+	return await _aim_ropeway(5000, true)
+
+
+func _shot_ropeway_poor() -> bool:
+	return await _aim_ropeway(100, true)
+
+
+## Polter angeklickt, Blick zum Sägewerk. "tear" reißt die Strecke dazwischen vorher ab.
+func _aim_ropeway(money: int, tear: bool) -> bool:
+	if not await _hour_five():
+		return false
+	# Der Bauplatz des vorigen Bildes ist erst im nächsten Moment weg.
+	await _wait(0.1)
+	if tear:
+		GameState.remove_ropeway(_index_of("storage"))
+	_place_player(Vector3(0.0, 0.1, -46.0), GameState.building_position(_index_of("storage")))
+	GameState.money = money
+	GameState.build_requested.emit(RopewaySim.BUILD_TYPE)
+	await _wait(0.2)
+	var mode: RopewayMode = _main.get_node_or_null("Bauplatz")
+	if mode == null:
+		return false
+	mode.confirm()
+	_place_player(Vector3(0.0, 0.1, -46.0), GameState.building_position(_index_of("sawmill")))
+	_player().camera.rotation.x = 0.1
+	await _wait(0.3)
+	return mode.first == _index_of("storage") and mode.looked_at == _index_of("sawmill")

@@ -154,6 +154,8 @@ const BUILDINGS := {
 		"levels": [
 			{"cost": 600, "wood": "pine", "wood_count": 30, "seconds": 2.5},
 			{"cost": 2500, "wood": "oak", "wood_count": 30, "seconds": 1.5},
+			# Damit sich die Seilbahnen lohnen. Ohne diese Stufe bremst ab etwa 40 Stämmen je Minute die Säge.
+			{"cost": 6000, "wood": "birch", "wood_count": 30, "seconds": 0.75},
 		],
 	},
 	"storage": {
@@ -197,6 +199,16 @@ const BUILDINGS := {
 		"name": "BUILDING_ELF_HOUSE", "places": 4, "most": 3,
 		"input_storage": 0, "output_storage": 0, "levels": [],
 	},
+}
+## Seilbahn zwischen zwei Gebäuden (docs/specs/foerderstrecken.md). "cost" gilt je Meter. Meter pro Sekunde, Meter von Haken
+## zu Haken und was an einem hängt: bis zu 90 Stämme, 360 Bretter oder 30 Möbelstücke in der Minute.
+const ROPEWAY := {
+	"name": "BUILDING_ROPEWAY", "cost": 50, "speed": 3.0, "spacing": 6.0,
+	"load": {"logs": 3, "boards": 12, "furniture": 1},
+	# So viele Bretter lässt der LKW im Sägewerk liegen, wenn dort eine Seilbahn wegführt.
+	"reserve": 60,
+	# So weit stehen Masten höchstens auseinander, und so weit bleiben neue Gebäude mit ihrer Mitte weg, in Metern.
+	"mast_distance": 13.0, "building_distance": 8.0,
 }
 ## Elfen: Preis fürs Einstellen, Lohn je Elf und Zahltag, Sekunden zwischen zwei Zahltagen.
 const ELF := {"name": "CREW_ELF", "cost": 300, "wage": 10, "payday": 60.0}

@@ -309,6 +309,7 @@ func _ready() -> void:
 	await _check_kinds(reloaded, driver)
 	await _check_machines(reloaded, driver)
 	await _check_goods(reloaded, driver)
+	await _check_ropeway(reloaded, driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -962,6 +963,80 @@ func _check_goods_truck(main: Node, driver: Player, shop_spot: Vector3) -> void:
 	_check(truck["stop"] == TruckSim.Stop.SIGN, "Leer fährt er gleich wieder zum Ladeplatz")
 	_check(closest > 0.6, "Er fährt an den neuen Gebäuden vorbei, nicht hindurch (%.1f m)" % closest)
 	main.save()
+
+
+## Seilbahn (docs/specs/foerderstrecken.md): mit zwei Klicks vom Polter zum Sägewerk, die Stämme fahren hinüber, und
+## dieselben zwei Klicks reißen sie wieder ab.
+func _check_ropeway(main: Node, driver: Player) -> void:
+	var pile := RopewaySim.find("storage", GameState.buildings)
+	var mill := RopewaySim.find("sawmill", GameState.buildings)
+	var link := RopewaySim.pair(GameState.buildings.find(pile), GameState.buildings.find(mill), GameState.buildings)
+	var pile_at := GameState.building_position(link.x)
+	var mill_at := GameState.building_position(link.y)
+	var stand := (pile_at + mill_at) / 2.0 + Vector3(16.0, 0.1, 0.0)
+	await _stand_at(driver, stand, pile_at)
+	GameState.build_requested.emit(RopewaySim.BUILD_TYPE)
+	await _frames(3)
+	var mode: RopewayMode = main.get_node_or_null("Bauplatz")
+	_check(mode != null and mode.looked_at == link.x and GameState.build_mode, "Das angeschaute Polter ist hervorgehoben")
+	if mode == null:
+		return
+	_click(MOUSE_BUTTON_LEFT)
+	await _stand_at(driver, stand, mill_at)
+	var cost := RopewaySim.price(mode.path)
+	_check(mode.first == link.x and mode.looked_at == link.y and cost > 0,
+			"Zum Sägewerk erscheint die Strecke (%d € für %.0f m)" % [cost, RopewaySim.length(mode.path)])
+	GameState.money = cost - 1
+	_click(MOUSE_BUTTON_LEFT)
+	_check(not pile.has("rope") and GameState.money == cost - 1, "Ohne genug Geld entsteht nichts")
+	GameState.money = cost
+	_click(MOUSE_BUTTON_LEFT)
+	_check(pile.has("rope") and GameState.money == 0, "Der zweite Klick baut die Seilbahn und bezahlt sie")
+	await _frames(3)
+	var standing := get_tree().get_nodes_in_group("ropeway").size()
+	_check(standing == 1 and get_tree().get_nodes_in_group("mast").size() >= 4 and not GameState.build_mode,
+			"Sie steht mit ihren Masten in der Welt")
+
+	Wood.remove(mill, "input", mill["input"])
+	Wood.remove(mill, "output", mill["output"])
+	Wood.add(pile, "input", "oak", 6)
+	var ropeway: Ropeway = get_tree().get_first_node_in_group("ropeway")
+	var hung := false
+	Engine.time_scale = 4.0
+	for i in 900:
+		await get_tree().physics_frame
+		hung = hung or not (ropeway.get("_hooks") as Array).is_empty()
+		if Wood.tally(mill, "output").get("oak", 0) > 0:
+			break
+	Engine.time_scale = 1.0
+	_check(hung and Wood.tally(mill, "output").get("oak", 0) > 0, "Eichenstämme fahren hinüber und werden zu Brettern")
+
+	await _stand_at(driver, stand, mill_at)
+	GameState.build_requested.emit(RopewaySim.BUILD_TYPE)
+	await _frames(3)
+	_click(MOUSE_BUTTON_LEFT)
+	await _stand_at(driver, stand, pile_at)
+	var before := GameState.money
+	_click(MOUSE_BUTTON_LEFT)
+	_check(not pile.has("rope") and GameState.money == before + cost, "Dieselben zwei Klicks reißen sie ab, das Geld ist wieder da")
+	await _frames(3)
+	_check(get_tree().get_nodes_in_group("ropeway").is_empty() and get_tree().get_nodes_in_group("mast").is_empty(),
+			"Auch in der Welt ist sie weg")
+	GameState.build_requested.emit(RopewaySim.BUILD_TYPE)
+	await _frames(3)
+	_click(MOUSE_BUTTON_RIGHT)
+	await _frames(3)
+	_check(main.get_node_or_null("Bauplatz") == null and not GameState.build_mode, "Rechtsklick bricht ab")
+
+
+## Klickt mit der echten Maustaste, damit auch geprüft ist, wer den Klick bekommt.
+func _click(button: MouseButton) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
 
 
 ## Stellt den Umriss auf, bestätigt ihn und gibt das neue Gebäude zurück.

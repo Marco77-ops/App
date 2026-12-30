@@ -16,8 +16,8 @@ ein Werkzeug für uns und kein Teil des Spiels: Spieler bekommen ihn nie zu sehe
 3. **2** schaltet das Vorspulen um: Alles läuft viermal so schnell, auch der Spieler, das Sägewerk
    und der Kran. Noch einmal **2** oder **F1** stellt das normale Tempo wieder her.
 4. **3** lädt den fertigen Spielstand "Stunde eins", **4** lädt "Stunde zwei", **5** lädt "Stunde drei", **6** lädt
-   "Stunde vier". Die Welt wird dafür neu aufgebaut, man steht danach an der Zentrale, bei "Stunde drei" am Waldrand bei den
-   Maschinen, bei "Stunde vier" vor Schreinerei und Fertighaus-Werk.
+   "Stunde vier", **7** lädt "Stunde fünf". Die Welt wird dafür neu aufgebaut, man steht danach an der Zentrale, bei "Stunde drei" am Waldrand bei den
+   Maschinen, bei "Stunde vier" vor Schreinerei und Fertighaus-Werk, bei "Stunde fünf" zwischen den Seilbahnen.
 5. **F1** schaltet den Testmodus wieder aus.
 
 Im Hauptmenü und in der Pause wirken die Tasten nicht.
@@ -53,15 +53,15 @@ Alle in `game/scripts/dev_tools.gd`. Es sind keine Spielzahlen, deshalb stehen s
 
 Fertige Spielstände (`PRESETS`). Gefällt sind immer die Bäume, die der Zentrale am nächsten stehen.
 
-| | Stunde eins | Stunde zwei | Stunde drei | Stunde vier |
-|---|---|---|---|---|
-| Gedacht für | Phase 3 testen: Fahrzeug, Sägewerk | Phase 4 testen: Automation | Phase 5 testen: Harvester und Skidder (`maschinen.md`) | Phase 5 testen: Schreinerei und Fertighaus-Werk (`schreinerei.md`) |
-| Geld | 300 € | 2.500 € | 5.000 € | 8.000 € |
-| Werkzeug | Kettensäge | Kettensäge | Kettensäge und Harvester | wie Stunde drei |
-| Transport | Großer Schlitten | Großer Schlitten und Rückewagen | dazu Holz-LKW und Skidder | wie Stunde drei |
-| Zentrale | Stufe 1 | Stufe 3 | Stufe 4 | Stufe 4 |
-| Sägewerk | keins | Stufe 2, mit 20 Stämmen und 40 Brettern | Stufe 2, dazu Polter und Hütte mit vier Elfen | dazu Schreinerei mit 8 Brettern jeder Art und Werk mit halbem Haus |
-| Gefällte Bäume | 190 von 2.000 | 250 von 2.000 | 320 von 2.000 | 320 von 2.000 |
+| | Stunde eins | Stunde zwei | Stunde drei | Stunde vier | Stunde fünf |
+|---|---|---|---|---|---|
+| Gedacht für | Phase 3 testen: Fahrzeug, Sägewerk | Phase 4 testen: Automation | Phase 5 testen: Harvester und Skidder (`maschinen.md`) | Phase 5 testen: Schreinerei und Fertighaus-Werk (`schreinerei.md`) | Phase 5 testen: Seilbahnen (`foerderstrecken.md`) |
+| Geld | 300 € | 2.500 € | 5.000 € | 8.000 € | 12.000 € |
+| Werkzeug | Kettensäge | Kettensäge | Kettensäge und Harvester | wie Stunde drei | wie Stunde drei |
+| Transport | Großer Schlitten | Großer Schlitten und Rückewagen | dazu Holz-LKW und Skidder | wie Stunde drei | wie Stunde drei |
+| Zentrale | Stufe 1 | Stufe 3 | Stufe 4 | Stufe 4 | Stufe 4 |
+| Sägewerk | keins | Stufe 2, mit 20 Stämmen und 40 Brettern | Stufe 2, dazu Polter und Hütte mit vier Elfen | dazu Schreinerei mit 8 Brettern jeder Art und Werk mit halbem Haus | wie Stunde vier, aber Stufe 4, mit allen drei Seilbahnen und 400 Stämmen im Polter |
+| Gefällte Bäume | 190 von 2.000 | 250 von 2.000 | 320 von 2.000 | 320 von 2.000 | 320 von 2.000 |
 
 Die Werte sind geschätzt. Anhaltspunkt für Stunde eins ist `docs/specs/balance-anfang.md`: Die
 Kettensäge ist nach 35 Minuten erreichbar, bis alle Werkzeuge und Schlitten gekauft sind, fallen 184 Bäume.

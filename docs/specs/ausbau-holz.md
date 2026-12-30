@@ -29,6 +29,7 @@ In `Balance.BUILDINGS[...]["levels"]` und `Balance.HUT_LEVELS`, Felder `"wood"` 
 | Zentrale Stufe 4 | 6.000 € | 30 Eiche |
 | Sägewerk Stufe 2 | 600 € | 30 Kiefer |
 | Sägewerk Stufe 3 | 2.500 € | 30 Eiche |
+| Sägewerk Stufe 4 (seit `P5-03`) | 6.000 € | 30 Birke |
 | Polter Stufe 2 | 400 € | 20 Birke |
 | Polter Stufe 3 | 1.500 € | 30 Kiefer |
 

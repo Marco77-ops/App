@@ -150,8 +150,8 @@ func test_switching_test_mode_off_ends_fast_forward() -> void:
 
 # --- Fertige Spielstände ---
 
-func test_there_are_saves_for_four_hours() -> void:
-	assert_eq(DevTools.PRESETS.size(), 4)
+func test_there_are_saves_for_five_hours() -> void:
+	assert_eq(DevTools.PRESETS.size(), 5)
 
 
 func test_preset_sets_the_state_it_describes() -> void:
@@ -245,6 +245,23 @@ func test_hour_four_has_the_whole_chain_with_wood_to_start() -> void:
 	assert_true(GameState.has_truck())
 	var works := TruckSim.building_at(TruckSim.Stop.HOUSE_WORKS, GameState.buildings)
 	assert_gt(works["used"], 0, "Ein Haus ist angefangen")
+
+
+func test_hour_five_has_ropeways_that_touch_no_tree() -> void:
+	DevTools.toggle(true)
+	DevTools.load_preset(4)
+	_check_places()
+	assert_eq(RopewaySim.find("sawmill", GameState.buildings)["level"], Balance.BUILDINGS["sawmill"]["levels"].size())
+	assert_gt(RopewaySim.find("storage", GameState.buildings)["input"], 200, "Es liegt genug zum Fahren bereit")
+	for type: String in RopewaySim.NEXT:
+		var from := RopewaySim.find(type, GameState.buildings)
+		assert_true(from.has("rope"), type)
+		var path := RopewaySim.points(from["rope"])
+		assert_true(RopewayRoute.docks(from).any(func(dock: Vector2) -> bool: return dock.distance_to(path[0]) < 0.1), type)
+		assert_true(RopewayRoute.docks(RopewaySim.target(from, GameState.buildings)).any(
+				func(dock: Vector2) -> bool: return dock.distance_to(path[-1]) < 0.1), type)
+	for tree in _standing(GameState.felled):
+		assert_true(RopewaySim.is_clear(tree, GameState.buildings, 1.5), "Kein Baum unter dem Seil bei %s" % tree)
 
 
 func _check_places() -> void:

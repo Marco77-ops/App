@@ -20,8 +20,8 @@ const STEP_SKIDDER := 5
 const STEP_HARVESTER := 4
 
 ## In der Reihe "Produktion" stehen sie hinter dem Sägewerk und seinen Ausbaustufen.
-const STEP_CARPENTRY := 3
-const STEP_HOUSE_WORKS := 4
+const STEP_CARPENTRY := 4
+const STEP_HOUSE_WORKS := 5
 
 ## Icons in der Reihenfolge der Einträge in Balance.TOOLS und Balance.CARRY.
 const TOOL_ICONS: Array[String] = ["nagelfeile", "handsaege", "axt", "kettensaege"]
@@ -36,8 +36,9 @@ static func icon_path(icon: String) -> String:
 ## "label" (Textschlüssel unter dem Kreis), "level" (Zahl für "Stufe %d", sonst 0), "cost",
 ## "state", "buy" (nur bei kaufbaren Stufen gültig) und "closes" (der Laden geht dabei zu).
 ## "wood", "wood_count" und "wood_have" sagen, welche Stämme dazu gehören und wie viele schon da sind ("" heißt: keine).
-## Mit "new_chain": true hängt eine Stufe nicht an der davor, dann bleibt der Strich weg.
-## Eine Reihe mit "goal": false schlägt goal_model.gd nicht als nächstes Ziel vor.
+## Mit "new_chain": true hängt eine Stufe nicht an der davor, dann bleibt der Strich weg. "price" ist ein Textschlüssel, wenn
+## dort etwas anderes steht als nur "cost" in Euro.
+## Eine Reihe oder Stufe mit "goal": false schlägt goal_model.gd nicht als nächstes Ziel vor.
 static func rows() -> Array[Dictionary]:
 	var tools: Array[Dictionary] = []
 	for i in Balance.TOOLS.size():
@@ -77,7 +78,7 @@ static func rows() -> Array[Dictionary]:
 		{"title": "SHOP_TRANSPORT", "steps": transport},
 		{"title": "SHOP_PRODUCTION", "steps": _production_steps()},
 		# Ohne Rückewagen bringt das Polter wenig. Kaufen geht, als nächstes Ziel steht es erst danach da.
-		{"title": "BUILDING_STORAGE", "steps": _building_steps("storage", "polter"), "goal": GameState.has_vehicle},
+		{"title": "SHOP_STORAGE", "steps": _storage_steps(), "goal": GameState.has_vehicle},
 		{"title": "BUILDING_ELF_HUT", "steps": _elf_hut_steps()},
 		{"title": "BUILDING_HUT", "steps": _hut_steps()},
 	]
@@ -136,6 +137,23 @@ static func _production_steps() -> Array[Dictionary]:
 		steps.append(_step(entry[1], recipe["name"], recipe["name"], 0, recipe["cost"], state,
 				GameState.build_requested.emit.bind(type), true))
 	steps[STEP_CARPENTRY]["new_chain"] = true
+	return steps
+
+
+## Polter und Seilbahn. Bei "Produktion" ist für die Seilbahn kein Platz mehr, und meistens beginnt die erste am Polter.
+## Gebaut und abgerissen wird draußen, deshalb ist sie nie fertig gekauft. Steht schon eine, darf man auch ohne Geld hinaus.
+static func _storage_steps() -> Array[Dictionary]:
+	var steps := _building_steps("storage", "polter")
+	var cost: int = Balance.ROPEWAY["cost"]
+	var state := _ladder_state(1, 0 if RopewaySim.can_link(GameState.buildings) else -1, cost)
+	if GameState.buildings.any(func(building: Dictionary) -> bool: return building.has("rope")):
+		state = State.BUY
+	var rope := _step("seilbahn", Balance.ROPEWAY["name"], Balance.ROPEWAY["name"], 0, cost, state,
+			GameState.build_requested.emit.bind(RopewaySim.BUILD_TYPE), true)
+	rope["new_chain"] = true
+	rope["price"] = "SHOP_PER_METRE"
+	rope["goal"] = false
+	steps.append(rope)
 	return steps
 
 
