@@ -31,6 +31,8 @@ signal building_worked(index: int)
 signal house_sold(index: int, amount: int)
 ## Ein Auftrag der Zentrale ist erfüllt, der Bonus ist schon gebucht.
 signal order_done(bonus: int)
+## Eine Beförderung auf diese Stelle (Index in Balance.CAREER), die Prämie ist schon gebucht.
+signal promoted(place: int, bonus: int)
 ## Eine Seilbahn wurde gebaut oder abgerissen.
 signal ropeways_changed
 
@@ -116,6 +118,11 @@ var lying: Array[Dictionary] = []
 ## Der laufende Auftrag der Zentrale (siehe sim/orders.gd), leer heißt: keiner. Dazu, wie viele schon erfüllt sind.
 var order := {}
 var orders_done := 0
+## Die Stelle des Spielers (Index in Balance.CAREER, Regeln in sim/career.gd). Dazu zwei Dinge, die ihre Aufgaben brauchen
+## und die sonst nirgends stehen: ob schon einmal Holz verkauft wurde und wie viele Fertighäuser.
+var career := 0
+var wood_sold := false
+var houses_sold := 0
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
 var building_hint := ""
 ## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
@@ -139,6 +146,8 @@ var save_path := "user://savegame.json"
 func _ready() -> void:
 	Texts.register()
 	InputSetup.register()
+	# Steht vor allen anderen, die zuhören. So sehen sie die neue Stelle und die Prämie sofort.
+	changed.connect(_check_career)
 	if not load_game():
 		new_game()
 
@@ -296,10 +305,23 @@ func _sell(holder: Variant, place: Dictionary, kept: Dictionary) -> bool:
 	return true
 
 
+## Befördert den Spieler, sobald alle Aufgaben seiner Stelle erfüllt sind. Sind es gleich mehrere Stellen, ist es eine
+## Beförderung mit der Summe der Prämien.
+func _check_career() -> void:
+	var place := Career.reached(self, career)
+	if place == career:
+		return
+	var bonus := Career.bonus(career, place)
+	career = place
+	money += bonus
+	promoted.emit(place, bonus)
+
+
 ## Bucht einen Verkauf samt Bonus, falls damit ein Auftrag erfüllt ist. Gibt zurück, was zusammenkam.
 func _book(earned: int, goods: Dictionary, items: int) -> int:
 	earned += _count_for_order(goods)
 	money += earned
+	wood_sold = true
 	sold.emit(earned)
 	payout.emit(earned, items)
 	return earned
@@ -806,6 +828,7 @@ func _sell_house(index: int) -> void:
 	var goods := HouseSim.goods(buildings[index])
 	var earned := roundi(HouseSim.price(buildings[index]) * price_factor())
 	HouseSim.clear_yard(buildings[index])
+	houses_sold += 1
 	toast.emit(tr("TOAST_HOUSE_SOLD") % ShopModel.thousands(earned))
 	house_sold.emit(index, _book(earned, goods, goods["boards"] + goods["furniture"]))
 	changed.emit()
@@ -967,6 +990,9 @@ func new_game() -> void:
 	lying.clear()
 	order = {}
 	orders_done = 0
+	career = 0
+	wood_sold = false
+	houses_sold = 0
 	building_hint = ""
 	build_mode = false
 	felled.clear()
@@ -1010,6 +1036,9 @@ func save_game() -> void:
 			return [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01), snappedf(piece["turn"], 0.01), piece["kind"]]),
 		"order": order,
 		"orders_done": orders_done,
+		"career": career,
+		"wood_sold": wood_sold,
+		"houses_sold": houses_sold,
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
@@ -1085,6 +1114,10 @@ func load_game() -> bool:
 	# Steht kein Baum der verlangten Art mehr, könnte den Auftrag niemand mehr erfüllen.
 	if order.is_empty() or not ForestPlan.standing(world_seed, felled).has(order["kind"]):
 		_new_order()
+	houses_sold = maxi(0, int(data.get("houses_sold", 0)))
+	# Ältere Spielstände kennen den Wert nicht. Wer Geld oder etwas Gekauftes hat, hat Holz verkauft.
+	wood_sold = bool(data.get("wood_sold", money > 0 or tool_level > 0 or carry_level > 0))
+	career = Career.from_save(data.get("career"), self)
 	building_hint = ""
 	build_mode = false
 	changed.emit()

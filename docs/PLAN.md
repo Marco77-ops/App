@@ -1,27 +1,32 @@
 # Plan und Roadmap
 
-Stand: 30.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
+Stand: 31.12.2026. Ziel ist ein Steam-Release (siehe [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
 Es gibt kein festes Datum. Jede Phase endet mit etwas Spielbarem.
 
 **Alles hier ist MVP, bis echte Grafik drin ist** (Alexandros, 16.12.2026). Die Phasen 1 bis 5
 bauen Konzept, Logik und Spielmechanik mit Platzhalter-Optik. Erst mit richtigen Modellen,
 Licht und Ton (O17, Phase 6) heißt es nicht mehr MVP.
 
-## Übergabe: Hier geht es weiter (30.12.2026)
+## Übergabe: Hier geht es weiter (31.12.2026)
 
 Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gearbeitet wird, steht in
 [ARBEITSWEISE.md](ARBEITSWEISE.md): sichtbare Varianten vor jeder Aufgabe, gebaut wird erst nach der Wahl.
 
-**Reihenfolge (Alexandros, 30.12.2026, E46):** erst alles einbauen, dann schön machen, dann beleben, dann selbst testen.
+**Reihenfolge (Alexandros, 30.12.2026, E46, geändert am 31.12.2026 mit E48):** erst alles einbauen, dann schön machen, dann
+beleben, dann selbst testen. Die Story kommt ganz ans Ende, Gameplay und Spielgefühl gehen vor.
 Für keinen der Punkte gibt es fertige Varianten, außer beim Design. Also vor jedem Varianten zeigen und wählen lassen.
 
-1. Die übrigen Mechaniken: `P5-04` Story (O1), `P3-13` Sammelobjekte, `P5-06` Weihnachts-Optik für Upgrades
+1. Die übrigen Mechaniken: `P3-13` Sammelobjekte, `P5-06` Weihnachts-Optik für Upgrades
 2. `P6-01` das neue Design, so sparsam, dass es auf dem Laptop von Alexandros mit 30 Bildern pro Sekunde läuft (`P6-05`)
 3. `P6-07` eine deutlich lebhaftere Welt
 4. `P6-08` Easter Eggs und Geheimnisse
 5. Endspurt: Alexandros spielt selbst und prüft vor allem, ob es Spaß macht
+6. `P5-09` Story und Ende (O1, O13). Ob das vor oder nach dem Endspurt kommt, ist nicht gesagt, nur "sehr weit hinten"
 
-`P5-01` Schreinerei und Fertighaus-Werk und `P5-03` Förderstrecken sind gebaut (30.12.2026).
+**Vor der nächsten Aufgabe klären:** Alexandros will, dass "sichs geil spielt" (E48). Ob dafür ein eigener Schritt am Spielgefühl
+vor Punkt 1 kommen soll, zum Beispiel an Fällen, Tragen und Fahren, ist nicht besprochen.
+
+`P5-01` Schreinerei und Fertighaus-Werk, `P5-03` Förderstrecken (30.12.2026) und `P5-04` Beförderungen (31.12.2026) sind gebaut.
 
 **Wo das neue Design steckt:** in `docs/entwuerfe/stilbilder/`. Die Datei `index.html` dort im Browser
 öffnen, sie zeigt den Entwurf neben dem heutigen Stand. Im Spiel ist davon noch nichts eingebaut. Die Modelle
@@ -37,6 +42,7 @@ prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch geteste
 - Fahrgefühl von LKW und Harvester
 - Ob sich die Seilbahnen lohnen und die Masten nicht im Weg stehen
 - Laufwege der Elfen
+- Ob die Aufgaben der Beförderungen führen, ohne zu nerven, und ob oben links nicht zu viel steht
 
 **Noch offen:**
 
@@ -445,7 +451,16 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
   - Fertig, wenn:
     - [x] Unit-Tests, Rauchtest und Kettentest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
-- [ ] `P5-04` Story einbauen (offener Punkt O1) mit Zielen und einem Ende
+- [x] `P5-04` Ziele: Beförderungen vom Praktikum bis zum Vorstand (E47). Spec: `docs/specs/befoerderungen.md`.
+  Entwürfe: `docs/entwuerfe/story/`. Die Story, die hier dabei sein sollte, ist jetzt `P5-09` (E48).
+  - **Gewählt:** Ziele A (Beförderungen), ohne Geschichte, ohne Ende, nichts wird gesperrt.
+  - **Gebaut:** Oben links stehen die Stelle und ihre Aufgaben mit Kreis oder Haken. Sind alle geschafft, kommt eine Tafel mit
+    Fanfare, ab der vierten Stelle mit 250 bis 2.000 € Prämie. Alte Spielstände bekommen beim Laden die passende Stelle.
+  - **Für neue Ziele:** Stellen und Aufgaben stehen in `Balance.CAREER`, was gezählt werden kann, in `Career.have`.
+  - Geändert: `game_state.gd`. `main.gd`, `main.tscn` und `project.godot` sind unberührt.
+  - Fertig, wenn:
+    - [x] Unit-Tests (`test_career.gd`, `test_career_view.gd`), Rauchtest und Kettentest sind grün, Bilder angesehen
+    - [ ] Selberspielen (Alexandros): Checkliste in der Spec
 - [x] `P5-05` Baumarten: Tanne, Birke, Kiefer und Eiche in weichen Gegenden (E31). Spec: `docs/specs/baumarten.md`.
   Entwürfe: `docs/entwuerfe/baumarten/index.html`, gewählt ist eine Mischung aus A und B.
   - **Gebaut:** Kein Baum steht woanders, jeder hat jetzt eine Art mit eigener Härte, Zahl der Stämme und eigenen Preisen.
@@ -475,6 +490,8 @@ weil Elfen fällen, der LKW fährt und das Sägewerk sägt.
   - Fertig, wenn:
     - [x] Unit-Tests (`test_upgrade_wood.gd`) und Rauchtest sind grün, Bilder angesehen
     - [ ] Selberspielen (Alexandros): Checkliste in der Spec
+- [ ] `P5-09` Story und Ende (offene Punkte O1 und O13). Kommt sehr weit hinten (E48). Entwürfe für Geschichte, Erzählen, Ende und
+  danach liegen in `docs/entwuerfe/story/`, gewählt ist davon nichts. O1 ist eine Entscheidung zu dritt.
 
 Fertig, wenn: Das Spiel hat einen Anfang, ein Ziel und ein Ende und trägt zwei
 bis vier Stunden.

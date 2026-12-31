@@ -91,6 +91,11 @@ func _ready() -> void:
 	var payout_sum: Label = payout.get("_sum")
 	_check(payout.pending() == 0 and payout_sum.visible and payout_sum.text == tr("TOAST_EARNED") % (3 * Balance.LOG_PRICE),
 			"Zahltag rechnet den Verkauf ab und zeigt die Summe")
+	# Erster Baum gefällt und verkauft: Das ist die erste Beförderung. Ihre Tafel wartet auf das Ende des Zahltags.
+	var career: CareerView = main.get_node("HUD").get("_career")
+	var promotion: PromotionView = main.get_node("HUD").get("_promotion")
+	_check(GameState.career == 1 and promotion.is_showing() and career.title().contains(tr("CAREER_HELPER")),
+			"Nach dem ersten Verkauf kommt die erste Beförderung (%s)" % career.title())
 
 	GameState.money = 100
 	GameState.buy_tool()
@@ -118,6 +123,7 @@ func _ready() -> void:
 	var banner: Control = shop.get("_banner")
 	_check(GameState.carry_level == 1 and GameState.money == 0 and banner.visible,
 			"Kauf im Laden zieht Geld ab und zeigt die Rückmeldung")
+	_check(career.done() == [true, true, false], "Säge und Schlitten sind in den Aufgaben abgehakt")
 	# Der Rest des Tests rechnet mit bloßen Händen und dem alten Kontostand.
 	GameState.carry_level = 0
 	GameState.money = money_before_shop
@@ -132,6 +138,7 @@ func _ready() -> void:
 	_check(GameState.load_game(), "Spielstand lässt sich laden")
 	_check(GameState.money == 100 - Balance.TOOLS[1]["cost"] and GameState.tool_level == 1, "Geld und Werkzeug sind wieder da")
 	_check(GameState.felled.size() == 1 and GameState.world_seed == seed_before, "Wald und gefällter Baum sind wieder da")
+	_check(GameState.career == 1, "Die Stelle ist wieder da")
 
 	main.queue_free()
 	await _frames(2)

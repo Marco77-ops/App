@@ -58,6 +58,44 @@ const ORDER_SIZES: Array[int] = [6, 12, 20, 30, 45, 60]
 const ORDER_BONUS := 1.0
 const ORDER_RESERVE := 2
 
+## Beförderungen (docs/specs/befoerderungen.md). "bonus" ist die Prämie beim Antritt der Stelle, "tasks" sind die Aufgaben
+## bis zur nächsten. "what" sagt, was gezählt wird (siehe sim/career.gd), "count", wie viel davon verlangt ist: bei Werkzeug
+## und Schlitten die Stufe.
+const CAREER: Array[Dictionary] = [
+	{"name": "CAREER_INTERN", "bonus": 0, "tasks": [
+		{"text": "CAREER_TASK_FIRST_TREE", "what": "felled", "count": 1},
+		{"text": "CAREER_TASK_SELL", "what": "sold", "count": 1},
+	]},
+	{"name": "CAREER_HELPER", "bonus": 0, "tasks": [
+		{"text": "CAREER_TASK_SAW", "what": "tool", "count": 1},
+		{"text": "CAREER_TASK_SLED", "what": "carry", "count": 1},
+		{"text": "CAREER_TASK_TREES", "what": "felled", "count": 25, "numbers": true},
+	]},
+	{"name": "CAREER_SKILLED", "bonus": 0, "tasks": [
+		{"text": "CAREER_TASK_AXE", "what": "tool", "count": 2},
+		{"text": "CAREER_TASK_CHAINSAW", "what": "tool", "count": 3},
+		{"text": "CAREER_TASK_VEHICLE", "what": "vehicle", "count": 1},
+	]},
+	{"name": "CAREER_FOREMAN", "bonus": 250, "tasks": [
+		{"text": "CAREER_TASK_SAWMILL", "what": "building", "type": "sawmill", "count": 1},
+		{"text": "CAREER_TASK_STORAGE", "what": "building", "type": "storage", "count": 1},
+		{"text": "CAREER_TASK_ELF", "what": "elf", "count": 1},
+	]},
+	{"name": "CAREER_LEAD", "bonus": 500, "tasks": [
+		{"text": "CAREER_TASK_TRUCK", "what": "truck", "count": 1},
+		{"text": "CAREER_TASK_TREES", "what": "felled", "count": 500, "numbers": true},
+	]},
+	{"name": "CAREER_MANAGER", "bonus": 1000, "tasks": [
+		{"text": "CAREER_TASK_CARPENTRY", "what": "building", "type": "carpentry", "count": 1},
+		{"text": "CAREER_TASK_HOUSE", "what": "house", "count": 1},
+	]},
+	{"name": "CAREER_BOARD", "bonus": 2000, "tasks": [
+		{"text": "CAREER_TASK_ALL_TREES", "what": "felled", "count": TREE_COUNT, "numbers": true},
+	]},
+]
+## So lange bleibt die Tafel einer Beförderung stehen, in Sekunden.
+const PROMOTION_SECONDS := 4.0
+
 ## Wald: Anzahl der Bäume, Kantenlänge der Welt in Metern, freie Lichtung um die Zentrale
 ## und Mindestabstand zwischen zwei Bäumen (docs/specs/grosser-wald.md).
 const TREE_COUNT := 2000

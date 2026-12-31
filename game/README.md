@@ -125,6 +125,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   Polter, auf dem Rückewagen, auf dem abgestellten Schlitten oder in der Hand sind
 - **Baumarten**: In der Mitte stehen vor allem Tannen, weiter außen Birken, Kiefern und Eichen. Jede Art hat eigene Härte
   und eigene Preise, und das Holz behält sie bis zum Verkauf
+- **Beförderungen**: Oben links stehen deine Stelle und ihre Aufgaben, zum Beispiel "25 Bäume fällen (18)". Sind alle
+  geschafft, wirst du befördert, ab der vierten Stelle mit Prämie. Es gibt sieben Stellen vom Praktikum bis zum Vorstand.
+  Gesperrt ist nichts, du kannst jederzeit alles kaufen und bauen
 - **Aufträge**: Ab der Handsäge will die Zentrale immer eine bestimmte Baumart. Was du verkaufst, zählt von selbst, auch
   vom LKW und als Bretter. Ist die Zahl voll, gibt es einen Bonus
 - **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
@@ -151,7 +154,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `house_sim.gd` baut und verkauft das Fertighaus, `ropeway_sim.gd` und `ropeway_route.gd` rechnen Ware und Strecke der Seilbahn, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `career.gd` die Beförderungen, `house_sim.gd` baut und verkauft das Fertighaus, `ropeway_sim.gd` und `ropeway_route.gd` rechnen Ware und Strecke der Seilbahn, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -167,6 +170,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/input_setup.gd` | Tastenbelegung |
 | `scripts/hud.gd` | Anzeige |
 | `scripts/goal_model.gd`, `scripts/goal_view.gd` | Nächstes Ziel unter dem Kontostand: was es ist und wie es aussieht |
+| `scripts/career_view.gd`, `scripts/task_mark.gd`, `scripts/promotion_view.gd` | Stelle und Aufgaben oben links, Kreis und Haken davor, Tafel einer Beförderung |
 | `scripts/payout.gd`, `scripts/payout_view.gd` | Zahltag beim Verkauf: Schritte ausrechnen und anzeigen |
 | `scripts/signal_lamp.gd` | Signalsäule auf Gebäuden und LKW |
 | `scripts/alert_view.gd`, `scripts/waypoint.gd` | Meldung, wenn etwas steht, und wo der Pfeil dazu auf dem Bildschirm sitzt |

@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise,
-## dazu das nächste Ziel (goal_view.gd), der Auftrag (order_view.gd), der Zahltag beim Verkauf (payout_view.gd)
-## und die Meldung, wenn etwas steht (alert_view.gd).
+## dazu das nächste Ziel (goal_view.gd), der Auftrag (order_view.gd), Stelle und Aufgaben (career_view.gd) samt Beförderung
+## (promotion_view.gd), der Zahltag beim Verkauf (payout_view.gd) und die Meldung, wenn etwas steht (alert_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
 ## So lange fällt der abgezogene Lohn neben dem Kontostand.
@@ -16,6 +16,8 @@ var _tree_name: Label
 var _toast_time := 0.0
 var _goal: GoalView
 var _order: OrderView
+var _career: CareerView
+var _promotion: PromotionView
 var _payout: PayoutView
 var _alert: AlertView
 
@@ -63,11 +65,15 @@ func _ready() -> void:
 	add_child(_goal)
 	_order = OrderView.new()
 	add_child(_order)
+	_career = CareerView.new()
+	add_child(_career)
 	_alert = AlertView.new()
 	add_child(_alert)
 	_payout = PayoutView.new()
 	add_child(_payout)
 	_payout.ticked.connect(_refresh)
+	_promotion = PromotionView.new()
+	add_child(_promotion)
 
 	GameState.changed.connect(_refresh)
 	GameState.toast.connect(_show_toast)
@@ -87,6 +93,7 @@ func _make_label(font_size: int) -> Label:
 func _process(delta: float) -> void:
 	_toast_time = maxf(0.0, _toast_time - delta)
 	_toast.visible = _toast_time > 0.0
+	_promotion.busy = _payout.pending() > 0
 
 	var tree: Node = _player.target if _player and not GameState.driving else null
 	_tree_bar.visible = tree != null
@@ -131,7 +138,10 @@ func _refresh() -> void:
 	var below := _goal.position.y + (_goal.get_combined_minimum_size().y + 6.0 if _goal.visible else 0.0)
 	_order.position = Vector2(_stats.position.x + 9.0, below)
 	_order.refresh()
-	_alert.below = below + (_order.get_combined_minimum_size().y if _order.visible else 0.0)
+	below += _order.get_combined_minimum_size().y + 6.0 if _order.visible else 0.0
+	_career.position = Vector2(_stats.position.x, below)
+	_career.refresh()
+	_alert.below = below + _career.get_combined_minimum_size().y
 
 
 ## Der Lohn fällt neben dem Kontostand herunter, ohne Ton, weil er jede Minute kommt.

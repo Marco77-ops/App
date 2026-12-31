@@ -1,6 +1,6 @@
 # Spec: Beförderungen
 
-Aufgabe im Plan: `P5-04` · Stand: abgestimmt · 31.12.2026
+Aufgabe im Plan: `P5-04` · Stand: gebaut · 31.12.2026
 
 ## Wozu
 
@@ -96,7 +96,7 @@ werden dann einfach nicht gelesen. Nur die Prämien weg: `"bonus"` in `Balance.C
 
 ## Fertig, wenn
 
-- [ ] Unit-Tests und Rauchtest sind grün, Bilder angesehen
+- [x] Unit-Tests und Rauchtest sind grün, Bilder angesehen
 - [ ] Checkliste zum Selberspielen (Alexandros):
   - [ ] Man weiß jederzeit, was man als Nächstes tun könnte
   - [ ] Die Beförderung fühlt sich wie eine Belohnung an und stört nicht beim Arbeiten

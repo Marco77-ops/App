@@ -183,3 +183,29 @@ HUD_HINT_ROPEWAY_CANCEL,Rechtsklick: abbrechen
 TOAST_ROPEWAY_GONE,"Seilbahn abgerissen, +%s €"
 TOAST_ROPEWAY_NO_WAY,Hier ist kein Weg frei
 TOAST_ROPEWAY_PAIR,Diese beiden passen nicht zusammen
+HUD_CAREER,Stelle %d von %d: %s
+CAREER_INTERN,Praktikum
+CAREER_HELPER,Aushilfe
+CAREER_SKILLED,Fachkraft
+CAREER_FOREMAN,Vorarbeit
+CAREER_LEAD,Teamleitung
+CAREER_MANAGER,Betriebsleitung
+CAREER_BOARD,Vorstand
+CAREER_TASK_FIRST_TREE,Den ersten Baum fällen
+CAREER_TASK_SELL,Holz an der Zentrale verkaufen
+CAREER_TASK_SAW,Handsäge kaufen
+CAREER_TASK_SLED,Rodelschlitten kaufen
+CAREER_TASK_TREES,%s Bäume fällen (%s)
+CAREER_TASK_AXE,Axt kaufen
+CAREER_TASK_CHAINSAW,Kettensäge kaufen
+CAREER_TASK_VEHICLE,Rückewagen kaufen
+CAREER_TASK_SAWMILL,Sägewerk bauen
+CAREER_TASK_STORAGE,Polter bauen
+CAREER_TASK_ELF,Einen Elf einstellen
+CAREER_TASK_TRUCK,Holz-LKW kaufen
+CAREER_TASK_CARPENTRY,Schreinerei bauen
+CAREER_TASK_HOUSE,Das erste Fertighaus bauen
+CAREER_TASK_ALL_TREES,Alle %s Bäume fällen (%s)
+CAREER_PROMOTED,Beförderung!
+CAREER_PROMOTED_PLACE,Stelle %d von %d
+CAREER_PROMOTED_BONUS,Prämie: +%s €

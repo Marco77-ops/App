@@ -43,6 +43,8 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "ziel", "setup": &"_shot_goal"},
 	{"name": "ziel_kaufbar", "setup": &"_shot_goal_ready"},
 	{"name": "auftrag", "setup": &"_shot_order"},
+	{"name": "aufgaben", "setup": &"_shot_tasks"},
+	{"name": "befoerderung", "setup": &"_shot_promotion"},
 	{"name": "zahltag_summe", "setup": &"_shot_payout_sum"},
 	{"name": "zahltag", "setup": &"_shot_payout"},
 	{"name": "laden", "setup": &"_shot_shop"},
@@ -223,6 +225,8 @@ func _reset_game() -> void:
 	GameState.carry_level = 0
 	GameState.hut_level = 0
 	GameState.order = {}
+	GameState.career = 0
+	GameState.wood_sold = false
 	Wood.remove(GameState, "vehicle_load", GameState.vehicle_load)
 	GameState.carrying = 0
 	GameState.sled_parked = false
@@ -240,6 +244,7 @@ func _reset_game() -> void:
 	GameState.elf_status.clear()
 	GameState.wage_left = Balance.ELF["payday"]
 	get_tree().call_group(&"payout_view", &"clear")
+	get_tree().call_group(&"promotion_view", &"clear")
 	GameState.changed.emit()
 
 
@@ -1091,6 +1096,26 @@ func _shot_order() -> bool:
 	GameState.tool_level = 1
 	GameState.order = {"kind": "birch", "count": 30, "parts": 48}
 	GameState.changed.emit()
+	return true
+
+
+## Stelle und Aufgaben oben links, zwei von drei sind abgehakt.
+func _shot_tasks() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	GameState.career = 1
+	GameState.tool_level = 1
+	GameState.carry_level = 1
+	GameState.money = 45
+	GameState.changed.emit()
+	return true
+
+
+## Die Tafel einer Beförderung mit Prämie.
+func _shot_promotion() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	GameState.career = 3
+	GameState.changed.emit()
+	GameState.promoted.emit(3, Balance.CAREER[3]["bonus"])
 	return true
 
 

@@ -44,6 +44,12 @@ func _ready() -> void:
 	_streams[&"goal"] = _make(0.5, func(t: float) -> float:
 		var tone := 784.0 if t < 0.1 else (988.0 if t < 0.2 else 1175.0)
 		return sin(t * TAU * tone) * exp(-maxf(0.0, t - 0.2) * 9.0) * 0.45)
+	# Beförderung: drei kurze Töne aufwärts, der vierte klingt aus.
+	_streams[&"promotion"] = _make(1.1, func(t: float) -> float:
+		var step := mini(int(t / 0.13), 3)
+		var tone: float = [523.0, 659.0, 784.0, 1047.0][step]
+		var wave := sin(t * TAU * tone) * 0.7 + sin(t * TAU * tone * 2.0) * 0.2 + sin(t * TAU * tone * 1.5) * (0.25 if step == 3 else 0.0)
+		return wave * exp(-(t - step * 0.13) * (4.0 if step == 3 else 9.0)) * 0.5)
 	# Etwas steht: zwei weiche, fallende Töne. Soll auffallen, nicht erschrecken.
 	_streams[&"alert"] = _make(0.45, func(t: float) -> float:
 		var start := 0.0 if t < 0.18 else 0.18

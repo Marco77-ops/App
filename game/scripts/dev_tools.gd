@@ -126,6 +126,8 @@ static func load_preset(index: int) -> bool:
 	GameState.carry_level = preset["carry_level"]
 	GameState.hut_level = preset["hut_level"]
 	GameState.has_vehicle = preset["vehicle"]
+	# Ohne Verkauf bliebe der Spielstand beim Praktikum (docs/specs/befoerderungen.md).
+	GameState.wood_sold = true
 	var plan := ForestPlan.trees(PRESET_SEED)
 	GameState.felled.assign(ForestPlan.nearest(plan, Vector2.ZERO, preset["felled"]))
 	if preset["sawmill_level"] >= 0:

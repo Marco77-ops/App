@@ -75,7 +75,8 @@ Spiels mit dessen Namen, Figuren, Grafik oder Levels.
 
 ## Story-Ideen: Warum holzt man alles ab?
 
-Noch nicht entschieden (siehe O1 in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)).
+Noch nicht entschieden (siehe O1 in [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md)). Die Story kommt ganz ans Ende (E48), Entwürfe dazu
+liegen in `entwuerfe/story/`. Die Ziele im Spiel sind davon unabhängig: [specs/befoerderungen.md](specs/befoerderungen.md).
 
 1. **Der Wunschzettel-Tippfehler.** Ein Kind wünscht sich "alle Bäume der Welt".
    Der Weihnachtsmann nimmt Wunschzettel wörtlich, Vertrag ist Vertrag.

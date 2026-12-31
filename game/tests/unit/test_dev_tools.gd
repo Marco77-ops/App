@@ -230,6 +230,16 @@ func test_hour_two_is_further_than_hour_one() -> void:
 	assert_true(two["vehicle"] and two["sawmill_level"] >= 0)
 
 
+func test_every_preset_has_a_fitting_place_on_the_ladder() -> void:
+	DevTools.toggle(true)
+	var places: Array[int] = []
+	for index in DevTools.PRESETS.size():
+		DevTools.load_preset(index)
+		assert_eq(GameState.money, DevTools.PRESETS[index]["money"], "Ohne Prämie")
+		places.append(GameState.career)
+	assert_eq(places, [2, 3, 4, 4, 4])
+
+
 func test_everything_in_hour_three_stands_on_free_ground() -> void:
 	DevTools.toggle(true)
 	DevTools.load_preset(2)
