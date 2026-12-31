@@ -4,7 +4,7 @@
 #   bash game/tools/screenshots.sh            alle Bilder
 #   bash game/tools/screenshots.sh laden      nur das Bild "laden"
 #
-# Öffnet für etwa 20 Sekunden ein Spielfenster. Die Bilder liegen danach in
+# Öffnet ein Spielfenster, für alle Bilder gut zwei Minuten lang. Die Bilder liegen danach in
 # game/screenshots/. Welche Situationen es gibt, steht in screenshots.gd.
 
 set -u
@@ -24,7 +24,7 @@ run_tool() {
 	if [ -n "$driver" ]; then
 		driver_args=(--rendering-driver "$driver")
 	fi
-	bash "$TOOLS_DIR/godot.sh" --path . "${driver_args[@]}" res://tools/screenshots.tscn --quit-after 6000 -- "$@" >"$LOG" 2>&1
+	bash "$TOOLS_DIR/godot.sh" --path . "${driver_args[@]}" res://tools/screenshots.tscn --quit-after 15000 -- "$@" >"$LOG" 2>&1
 }
 
 # SCREENSHOT_DRIVER erzwingt einen Grafiktreiber, zum Beispiel d3d12, vulkan oder opengl3.
