@@ -11,6 +11,8 @@ const AUTOSAVE_SECONDS := 20.0
 const FACTORY_STEP := 0.25
 ## Links neben der Tür der Zentrale, gegenüber vom Fahnenmast.
 const ORDER_BOARD_AT := Vector3(-3.6, 0.0, 3.0)
+## Rechts vor der Zentrale, außerhalb vom Ring und neben dem Halt des Holz-LKW.
+const TRINKET_TREE_AT := Vector3(6.6, 0.0, 4.6)
 
 @onready var forest: Node3D = $Wald
 @onready var sell_zone: Area3D = $Verkaufszone
@@ -23,7 +25,7 @@ func _ready() -> void:
 	Atmosphere.apply(world_environment.environment, sun)
 	# Eine neu aufgebaute Welt weiß noch nicht, wo der Spieler steht. Die Zone meldet es gleich.
 	GameState.near_hut = false
-	_plant_forest()
+	var plan := _plant_forest()
 	_add_snow()
 	sell_zone.body_entered.connect(_on_sell_zone_entered)
 	sell_zone.body_exited.connect(_on_sell_zone_exited)
@@ -59,6 +61,7 @@ func _ready() -> void:
 		_place_building(i)
 	GameState.ropeways_changed.connect(_place_ropeways)
 	_place_ropeways()
+	_add_trinkets(plan)
 	var factory := Timer.new()
 	factory.wait_time = FACTORY_STEP
 	factory.autostart = true
@@ -249,7 +252,8 @@ func _start_build(type: String) -> void:
 
 ## Pflanzt den Wald nach dem Plan aus ForestPlan. Der hängt nur an GameState.world_seed, damit
 ## derselbe Spielstand denselben Wald ergibt. Schon gefällte Bäume werden nur als Stumpf gepflanzt.
-func _plant_forest() -> void:
+## Gibt den Plan zurück, denn ihn neu zu rechnen dauert.
+func _plant_forest() -> Array[Dictionary]:
 	var plan := ForestPlan.trees(GameState.world_seed)
 	var gold_total := 0
 	var gold_found := 0
@@ -276,6 +280,22 @@ func _plant_forest() -> void:
 		forest.add_child(tree)
 	GameState.register_trees(plan.size(), left)
 	GameState.register_gold(gold_total, gold_found)
+	return plan
+
+
+## Hängt die Sammelobjekte in ihre Bäume und stellt die Tanne auf, an der die gefundenen hängen
+## (docs/specs/sammelobjekte.md). Kommt nach den Gebäuden, damit unter keinem etwas liegt.
+func _add_trinkets(plan: Array[Dictionary]) -> void:
+	var tree := TrinketTree.new()
+	tree.name = "Schmucktanne"
+	tree.position = TRINKET_TREE_AT
+	add_child(tree)
+	GameState.register_trinkets(Trinkets.place(plan, GameState.world_seed))
+	var field := TrinketField.new()
+	field.name = "Schmuck"
+	add_child(field)
+	field.hide_pieces(plan)
+	GameState.trinket_found.connect(save.unbind(1))
 
 
 func _add_snow() -> void:

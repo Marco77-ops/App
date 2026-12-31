@@ -16,17 +16,18 @@ Für alle, die neu einsteigen, auch für eine KI in einem frischen Chat. Wie gea
 beleben, dann selbst testen. Die Story kommt ganz ans Ende, Gameplay und Spielgefühl gehen vor.
 Für keinen der Punkte gibt es fertige Varianten, außer beim Design. Also vor jedem Varianten zeigen und wählen lassen.
 
-1. Die übrigen Mechaniken: `P3-13` Sammelobjekte, `P5-06` Weihnachts-Optik für Upgrades
+1. Die letzte übrige Mechanik: `P5-06` Weihnachts-Optik für Upgrades
 2. `P6-01` das neue Design, so sparsam, dass es auf dem Laptop von Alexandros mit 30 Bildern pro Sekunde läuft (`P6-05`)
 3. `P6-07` eine deutlich lebhaftere Welt
 4. `P6-08` Easter Eggs und Geheimnisse
 5. Endspurt: Alexandros spielt selbst und prüft vor allem, ob es Spaß macht
 6. `P5-09` Story und Ende (O1, O13). Ob das vor oder nach dem Endspurt kommt, ist nicht gesagt, nur "sehr weit hinten"
 
-**Vor der nächsten Aufgabe klären:** Alexandros will, dass "sichs geil spielt" (E48). Ob dafür ein eigener Schritt am Spielgefühl
-vor Punkt 1 kommen soll, zum Beispiel an Fällen, Tragen und Fahren, ist nicht besprochen.
+**Später noch einmal fragen:** Alexandros will, dass "sichs geil spielt" (E48). Einen eigenen Schritt am Spielgefühl, zum Beispiel an
+Fällen, Tragen und Fahren, gibt es bisher nicht. Am 31.12.2026 hat er erst die Sammelobjekte gewählt.
 
-`P5-01` Schreinerei und Fertighaus-Werk, `P5-03` Förderstrecken (30.12.2026) und `P5-04` Beförderungen (31.12.2026) sind gebaut.
+`P5-01` Schreinerei und Fertighaus-Werk, `P5-03` Förderstrecken (30.12.2026), `P5-04` Beförderungen und `P3-13` Sammelobjekte
+(31.12.2026) sind gebaut.
 
 **Wo das neue Design steckt:** in `docs/entwuerfe/stilbilder/`. Die Datei `index.html` dort im Browser
 öffnen, sie zeigt den Entwurf neben dem heutigen Stand. Im Spiel ist davon noch nichts eingebaut. Die Modelle
@@ -43,6 +44,7 @@ prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch geteste
 - Ob sich die Seilbahnen lohnen und die Masten nicht im Weg stehen
 - Laufwege der Elfen
 - Ob die Aufgaben der Beförderungen führen, ohne zu nerven, und ob oben links nicht zu viel steht
+- Ob man die Sammelobjekte findet, das Klingeln nicht nervt und die goldene Nagelfeile Spaß macht
 
 **Noch offen:**
 
@@ -69,7 +71,7 @@ prüft vor allem diese Punkte, die bisher nur gerechnet oder automatisch geteste
 | 0 | Browser-Prototyp, nur ein erster Blick fürs Auge | Erledigt |
 | 1 | MVP: Godot-Projekt mit roher Kernschleife, Regeln, Arbeitsweise | Technisch fertig, Bestätigung durch Marco und Emre offen |
 | 2 | MVP: Kernschleife in Ego-Sicht | Erledigt, von Alexandros gespielt am 16.12.2026 |
-| 3 | MVP: Transport und Verarbeitung | Gebaut, offen sind `P3-06`, `P3-13` und `P3-14` |
+| 3 | MVP: Transport und Verarbeitung | Gebaut, offen sind `P3-06` und `P3-14` |
 | 4 | MVP: Automation | Gebaut, offen ist `P4-07` |
 | 5 | MVP: Fabrik, Story und Welt | In Arbeit |
 | 6 | Feinschliff | Offen |
@@ -171,9 +173,13 @@ Ziel: Der zweite Engpass (Schleppen und niedrige Preise) wird gelöst.
   - [x] Beim Kauf springt der Kreis und wird grün, oben steht "… gekauft", der Betrag fällt am Kontostand ab
   - [x] Bilder `laden` und `laden_kauf` aus dem Bildschirmfoto-Werkzeug angesehen
   - [ ] Selberspielen (Alexandros): Kaufen fühlt sich nach Kaufen an, Icons sind auf einen Blick klar
-- [ ] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Bleibt bewusst
-  offen, die Idee soll nicht verloren gehen. Drei Vorschläge: Weihnachtsschmuck in Baumkronen, Wunschzettel im Schnee, Waldtiere als Fotos.
-  Offen ist auch, was ein volles Set bringt. Erst Entwurf zeigen, dann bauen.
+- [x] `P3-13` Sammelobjekte als festes Set (Idee aus dem Team, Alexandros 16.12.2026). Gewählt aus vier Fragen mit je drei
+  Varianten (`docs/entwuerfe/sammelobjekte/index.html`), überall A (E49 bis E52). Spec: `docs/specs/sammelobjekte.md`.
+  Geändert wurden auch `game_state.gd` und `main.gd`.
+  - **Gebaut:** In zwölf Bäumen hängt Weihnachtsschmuck. Er funkelt von Weitem und klingelt von Nahem. Baum fällen, drüberlaufen,
+    und das Stück hängt an der kleinen Tanne neben der Zentrale, ein Schild zählt mit. Sind alle zwölf da, geht dort die
+    Lichterkette an, und es gibt die goldene Nagelfeile: ein Strich, und jeder Baum fällt.
+  - [ ] Selberspielen (Alexandros): Checkliste am Ende der Spec
 - [x] `P3-10` Mehr Belohnungsmomente beim Grind: Der Spieler soll öfter spüren, wofür er schuftet
   (Rückmeldung von Alexandros nach dem Spieltest von Phase 2). Gewählt aus drei Entwürfen
   (`docs/entwuerfe/belohnung/index.html`, Original https://claude.ai/artifact/SNSPHEVppjpEfdrTSbucRS): A und B zusammen (E23). Spec mit Zahlen, Regeln und
@@ -515,7 +521,7 @@ bis vier Stunden.
 - [ ] `P6-06` Erfolge
 - [ ] `P6-07` Die Welt wird deutlich lebhafter (Alexandros, 30.12.2026). Was das heißt, ist offen. Erst Varianten zeigen.
 - [ ] `P6-08` Easter Eggs und Geheimnisse zum Entdecken, im Geist von GTA und Red Dead Redemption (Alexandros, 30.12.2026).
-  Nur die Idee übernehmen, keine Figuren, Namen oder Orte. Erst Varianten zeigen. `P3-13` Sammelobjekte passt dazu.
+  Nur die Idee übernehmen, keine Figuren, Namen oder Orte. Erst Varianten zeigen. Die Sammelobjekte aus `P3-13` sind schon da.
 
 Fertig, wenn: Fünf fremde Testspieler spielen ohne Hilfe bis zum Ende.
 

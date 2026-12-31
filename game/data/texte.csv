@@ -38,6 +38,7 @@ TOOL_FILE,Nagelfeile
 TOOL_SAW,Handsäge
 TOOL_AXE,Axt
 TOOL_CHAINSAW,Kettensäge
+TOOL_GOLD_FILE,Goldene Nagelfeile
 CARRY_HANDS,Bloße Hände
 CARRY_SLED,Rodelschlitten
 CARRY_BIG_SLED,Großer Schlitten
@@ -209,3 +210,18 @@ CAREER_TASK_ALL_TREES,Alle %s Bäume fällen (%s)
 CAREER_PROMOTED,Beförderung!
 CAREER_PROMOTED_PLACE,Stelle %d von %d
 CAREER_PROMOTED_BONUS,Prämie: +%s €
+TRINKET_BALL,Kugel
+TRINKET_STRAW_STAR,Strohstern
+TRINKET_BELL,Glocke
+TRINKET_CANDY_CANE,Zuckerstange
+TRINKET_NUTCRACKER,Nussknacker
+TRINKET_GINGERBREAD,Lebkuchen
+TRINKET_CANDLE,Kerze
+TRINKET_PRESENT,Geschenk
+TRINKET_SNOWMAN,Schneemann
+TRINKET_SOCK,Socke
+TRINKET_PICKLE,Gurke
+TRINKET_STAR,Stern
+TRINKET_COUNT,%d von %d
+TRINKET_SIGN,Christbaumschmuck
+TRINKET_FILE_WORKS,Ein Strich fällt jeden Baum

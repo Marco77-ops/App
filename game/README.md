@@ -130,6 +130,9 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
   Gesperrt ist nichts, du kannst jederzeit alles kaufen und bauen
 - **Aufträge**: Ab der Handsäge will die Zentrale immer eine bestimmte Baumart. Was du verkaufst, zählt von selbst, auch
   vom LKW und als Bretter. Ist die Zahl voll, gibt es einen Bonus
+- **Christbaumschmuck**: In zwölf Bäumen hängt je ein Schmuckstück. Es funkelt von Weitem und klingelt, wenn du nah dran bist.
+  Baum fällen, über das Stück laufen, und es hängt an der kleinen Tanne neben der Zentrale. Für alle zwölf gibt es die
+  goldene Nagelfeile, die jeden Baum mit einem Strich fällt
 - **Goldene Tannen** stehen selten und zufällig im Wald und bringen beim Fällen einen Bonus
 - **Esc**: Pause (Weiter, Einstellungen, Zum Hauptmenü, Beenden)
 - **Esc** gibt die Maus frei, ein Klick fängt sie wieder ein
@@ -139,7 +142,7 @@ geht derselbe Befehl in Git Bash (Rechtsklick im Ordner, "Open Git Bash here"):
 **F1** schaltet ihn ein und aus, oben rechts stehen dann die Tasten: **1** gibt 1.000 €, **2** spult
 vierfach vor, **3** lädt den fertigen Spielstand "Stunde eins", **4** "Stunde zwei",
 **5** "Stunde drei" (mit Harvester und Skidder), **6** "Stunde vier" (mit Schreinerei und Fertighaus-Werk),
-**7** "Stunde fünf" (mit Seilbahnen). Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
+**7** "Stunde fünf" (mit Seilbahnen). **8** gibt das nächste Schmuckstück. Ab der ersten Abkürzung speichert das Spiel in `savegame_test.json`. Der echte Spielstand bleibt, wie er war, und ist
 nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffentlichung abschaltet:
 `docs/specs/testabkuerzungen.md`.
 
@@ -154,7 +157,7 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scenes/log.tscn` | Ein Stamm (Physik-Objekt) |
 | `scripts/game_state.gd` | Autoload `GameState`: Geld, Werkzeuge, alle Spielzahlen, Signale |
 | `scripts/main.gd` | Pflanzt den Wald nach dem Waldplan, Verkaufszone, Schnee |
-| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `career.gd` die Beförderungen, `house_sim.gd` baut und verkauft das Fertighaus, `ropeway_sim.gd` und `ropeway_route.gd` rechnen Ware und Strecke der Seilbahn, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
+| `scripts/sim/` | Reine Rechnung ohne Szenen: `factory_sim.gd` rechnet Gebäude weiter, `forest_plan.gd` legt aus dem Startwert der Welt fest, wo welcher Baum steht, `truck_sim.gd` und `truck_route.gd` rechnen Runde und Strecke des Holz-LKW, `flow_status.gd` sagt, was läuft, wartet oder steht, `crew.gd` zählt Elfen, Plätze und Lohn, `elf_sim.gd` und `territory.gd` rechnen Arbeit und Revier der Elfen, `wood.gd` merkt sich, welche Art Holz wo liegt, `orders.gd` rechnet die Aufträge, `career.gd` die Beförderungen, `trinkets.gd` legt fest, wo der Schmuck hängt und liegt, `house_sim.gd` baut und verkauft das Fertighaus, `ropeway_sim.gd` und `ropeway_route.gd` rechnen Ware und Strecke der Seilbahn, `cargo.gd` rechnet, was wie viel Platz braucht und wert ist |
 | `scripts/player.gd` | Steuerung, Fällen, Einsammeln, Kamerawackeln |
 | `scripts/tool_view.gd` | Werkzeug in der Hand: Aussehen und Schlag-Animation |
 | `scripts/fir_tree.gd` | Schaden, Umkippen mit Physik, Stämme erzeugen |
@@ -171,6 +174,8 @@ nach einem Neustart wieder da. Einzelheiten und wie man das für eine Veröffent
 | `scripts/hud.gd` | Anzeige |
 | `scripts/goal_model.gd`, `scripts/goal_view.gd` | Nächstes Ziel unter dem Kontostand: was es ist und wie es aussieht |
 | `scripts/career_view.gd`, `scripts/task_mark.gd`, `scripts/promotion_view.gd` | Stelle und Aufgaben oben links, Kreis und Haken davor, Tafel einer Beförderung |
+| `scripts/trinket.gd`, `scripts/trinket_field.gd`, `scripts/trinket_model.gd`, `scripts/sparkle.gd` | Schmuckstücke im Wald: ein Stück, alle zusammen, ihr Aussehen und das Funkeln |
+| `scripts/trinket_tree.gd`, `scripts/trinket_view.gd` | Die Tanne neben der Zentrale mit Schild und Lichterkette, und die Tafel nach einem Fund |
 | `scripts/payout.gd`, `scripts/payout_view.gd` | Zahltag beim Verkauf: Schritte ausrechnen und anzeigen |
 | `scripts/signal_lamp.gd` | Signalsäule auf Gebäuden und LKW |
 | `scripts/alert_view.gd`, `scripts/waypoint.gd` | Meldung, wenn etwas steht, und wo der Pfeil dazu auf dem Bildschirm sitzt |

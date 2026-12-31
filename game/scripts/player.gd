@@ -13,6 +13,8 @@ const PICKUP_UNLOCK_DISTANCE := 3.5
 const LOG_SCENE := preload("res://scenes/log.tscn")
 ## Ab dieser Entfernung spürt man einen Aufschlag nicht mehr.
 const IMPACT_RANGE := 25.0
+## Mehr Späne als bei der Axt fliegen nie, sonst wäre es bei der goldenen Nagelfeile eine Wand.
+const MOST_CHIPS := 14
 
 ## Der Baum, auf den man gerade schaut (oder null). Das HUD liest das aus.
 var target: Node3D = null
@@ -91,7 +93,9 @@ func hit_target() -> void:
 		return
 	var tool := GameState.current_tool()
 	_hit_cooldown = 1.0 / tool["rate"]
-	Fx.burst(ray.get_collision_point(), Fx.CHIP_COLOR, 4 + int(tool["damage"]), 2.5)
+	Fx.burst(ray.get_collision_point(), Fx.CHIP_COLOR, mini(4 + int(tool["damage"]), MOST_CHIPS), 2.5)
+	if GameState.has_gold_file():
+		Fx.burst(ray.get_collision_point(), LowPoly.GOLD, MOST_CHIPS, 4.0, 0.04)
 	Sfx.play(StringName("hit_" + tool["style"]))
 	tool_view.swing()
 	_shake = maxf(_shake, clampf(tool["damage"] * 0.04, 0.05, 0.4))

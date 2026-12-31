@@ -5,7 +5,7 @@ extends GutTest
 const CSV_PATH := "res://data/texte.csv"
 const CODE_DIRS: Array[String] = ["res://scripts", "res://scripts/sim", "res://data"]
 ## So sehen Textschlüssel aus, zum Beispiel "MENU_CONTINUE".
-const KEY_PATTERN := "\"((?:HUD|SHOP|MENU|SETTINGS|TOAST|TOOL|CARRY|VEHICLE|BUILDING|CREW|TREE|FURNITURE|CAREER)_[A-Z0-9_]+)\""
+const KEY_PATTERN := "\"((?:HUD|SHOP|MENU|SETTINGS|TOAST|TOOL|CARRY|VEHICLE|BUILDING|CREW|TREE|FURNITURE|CAREER|TRINKET)_[A-Z0-9_]+)\""
 
 
 func _csv_rows() -> Dictionary:

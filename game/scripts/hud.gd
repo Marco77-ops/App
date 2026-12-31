@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Anzeige: Geld, Ladung, Werkzeug, Fadenkreuz, Lebensbalken des anvisierten Baums, Hinweise,
 ## dazu das nächste Ziel (goal_view.gd), der Auftrag (order_view.gd), Stelle und Aufgaben (career_view.gd) samt Beförderung
-## (promotion_view.gd), der Zahltag beim Verkauf (payout_view.gd) und die Meldung, wenn etwas steht (alert_view.gd).
+## (promotion_view.gd), gefundene Schmuckstücke (trinket_view.gd), der Zahltag beim Verkauf (payout_view.gd) und die Meldung,
+## wenn etwas steht (alert_view.gd).
 ## Die Elemente werden im Code gebaut, damit man hier alles auf einen Blick sieht.
 
 ## So lange fällt der abgezogene Lohn neben dem Kontostand.
@@ -18,6 +19,7 @@ var _goal: GoalView
 var _order: OrderView
 var _career: CareerView
 var _promotion: PromotionView
+var _trinket: TrinketView
 var _payout: PayoutView
 var _alert: AlertView
 
@@ -74,6 +76,8 @@ func _ready() -> void:
 	_payout.ticked.connect(_refresh)
 	_promotion = PromotionView.new()
 	add_child(_promotion)
+	_trinket = TrinketView.new()
+	add_child(_trinket)
 
 	GameState.changed.connect(_refresh)
 	GameState.toast.connect(_show_toast)
@@ -93,7 +97,9 @@ func _make_label(font_size: int) -> Label:
 func _process(delta: float) -> void:
 	_toast_time = maxf(0.0, _toast_time - delta)
 	_toast.visible = _toast_time > 0.0
-	_promotion.busy = _payout.pending() > 0
+	# Beide Tafeln stehen an derselben Stelle, deshalb wartet immer eine auf die andere.
+	_promotion.busy = _payout.pending() > 0 or _trinket.is_showing()
+	_trinket.busy = _payout.pending() > 0 or _promotion.is_showing() or _promotion.is_waiting()
 
 	var tree: Node = _player.target if _player and not GameState.driving else null
 	_tree_bar.visible = tree != null

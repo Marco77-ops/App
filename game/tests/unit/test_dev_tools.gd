@@ -130,6 +130,21 @@ func test_give_money_adds_one_step() -> void:
 	assert_signal_emitted(GameState, "changed")
 
 
+func test_give_trinket_adds_the_next_missing_piece() -> void:
+	assert_false(DevTools.give_trinket(), "Ohne Testmodus passiert nichts")
+	DevTools.toggle(true)
+	GameState.trinkets.assign(["straw_star"])
+	watch_signals(GameState)
+	assert_true(DevTools.give_trinket())
+	assert_eq(GameState.trinkets, ["straw_star", "ball"] as Array[String])
+	assert_signal_emitted_with_parameters(GameState, "trinket_found", ["ball"])
+	assert_true(DevTools.saves_to_test_file(), "Geschenktes landet nie im echten Spielstand")
+	for i in 10:
+		DevTools.give_trinket()
+	assert_true(GameState.has_gold_file())
+	assert_false(DevTools.give_trinket(), "Mehr gibt es nicht")
+
+
 func test_fast_forward_switches_speed_on_and_off() -> void:
 	DevTools.toggle(true)
 	assert_true(DevTools.toggle_fast_forward())

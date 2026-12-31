@@ -117,6 +117,16 @@ const TOOLS: Array[Dictionary] = [
 	{"name": "TOOL_CHAINSAW", "damage": 6.0, "rate": 10.0, "cost": 1500, "style": "chainsaw"},
 ]
 
+## Belohnung für alle Sammelobjekte (docs/specs/sammelobjekte.md). Steht nicht bei TOOLS, weil man sie nicht kaufen kann.
+const GOLD_FILE := {"name": "TOOL_GOLD_FILE", "damage": 1000.0, "rate": 3.0, "cost": 0, "style": "gold_file"}
+
+## Sammelobjekte: "first" ist der Abstand des ersten Stücks zur Mitte, die übrigen hängen von "from" bis "to". Bis
+## "sparkle_range" funkeln sie, ab "jingle_range" klingeln sie, ab "pickup" hebt man sie auf. Alles in Metern.
+const TRINKETS := {
+	"first": 19.0, "from": 40.0, "to": 130.0, "sparkle_range": 45.0, "jingle_range": 22.0, "pickup": 2.0,
+	"panel_seconds": 3.0,
+}
+
 ## Tragekapazität: wie viele Stämme man gleichzeitig schleppen kann.
 const CARRY: Array[Dictionary] = [
 	{"name": "CARRY_HANDS", "capacity": 3, "cost": 0},

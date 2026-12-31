@@ -35,6 +35,10 @@ signal order_done(bonus: int)
 signal promoted(place: int, bonus: int)
 ## Eine Seilbahn wurde gebaut oder abgerissen.
 signal ropeways_changed
+## Der Baum mit diesem Schmuckstück ist gefällt, egal von wem. Es fällt in den Schnee.
+signal trinket_dropped(piece: String)
+## Der Spieler hat dieses Schmuckstück aufgehoben.
+signal trinket_found(piece: String)
 
 const SAVE_VERSION := 1
 ## Namenszusatz für die Kopie eines Spielstands, den diese Fassung nicht lesen kann.
@@ -123,6 +127,10 @@ var orders_done := 0
 var career := 0
 var wood_sold := false
 var houses_sold := 0
+## Gefundene Schmuckstücke in der Reihenfolge der Funde (siehe sim/trinkets.gd). Dazu die Nummer des Baums je Stück. Die
+## ergibt sich wie das Gold beim Pflanzen und steht deshalb nicht im Spielstand.
+var trinkets: Array[String] = []
+var trinket_trees := {}
 ## Textschlüssel des Hinweises, solange der Spieler an einem Gebäude steht, sonst leer.
 var building_hint := ""
 ## true, solange der Spieler einen Bauplatz aussucht. Fällen ist dann gesperrt.
@@ -152,7 +160,10 @@ func _ready() -> void:
 		new_game()
 
 
+## Die goldene Nagelfeile ersetzt jedes gekaufte Werkzeug. "tool_level" bleibt, daran hängen Harvester und Beförderungen.
 func current_tool() -> Dictionary:
+	if has_gold_file():
+		return Balance.GOLD_FILE
 	return Balance.TOOLS[tool_level]
 
 
@@ -231,6 +242,27 @@ func register_gold(total: int, found: int) -> void:
 	changed.emit()
 
 
+## Welches Schmuckstück in welchem Baum hängt.
+func register_trinkets(trees: Dictionary) -> void:
+	trinket_trees = trees
+
+
+## Hebt ein Schmuckstück auf. Gibt false zurück, wenn der Baum noch steht oder es schon gefunden ist.
+## Ob der Spieler nah genug ist, prüft die Ansicht.
+func find_trinket(piece: String) -> bool:
+	if trinkets.has(piece) or not trinket_trees.has(piece) or not felled.has(trinket_trees[piece]):
+		return false
+	trinkets.append(piece)
+	trinket_found.emit(piece)
+	changed.emit()
+	return true
+
+
+## true, sobald alle Schmuckstücke gefunden sind.
+func has_gold_file() -> bool:
+	return Trinkets.is_complete(trinkets)
+
+
 func tree_felled(index: int, golden := false) -> void:
 	var already := index >= 0 and felled.has(index)
 	if index >= 0 and not already:
@@ -241,6 +273,9 @@ func tree_felled(index: int, golden := false) -> void:
 		money += Balance.GOLD_TREE_BONUS
 		toast.emit(tr("TOAST_GOLD_TREE") % [Balance.GOLD_TREE_BONUS, gold_found, gold_total])
 		gold_found_changed.emit()
+	var piece: Variant = trinket_trees.find_key(index)
+	if piece != null and not already and not trinkets.has(piece):
+		trinket_dropped.emit(piece)
 	changed.emit()
 	if trees_left == 0:
 		toast.emit(tr("TOAST_CLEAR_CUT"))
@@ -993,6 +1028,8 @@ func new_game() -> void:
 	career = 0
 	wood_sold = false
 	houses_sold = 0
+	trinkets.clear()
+	trinket_trees = {}
 	building_hint = ""
 	build_mode = false
 	felled.clear()
@@ -1039,6 +1076,7 @@ func save_game() -> void:
 		"career": career,
 		"wood_sold": wood_sold,
 		"houses_sold": houses_sold,
+		"trinkets": trinkets,
 		"has_vehicle": has_vehicle,
 		"vehicle_load": vehicle_load,
 		"vehicle": [vehicle_position.x, vehicle_position.y, vehicle_position.z, vehicle_rotation],
@@ -1117,6 +1155,7 @@ func load_game() -> bool:
 	houses_sold = maxi(0, int(data.get("houses_sold", 0)))
 	# Ältere Spielstände kennen den Wert nicht. Wer Geld oder etwas Gekauftes hat, hat Holz verkauft.
 	wood_sold = bool(data.get("wood_sold", money > 0 or tool_level > 0 or carry_level > 0))
+	trinkets = Trinkets.from_save(data.get("trinkets", []))
 	career = Career.from_save(data.get("career"), self)
 	building_hint = ""
 	build_mode = false

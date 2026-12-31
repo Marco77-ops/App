@@ -1,6 +1,6 @@
 extends Node3D
 ## Das Werkzeug in der Hand: Aussehen und Schlag-Animation je Werkzeug-Stil.
-## Der Stil kommt aus Balance.TOOLS ("file", "saw", "axe", "chainsaw").
+## Der Stil kommt aus Balance.TOOLS ("file", "saw", "axe", "chainsaw") oder Balance.GOLD_FILE ("gold_file").
 
 const WOOD := Color(0.48, 0.32, 0.19)
 const STEEL := Color(0.75, 0.78, 0.82)
@@ -27,6 +27,11 @@ const MODELS := {
 		[Vector3(0.02, 0.08, 0.45), Vector3(0.0, 0.0, -0.25), STEEL],
 		[Vector3(0.16, 0.03, 0.03), Vector3(0.0, 0.1, 0.08), DARK],
 	],
+	# Etwas größer als die rosa, denn sie ist die Belohnung.
+	"gold_file": [
+		[Vector3(0.036, 0.014, 0.36), Vector3(0.0, 0.0, -0.15), LowPoly.GOLD],
+		[Vector3(0.05, 0.036, 0.12), Vector3(0.0, 0.0, 0.08), LowPoly.GOLD],
+	],
 }
 
 var _style := ""
@@ -52,6 +57,13 @@ func swing() -> void:
 		"file":
 			_tween.tween_property(self, "position:z", _rest_position.z - 0.07, 0.05)
 			_tween.tween_property(self, "position:z", _rest_position.z, 0.07)
+		"gold_file":
+			# Ein einziger langer Strich quer über den Stamm.
+			rotation.y = 0.5
+			_tween.tween_property(self, "position:z", _rest_position.z - 0.25, 0.09)
+			_tween.parallel().tween_property(self, "rotation:y", -0.4, 0.09)
+			_tween.tween_property(self, "position:z", _rest_position.z, 0.16)
+			_tween.parallel().tween_property(self, "rotation:y", 0.0, 0.16)
 		"saw":
 			_tween.tween_property(self, "position:z", _rest_position.z - 0.2, 0.1)
 			_tween.tween_property(self, "position:z", _rest_position.z, 0.14)
@@ -89,7 +101,7 @@ func _rebuild() -> void:
 		material.albedo_color = part[2]
 		var mesh := BoxMesh.new()
 		mesh.size = part[0]
-		mesh.material = material
+		mesh.material = LowPoly.gold_material() if _style == "gold_file" else material
 		var instance := MeshInstance3D.new()
 		instance.mesh = mesh
 		instance.position = part[1]

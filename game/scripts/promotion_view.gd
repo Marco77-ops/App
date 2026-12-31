@@ -53,6 +53,11 @@ func is_showing() -> bool:
 	return _panel.visible
 
 
+## Ob eine Beförderung noch darauf wartet, gezeigt zu werden.
+func is_waiting() -> bool:
+	return _waiting >= 0
+
+
 ## Was gerade auf der Tafel steht, Zeile für Zeile. Für Tests.
 func texts() -> Array:
 	return _lines.get_children().filter(func(line: Label) -> bool: return line.visible) \

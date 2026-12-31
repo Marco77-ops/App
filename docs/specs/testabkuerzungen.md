@@ -18,7 +18,8 @@ ein Werkzeug für uns und kein Teil des Spiels: Spieler bekommen ihn nie zu sehe
 4. **3** lädt den fertigen Spielstand "Stunde eins", **4** lädt "Stunde zwei", **5** lädt "Stunde drei", **6** lädt
    "Stunde vier", **7** lädt "Stunde fünf". Die Welt wird dafür neu aufgebaut, man steht danach an der Zentrale, bei "Stunde drei" am Waldrand bei den
    Maschinen, bei "Stunde vier" vor Schreinerei und Fertighaus-Werk, bei "Stunde fünf" zwischen den Seilbahnen.
-5. **F1** schaltet den Testmodus wieder aus.
+5. **8** gibt das nächste Schmuckstück (`docs/specs/sammelobjekte.md`). Zwölfmal gedrückt hat man die goldene Nagelfeile.
+6. **F1** schaltet den Testmodus wieder aus.
 
 Im Hauptmenü und in der Pause wirken die Tasten nicht.
 
@@ -96,7 +97,7 @@ Jede Zeile ist ein Unit-Test in `game/tests/unit/test_dev_tools.gd`.
 
 Alexandros war beim Bauen nicht da. Diese Punkte sind Claudes Empfehlung und lassen sich einzeln ändern:
 
-- **Tasten F1 und 1 bis 6.** F5 bis F10 sind im Godot-Editor belegt (starten, stoppen, anhalten) und
+- **Tasten F1 und 1 bis 8.** F5 bis F10 sind im Godot-Editor belegt (starten, stoppen, anhalten) und
   fallen deshalb weg. Ändern: `press` in `game/scripts/dev_overlay.gd` und der Text `TEXT_KEYS` darüber.
 - **Erst einschalten, dann wirken die Tasten.** So löst im normalen Spiel niemand versehentlich etwas
   aus. Alternative wäre ein Startparameter, das ist beim Start über die Verknüpfung aber umständlich.

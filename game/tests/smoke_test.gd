@@ -317,6 +317,7 @@ func _ready() -> void:
 	await _check_machines(reloaded, driver)
 	await _check_goods(reloaded, driver)
 	await _check_ropeway(reloaded, driver)
+	await _check_trinkets(reloaded, driver)
 	await _check_dev_tools(reloaded)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -1037,6 +1038,81 @@ func _check_ropeway(main: Node, driver: Player) -> void:
 
 
 ## Klickt mit der echten Maustaste, damit auch geprüft ist, wer den Klick bekommt.
+## Sammelobjekte (docs/specs/sammelobjekte.md): Ein Stück fällt mit seinem Baum, wird im Vorbeigehen aufgehoben und hängt
+## dann an der Tanne. Eins holt der Harvester herunter. Mit dem zwölften kommt die goldene Nagelfeile.
+func _check_trinkets(main: Node, driver: Player) -> void:
+	var field: TrinketField = main.get_node("Schmuck")
+	var shown: TrinketTree = main.get_node("Schmucktanne")
+	var hud: Node = main.get_node("HUD")
+	var view: TrinketView = hud.get("_trinket")
+	var promotion: PromotionView = hud.get("_promotion")
+	var trees := {}
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		trees[tree.index] = tree
+	var hanging: Array = Trinkets.PIECES.keys().filter(func(piece: String) -> bool:
+		return field.piece(piece) != null and field.piece(piece).is_hanging())
+	_check(hanging.size() >= 8 and GameState.trinkets.is_empty() and shown.shown().is_empty() and not shown.is_lit(),
+			"Schmuck hängt im Wald (%d Stück), die Tanne an der Zentrale ist kahl" % hanging.size())
+	(hud.get("_payout") as PayoutView).clear()
+	promotion.clear()
+
+	var piece: String = hanging[0]
+	var tree: Node3D = trees[GameState.trinket_trees[piece]]
+	driver.global_position = tree.global_position + Vector3(0.0, 0.1, 14.0)
+	tree.take_damage(tree.max_hp, tree.global_position + Vector3(0, 0, 2))
+	await get_tree().create_timer(Trinket.FALL_SECONDS + 0.2).timeout
+	var lying := field.piece(piece)
+	_check(lying != null and lying.is_lying() and lying.global_position.distance_to(tree.global_position) < 4.0
+			and GameState.trinkets.is_empty(), "Mit dem Baum fällt das Schmuckstück in den Schnee und wartet dort")
+	await get_tree().create_timer(Trinket.SEEN_SECONDS).timeout
+	if lying != null:
+		await _walk_to(driver, lying)
+	_check(GameState.trinkets == ([piece] as Array[String]) and shown.shown() == GameState.trinkets
+			and SaveFile.read(TEST_SAVE).get("trinkets") == [piece], "Aufgehoben, es hängt an der Tanne und steht im Spielstand")
+	_check(view.is_showing() and view.texts() == [tr(Trinkets.PIECES[piece]), "1 von 12"], "Die Tafel sagt, was es war")
+	view.clear()
+	GameState.promoted.emit(GameState.career, 0)
+	GameState.trinket_found.emit(piece)
+	await _frames(4)
+	_check(promotion.is_showing() and not view.is_showing() and view.waiting() == 1, "Zwei Tafeln stehen nie übereinander")
+	promotion.clear()
+	view.clear()
+
+	driver.global_position = GameState.START_POSITION
+	for other: String in hanging.slice(1):
+		var cut: Node3D = trees[GameState.trinket_trees[other]]
+		if not cut.falling:
+			cut.cut_by_machine()
+			cut.queue_free()
+	await get_tree().create_timer(Trinket.FALL_SECONDS + 0.2).timeout
+	_check(GameState.trinkets.size() == 1 and not GameState.has_gold_file(), "Was der Harvester herunterholt, bleibt liegen")
+	# Ein paar Bäume hat dieser Test weiter oben weggeräumt, ohne sie zu fällen. Deren Schmuck gilt hier als gefunden.
+	for other: String in Trinkets.PIECES:
+		if field.piece(other) == null and not GameState.trinkets.has(other):
+			GameState.trinkets.append(other)
+	await get_tree().create_timer(Trinket.SEEN_SECONDS).timeout
+	for other: String in hanging.slice(1):
+		await _walk_to(driver, field.piece(other))
+	_check(GameState.trinkets.size() == 12 and shown.is_lit(), "Alle zwölf gefunden, die Lichterkette ist an")
+	var oak: Node3D = null
+	for other: Node3D in get_tree().get_nodes_in_group("tree"):
+		if other.kind == "oak":
+			oak = other
+			break
+	driver.global_position = oak.global_position + Vector3(0.0, 0.1, 2.0)
+	driver.target = oak
+	driver.hit_target()
+	_check(GameState.current_tool()["name"] == "TOOL_GOLD_FILE" and oak.falling, "Ein Strich mit der goldenen Nagelfeile fällt eine Eiche")
+	view.clear()
+	GameState.trinkets.clear()
+	GameState.changed.emit()
+
+
+func _walk_to(driver: Player, thing: Node3D) -> void:
+	driver.global_position = Vector3(thing.global_position.x, 0.1, thing.global_position.z)
+	await _frames(4)
+
+
 func _click(button: MouseButton) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventMouseButton.new()

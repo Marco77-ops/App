@@ -103,6 +103,20 @@ static func give_money() -> bool:
 	return true
 
 
+## Gibt das nächste Schmuckstück, das noch fehlt. Für die goldene Nagelfeile müsste man sonst jedes Mal alle zwölf suchen.
+static func give_trinket() -> bool:
+	if not active or GameState.has_gold_file():
+		return false
+	_protect_save()
+	for piece: String in Trinkets.PIECES:
+		if not GameState.trinkets.has(piece):
+			GameState.trinkets.append(piece)
+			GameState.trinket_found.emit(piece)
+			break
+	GameState.changed.emit()
+	return true
+
+
 ## Schaltet das Vorspulen um. Alles im Spiel läuft dann schneller, auch der Spieler.
 static func toggle_fast_forward() -> bool:
 	if not active:

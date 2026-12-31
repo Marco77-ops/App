@@ -30,6 +30,11 @@ func _ready() -> void:
 	_streams[&"hit_chainsaw"] = _make(0.1, func(t: float) -> float:
 		return ((fposmod(t * 95.0, 1.0) * 2.0 - 1.0) * 0.5 + _noise() * 0.25) * minf(1.0, (0.1 - t) * 40.0))
 
+	# Die goldene Nagelfeile: ein Strich wie von der rosa Feile, dazu klingt sie nach.
+	_streams[&"hit_gold_file"] = _make(0.5, func(t: float) -> float:
+		return _noise() * exp(-t * 45.0) * 0.4 + sin(t * TAU * 1568.0) * exp(-t * 9.0) * 0.3 \
+				+ sin(t * TAU * 2349.0) * exp(-t * 12.0) * 0.18)
+
 	_streams[&"thud"] = _make(0.6, func(t: float) -> float:
 		return (sin(t * TAU * 55.0) + _noise() * 0.4) * exp(-t * 8.0))
 	_streams[&"crack"] = _make(0.35, func(t: float) -> float:
@@ -50,6 +55,18 @@ func _ready() -> void:
 		var tone: float = [523.0, 659.0, 784.0, 1047.0][step]
 		var wave := sin(t * TAU * tone) * 0.7 + sin(t * TAU * tone * 2.0) * 0.2 + sin(t * TAU * tone * 1.5) * (0.25 if step == 3 else 0.0)
 		return wave * exp(-(t - step * 0.13) * (4.0 if step == 3 else 9.0)) * 0.5)
+	# Sammelobjekte: im Wald drei leise Glöckchen, beim Aufheben vier Töne aufwärts.
+	_streams[&"jingle"] = _make(0.6, func(t: float) -> float:
+		var wave := 0.0
+		for bell: Vector2 in [Vector2(0.0, 2489.0), Vector2(0.08, 2960.0), Vector2(0.19, 2637.0)]:
+			if t >= bell.x:
+				wave += sin((t - bell.x) * TAU * bell.y) * exp(-(t - bell.x) * 13.0)
+		return wave * 0.3)
+	_streams[&"trinket"] = _make(1.0, func(t: float) -> float:
+		var step := mini(int(t / 0.09), 3)
+		var tone: float = [1047.0, 1319.0, 1568.0, 2093.0][step]
+		var ring := sin(t * TAU * tone) * 0.7 + sin(t * TAU * tone * 2.76) * 0.15
+		return ring * exp(-(t - step * 0.09) * (5.0 if step == 3 else 7.0)) * 0.45)
 	# Etwas steht: zwei weiche, fallende Töne. Soll auffallen, nicht erschrecken.
 	_streams[&"alert"] = _make(0.45, func(t: float) -> float:
 		var start := 0.0 if t < 0.18 else 0.18
@@ -63,6 +80,10 @@ func _ready() -> void:
 	GameState.order_done.connect(func(_bonus: int) -> void: play(&"goal", -6.0, 0.0))
 	GameState.impact.connect(func(at: Vector3, strength: float) -> void:
 		play_at(&"thud", at, lerpf(-18.0, -4.0, clampf(strength, 0.0, 1.0)), 0.15))
+
+
+func has(sound: StringName) -> bool:
+	return _streams.has(sound)
 
 
 func play(sound: StringName, volume_db := -10.0, pitch_variation := 0.08, pitch := 1.0) -> void:

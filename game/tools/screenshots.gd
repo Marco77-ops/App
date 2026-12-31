@@ -45,6 +45,15 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "auftrag", "setup": &"_shot_order"},
 	{"name": "aufgaben", "setup": &"_shot_tasks"},
 	{"name": "befoerderung", "setup": &"_shot_promotion"},
+	{"name": "schmuck_baum", "setup": &"_shot_trinket_fir"},
+	{"name": "schmuck_ferne", "setup": &"_shot_trinket_far"},
+	{"name": "schmuck_birke", "setup": &"_shot_trinket_birch"},
+	{"name": "schmuck_kiefer", "setup": &"_shot_trinket_pine"},
+	{"name": "schmuck_eiche", "setup": &"_shot_trinket_oak"},
+	{"name": "schmucktanne_kahl", "setup": &"_shot_trinket_tree_bare"},
+	{"name": "schmucktanne", "setup": &"_shot_trinket_tree"},
+	{"name": "schmucktanne_fertig", "setup": &"_shot_trinket_tree_done"},
+	{"name": "goldene_feile", "setup": &"_shot_gold_file"},
 	{"name": "zahltag_summe", "setup": &"_shot_payout_sum"},
 	{"name": "zahltag", "setup": &"_shot_payout"},
 	{"name": "laden", "setup": &"_shot_shop"},
@@ -76,6 +85,9 @@ const SHOTS: Array[Dictionary] = [
 	{"name": "zentrale_ausgebaut", "setup": &"_shot_hut_level"},
 	{"name": "goldene_tanne", "setup": &"_shot_gold"},
 	{"name": "baum_gefaellt", "setup": &"_shot_felled"},
+	{"name": "schmuck_schnee", "setup": &"_shot_trinket_snow"},
+	{"name": "schmuck_tafel", "setup": &"_shot_trinket_panel"},
+	{"name": "schmuck_nagelfeile", "setup": &"_shot_trinket_file_panel"},
 	# Steht am Ende, weil danach Stämme neben dem Rückewagen liegen bleiben können.
 	{"name": "kran", "setup": &"_shot_crane"},
 	{"name": "harvester", "setup": &"_shot_harvester"},
@@ -227,6 +239,7 @@ func _reset_game() -> void:
 	GameState.order = {}
 	GameState.career = 0
 	GameState.wood_sold = false
+	GameState.trinkets.clear()
 	Wood.remove(GameState, "vehicle_load", GameState.vehicle_load)
 	GameState.carrying = 0
 	GameState.sled_parked = false
@@ -245,6 +258,7 @@ func _reset_game() -> void:
 	GameState.wage_left = Balance.ELF["payday"]
 	get_tree().call_group(&"payout_view", &"clear")
 	get_tree().call_group(&"promotion_view", &"clear")
+	get_tree().call_group(&"trinket_view", &"clear")
 	GameState.changed.emit()
 
 
@@ -1060,6 +1074,125 @@ func _shot_gold() -> bool:
 			_player().camera.rotation.x = 0.2
 			return true
 	return false
+
+
+func _shot_trinket_fir() -> bool:
+	return _look_at_trinket("fir", 6.0)
+
+
+## Von so weit weg sieht man nur noch das Funkeln. Quer zur Lichtung, sonst stünde die Zentrale davor.
+func _shot_trinket_far() -> bool:
+	return _look_at_trinket("fir", 26.0, PI / 2.0)
+
+
+func _shot_trinket_birch() -> bool:
+	return _look_at_trinket("birch", 7.0)
+
+
+func _shot_trinket_pine() -> bool:
+	return _look_at_trinket("pine", 9.0)
+
+
+func _shot_trinket_oak() -> bool:
+	return _look_at_trinket("oak", 9.0)
+
+
+## Vor dem ersten Schmuckstück, das in einem Baum dieser Art hängt. Was davorsteht, ist für das Bild unsichtbar.
+func _look_at_trinket(kind: String, distance: float, turn := 0.0) -> bool:
+	var piece := _hanging_trinket(kind)
+	if piece == null:
+		return false
+	var tree := _tree_of(piece)
+	var home := (Vector3.ZERO - tree.global_position).normalized().rotated(Vector3.UP, turn)
+	var stand := tree.global_position + home * distance + Vector3.UP * 0.1
+	_place_player(stand, tree.global_position)
+	var eye: Vector3 = _player().camera.global_position
+	_player().camera.rotation.x = atan2(piece.global_position.y - eye.y - 0.8, TruckSim.flat(piece.global_position).distance_to(TruckSim.flat(eye)))
+	for other: Node3D in get_tree().get_nodes_in_group("tree"):
+		var at := TruckSim.flat(other.global_position)
+		var beside := Geometry2D.get_closest_point_to_segment(at, TruckSim.flat(stand), TruckSim.flat(tree.global_position))
+		if other != tree and at.distance_to(beside) < 2.5:
+			other.visible = false
+	return true
+
+
+func _hanging_trinket(kind: String) -> Trinket:
+	var field: TrinketField = _main.get_node("Schmuck")
+	for piece_name: String in Trinkets.PIECES:
+		var piece := field.piece(piece_name)
+		if piece != null and piece.is_hanging() and _tree_of(piece).kind == kind:
+			return piece
+	return null
+
+
+func _tree_of(piece: Trinket) -> Node3D:
+	for tree: Node3D in get_tree().get_nodes_in_group("tree"):
+		if tree.index == GameState.trinket_trees[piece.piece]:
+			return tree
+	return null
+
+
+## Der Baum ist gefällt, das Stück liegt am Stumpf.
+func _shot_trinket_snow() -> bool:
+	var piece := _hanging_trinket("fir")
+	if piece == null:
+		return false
+	var tree := _tree_of(piece)
+	var at := tree.global_position
+	var home := (Vector3.ZERO - at).normalized()
+	_place_player(at + home * 5.5 + Vector3.UP * 0.1, at)
+	_player().camera.rotation.x = -0.25
+	tree.take_damage(tree.max_hp, _player().global_position)
+	await _wait(3.5)
+	return piece.is_lying()
+
+
+func _shot_trinket_tree_bare() -> bool:
+	return _show_trinkets(0)
+
+
+func _shot_trinket_tree() -> bool:
+	return _show_trinkets(7)
+
+
+func _shot_trinket_tree_done() -> bool:
+	return _show_trinkets(12)
+
+
+## Die Tanne neben der Zentrale mit den ersten Stücken aus der Liste.
+func _show_trinkets(count: int) -> bool:
+	_place_player(Vector3(6.0, 0.1, 12.0), Vector3(5.0, 0.0, 3.0))
+	_player().camera.rotation.x = 0.08
+	GameState.trinkets.assign(Trinkets.PIECES.keys().slice(0, count))
+	GameState.changed.emit()
+	return true
+
+
+func _shot_trinket_panel() -> bool:
+	_place_player(GameState.START_POSITION, Vector3.ZERO)
+	GameState.trinkets.assign(Trinkets.PIECES.keys().slice(0, 5))
+	GameState.trinket_found.emit("nutcracker")
+	return true
+
+
+func _shot_trinket_file_panel() -> bool:
+	_shot_trinket_panel()
+	GameState.trinkets.assign(Trinkets.PIECES.keys())
+	GameState.trinket_found.emit("star")
+	GameState.changed.emit()
+	await _wait(0.2)
+	var view: TrinketView = get_tree().get_first_node_in_group(&"trinket_view")
+	view.skip()
+	return true
+
+
+## Die goldene Nagelfeile in der Hand, vor einer Eiche.
+func _shot_gold_file() -> bool:
+	if not _look_at_kind("oak"):
+		return false
+	GameState.trinkets.assign(Trinkets.PIECES.keys())
+	GameState.changed.emit()
+	return true
 
 
 func _shot_carrying() -> bool:

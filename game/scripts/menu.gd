@@ -22,7 +22,8 @@ static var skip_main_menu := false
 var page := Page.NONE
 
 var _camera: Camera3D
-var _angle := 0.6
+## Start schräg vor der Tür. So steht die Schmucktanne rechts neben der Zentrale und nicht davor.
+var _angle := 1.35
 ## Von welcher Seite die Einstellungen geöffnet wurden.
 var _settings_origin := Page.MAIN
 var _confirm_new_game := false

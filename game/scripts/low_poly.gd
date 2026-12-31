@@ -39,6 +39,12 @@ const FIR_VARIANTS: Array[Dictionary] = [
 	{"trunk": 2.2, "radius": 1.3, "height": 7.4, "tiers": 5, "green": 0},
 ]
 
+## Laubballen, an dem bei den übrigen Arten ein Schmuckstück hängt: Mitte, Radius und Höhe wie in _build_leafy.
+const HANG_LEAVES := {
+	"birch": [Vector3(0.7, 4.3, 0.2), 0.75, 1.3], "pine": [Vector3(1.45, 6.35, 0.1), 1.15, 1.15],
+	"oak": [Vector3(1.95, 4.1, 0.3), 1.5, 1.9],
+}
+
 static var _cache: Dictionary = {}
 static var _material: StandardMaterial3D
 static var _gold_material: StandardMaterial3D
@@ -58,6 +64,25 @@ static func tree(kind: String, variant: int) -> ArrayMesh:
 	if not _cache.has(key):
 		_cache[key] = _build_fir(FIR_VARIANTS[variant]) if kind == "fir" else _build_leafy(kind, variant)
 	return _cache[key]
+
+
+## Wo an diesem Baum etwas hängen kann, am Rand der Krone. Vom Fuß des Baums aus, in der Größe des Modells.
+static func hang_point(kind: String, variant: int) -> Vector3:
+	variant = posmod(variant, variants(kind))
+	if kind == "fir":
+		# Unter der zweiten Etage, die unterste ist auf Augenhöhe und zu leicht zu übersehen.
+		var shape := FIR_VARIANTS[variant]
+		var level: float = 1.0 / shape["tiers"]
+		return Vector3(shape["radius"] * (1.0 - level * 0.72), lerpf(shape["trunk"], shape["height"], level), 0.0)
+	var leaves: Array = HANG_LEAVES[kind]
+	var middle: Vector3 = leaves[0] * _stretch(variant)
+	var out := Vector3(middle.x, 0.0, middle.z).normalized()
+	return middle + out * leaves[1] * 0.92 + Vector3.DOWN * leaves[2] * 0.3
+
+
+## Die zweite Form der Laubbäume ist gespiegelt und etwas höher.
+static func _stretch(variant: int) -> Vector3:
+	return Vector3(1.0 if variant % 2 == 0 else -1.0, 1.0 + 0.12 * variant, 1.0)
 
 
 ## Material in der Farbe der Rinde. Alle Stämme einer Art teilen es sich.
@@ -213,11 +238,10 @@ static func _cap_color(leaf: Color) -> Color:
 	return SNOW if WINTER else leaf.lightened(0.08)
 
 
-## Birke, Kiefer und Eiche: ein Stamm, ein paar Äste und kantige Laubballen darauf. Die zweite Form ist
-## gespiegelt und etwas höher.
+## Birke, Kiefer und Eiche: ein Stamm, ein paar Äste und kantige Laubballen darauf.
 static func _build_leafy(kind: String, variant: int) -> ArrayMesh:
 	var tool := _begin()
-	var stretch := Vector3(1.0 if variant % 2 == 0 else -1.0, 1.0 + 0.12 * variant, 1.0)
+	var stretch := _stretch(variant)
 	var bark: Color = BARK[kind]
 	var salt := variant * 100
 	match kind:

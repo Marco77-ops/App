@@ -7,7 +7,7 @@ extends CanvasLayer
 ## sie auch nicht bei einer Übersetzung.
 
 const TEXT_TITLE := "TESTMODUS"
-const TEXT_KEYS := "[1]  +%s €\n[2]  Tempo ×%d: %s\n[3]  %s laden\n[4]  %s laden\n[5]  %s laden\n[6]  %s laden\n[7]  %s laden\n[F1] Testmodus aus"
+const TEXT_KEYS := "[1]  +%s €\n[2]  Tempo ×%d: %s\n[3]  %s laden\n[4]  %s laden\n[5]  %s laden\n[6]  %s laden\n[7]  %s laden\n[8]  Schmuckstück dazu\n[F1] Testmodus aus"
 const TEXT_ON := "an"
 const TEXT_OFF := "aus"
 const TEXT_TEST_SAVE := "Gespeichert wird in %s.\nDein Spielstand bleibt, wie er war."
@@ -74,6 +74,8 @@ func press(keycode: Key) -> bool:
 			_load_preset(3)
 		KEY_7:
 			_load_preset(4)
+		KEY_8:
+			DevTools.give_trinket()
 		_:
 			return false
 	refresh()
