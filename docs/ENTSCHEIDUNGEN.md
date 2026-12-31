@@ -57,6 +57,8 @@ noch nicht bestätigt. Anmerkungen sind ausdrücklich erwünscht.
 | E44 | Aussehen der Förderstrecken (`P5-03`) | Seilbahn: Das Holz hängt an Seilen zwischen Masten, LKW und Elfen gehen darunter durch. (Alexandros, 30.12.2026) | Variante C. So etwas gibt es im echten Forst (E20), und am Boden bleibt alles frei. Im Spiel heißt sie Seilbahn. |
 | E45 | Sägewerk Stufe 4 (`P5-03`) | Doppelt so schnell wie Stufe 3, für 6.000 € und 30 Birkenstämme. (Alexandros, 30.12.2026) | Variante B. Ohne sie bremst ab etwa 40 Stämmen je Minute die Säge, und die Strecken brächten wenig. |
 | E46 | Reihenfolge bis zum großen Test | Erst alle Mechaniken einbauen, dann das neue Design mit mindestens 30 Bildern pro Sekunde auf seinem Laptop, dazu eine deutlich lebhaftere Welt und Easter Eggs. Danach testet Alexandros selbst. (Alexandros, 30.12.2026) | Ob es Spaß macht, zeigt sich erst, wenn alles zusammen da ist. |
+| E47 | Ziele im Spiel (`P5-04`) | Beförderungen: sieben Stellen vom Praktikum bis zum Vorstand. Oben links stehen immer zwei oder drei klare Aufgaben, sind alle geschafft, gibt es eine Beförderung mit Ton und kleiner Prämie. Keine Briefe, kein Ende, nichts wird gesperrt. (Alexandros, 31.12.2026: "ja hier dann eher wie empfohlen A", und auf die Frage, ob die Ziele auch ganz ohne Geschichte jetzt schon kommen sollen: Ja) | Variante A aus drei Entwürfen. Man weiß immer, was als Nächstes kommt, und kann trotzdem machen, was man will. Spec: [specs/befoerderungen.md](specs/befoerderungen.md). O14 bleibt offen, bis Marco und Emre sich eingetragen haben. |
+| E48 | Story ganz ans Ende | Erst Gameplay und Spielgefühl, die Story kommt sehr weit hinten. Das ändert die Reihenfolge aus E46: Die Story ist keine der nächsten Mechaniken mehr, sondern der letzte Punkt. (Alexandros, 31.12.2026: "lass die story erst am ende machen gameplay und das sichs geil spielt wichtiger die story ist serh weit hinten in der order") | Ein Spiel, das sich gut anfühlt, trägt auch ohne Geschichte. O1 und O13 bleiben offen. |
 | E21 | Sägewerk und Bauen | Rote Sägehütte mit Förderband. Gebäude werden frei platziert, mit Umriss, auf gerodetem Boden. (Alexandros, 16.12.2026) | Aus drei Entwürfen gewählt. Frei platzieren passt zu einer Fabrik, die man selbst anlegt. |
 
 ## Entscheidungsliste für uns drei
@@ -85,7 +87,7 @@ Nichts davon bremst die laufende Arbeit am MVP.
 
 **Erst später nötig:**
 
-- [ ] **O1 Story.** Bleibt bei den zehn Ideen, Entscheidung zu dritt vor Phase 5.
+- [ ] **O1 Story.** Kommt ganz ans Ende (E48). Entscheidung zu dritt, bevor sie gebaut wird. Drei ausgearbeitete Entwürfe liegen in `docs/entwuerfe/story/`.
 - [ ] **O6 Umfang und Preis.** Empfehlung: klein und günstig, zwei bis vier Stunden Spielzeit.
 - [ ] **O7 Wann `dev` nach `main` kommt.** Empfehlung: nach Phase 2, sobald der Testlauf so angepasst ist, dass `game/` die Live-Seite nicht stört.
 - [ ] **O8 Steam-Konto.** Erst ab Phase 4 nötig.
@@ -106,7 +108,11 @@ ist abgelehnt. Die Entscheidung fällt gemeinsam und blockiert Phase 1 bis 4 nic
   steht in [entwuerfe/vier-weichen.md](entwuerfe/vier-weichen.md).
 - Hinweis: Grinch und Rudolph sind geschützte Figuren. Die Ideen 4 und 7 brauchen für Steam
   eigene Namen. Das ist eine Einschätzung, keine Rechtsberatung.
-- Anmerkungen:
+- Alexandros (31.12.2026), nachdem er die Entwürfe in `docs/entwuerfe/story/` gesehen hat: "lass die story erst am ende
+  machen gameplay und das sichs geil spielt wichtiger die story ist serh weit hinten in der order" (E48). Dazu, wie das
+  Spiel ausgeht: "kein plan". Eine Geschichte ist damit nicht gewählt.
+- Marco:
+- Emre:
 
 ### O2 Wer übernimmt was?
 
@@ -247,7 +253,7 @@ siehe Vorschlag.
 
 - Marco:
 - Emre:
-- Alexandros:
+- Alexandros (31.12.2026): "später klären"
 
 ### O14 Wie wird der Spieler durchs Spiel geführt?
 
@@ -261,7 +267,9 @@ Vorschlag: A. Man weiß immer, was als Nächstes kommt, und Türchen 24 ist das 
 
 - Marco:
 - Emre:
-- Alexandros:
+- Alexandros (31.12.2026): Beförderungen statt Türchen, siehe E47. Zur Wahl standen Beförderungen, 24 Türchen und nur der
+  Wald als Ziel (`docs/entwuerfe/story/`, Frage 3). Gebaut ist es so schon (`P5-04`), als ein Commit, der sich zurücknehmen
+  lässt. Vom Fähigkeitenbaum (`P3-06`) ist damit nichts entschieden.
 
 ### O15 Wie tief geht die Produktkette?
 

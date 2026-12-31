@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Story: Entwürfe</title>
+<meta name="claude:search" content="Entwürfe für die Story eines Low-Poly-Holzfäller-Spiels in Ego-Sicht. Fünf Fragen mit je drei Varianten: Geschichte, Erzählweise, Ziele, Ende und was danach kommt, gezeigt mit Bildern aus dem Spiel. Varianten antippen, unten die Auswahl kopieren. Auch: Storyboard, Auswahlseite, Spielentwurf.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{--sky:#fbc3a0;--snow:#fff;--dusk:#8f88b9;--ink:#1f2f31;--soft:#4c5d60;--line:#cfd6dc;--file:#c4246c;--paper:#fbf6e9}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--snow);color:var(--ink);color-scheme:light;font:17px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,60px);font-weight:700}
+h2{font-size:clamp(30px,4.6vw,42px);font-weight:700}
+h3{font-size:25px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--sky);display:grid}
+header .band{padding-bottom:20px}
+header .lead{margin-top:14px;max-width:52ch;font-size:19px}
+header img{display:block;width:100%;height:min(62vh,560px);object-fit:cover;object-position:62% 60%}
+nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:20px;padding-bottom:4px}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:#ffffffb3;color:var(--ink);font-weight:600;text-decoration:none}
+.why{margin-top:12px;max-width:66ch;color:var(--soft)}
+.why b{color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.v{display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;align-content:start}
+.v.story{grid-template-rows:auto auto auto 1fr auto}
+.v p{color:var(--soft)}
+.v h3 small{display:block;font:600 15px/1.4 Barlow,sans-serif;color:var(--file)}
+.shot{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:6px;background:#ccd6e2}
+.shot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.letter{background:var(--paper);color:#2c2a26;font:15px/1.42 "Courier Prime","Courier New",monospace;padding:14px 15px;box-shadow:0 2px 0 #0002,0 10px 22px #0003}
+.letter b{display:block;margin-bottom:5px}
+.letters{display:grid;gap:10px}
+.letters .letter{box-shadow:none;border:1px solid #e4dcc6}
+.letters i{font-style:normal;font-family:Barlow,sans-serif;font-size:14px;color:#756b55;float:right}
+.over{position:absolute}
+.hud{left:12px;top:10px;color:#fff;font-weight:600;font-size:14px;line-height:1.35;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000a}
+.hud strong{display:block;font-size:16px}
+.pick{min-height:48px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer}
+.pick[aria-pressed=true]{background:var(--file);border-color:var(--file);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #2a7fd6;outline-offset:2px}
+.tint{background:#e9eef5}
+.dusk{background:#dcd9ec}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:16px}
+ol.steps li{display:grid;grid-template-columns:minmax(0,8.6em) minmax(0,1fr);gap:10px;color:var(--soft)}
+ol.steps b{color:var(--ink)}
+.doors{inset:10px;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.doors span{display:grid;place-items:center;border-radius:3px;background:#8d2430;color:#ffe9c4;font:600 17px "Barlow Condensed",sans-serif}
+.doors .o{background:#ffe9c4;color:#8d2430}
+.doors .n{background:var(--file);color:#fff}
+.mark{display:grid;gap:4px;font-size:16px;color:var(--soft)}
+.mark div{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:10px}
+.mark i{display:block;height:14px;border-radius:2px;background:#2f6b57}
+.opts{left:12px;right:12px;bottom:12px;display:grid;gap:6px;font-size:15px;font-weight:600}
+.opts span{background:#1f2f31e6;color:#fff;padding:8px 10px;border-radius:5px}
+.cert{margin-top:34px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.cert .letter{padding:26px 26px 22px;font-size:16px}
+.cert .letter h3{font:700 22px "Courier Prime","Courier New",monospace;margin-bottom:12px}
+.cert dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;margin:12px 0}
+.cert dd{margin:0;text-align:right}
+.cert .p{color:var(--soft)}
+.cert .p h3{color:var(--ink)}.cert .p p+p{margin-top:10px}
+.rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.rest ul{margin:14px 0 0;padding-left:20px}
+.rest li+li{margin-top:9px}
+.rest a{color:#7a1444}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;justify-content:center}
+#bar output{font:600 19px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+#bar button{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+#bar button:disabled{opacity:.45;cursor:default}
+@media(max-width:920px){.three,.cert,.rest{grid-template-columns:minmax(0,1fr)}.three{gap:44px}.shot{aspect-ratio:5/4}header img{height:46vh;object-position:66% 60%}}
+@media(max-width:600px){.hud{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="band"><div class="in">
+<h1>Welche Geschichte bekommt der Wald?</h1>
+<p class="lead">Entwürfe für P5-04. Fünf Fragen, je drei Varianten. Tippe an, was dir gefällt. Meine Empfehlung steht jeweils dabei.</p>
+<p class="lead"><b>Stand 31.12.2026:</b> Gewählt sind die Beförderungen (3A), sie kommen ohne Geschichte ins Spiel. Die Geschichte ist ganz ans Ende geschoben, Frage 1, 2, 4 und 5 sind offen.</p>
+<nav aria-label="Fragen"><a href="#geschichte">1 Geschichte</a><a href="#erzaehlen">2 Erzählen</a><a href="#ziele">3 Ziele</a><a href="#ende">4 Ende</a><a href="#danach">5 Danach</a></nav>
+</div></div>
+<img src="bilder/letzter.jpg" alt="Ein einziger Baum steht noch, dahinter die Fabrik und lauter Baumstümpfe">
+</header>
+
+<section class="band" id="geschichte"><div class="in">
+<h2>1. Warum holzt man alles ab?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Die Nagelfeile, der ahnungslose Chef und der letzte Baum erklären sich dort gegenseitig. Alle drei passen auch im Juli und brauchen keine geschützte Figur.</p>
+<div class="three">
+<article class="v story">
+<h3><small>Empfehlung</small>A: Das Praktikum</h3>
+<div class="letters">
+<div class="letter"><i>Anfang</i><b>Betreff: Ihr erster Tag</b>Für die Eingangshalle wird ein Baum benötigt. Werkzeug liegt bei.</div>
+<div class="letter"><i>Mitte</i><b>Betreff: Zwischenstand</b>Wir zählen 1.000 Bäume. Die Zahlen gefallen uns. Bitte weiter so.</div>
+<div class="letter"><i>Schluss</i><b>Betreff: Eingangshalle</b>Dort steht noch immer kein Baum. Wir hatten um einen gebeten.</div>
+</div>
+<p>Es liegt eine Nagelfeile bei. Du fängst klein an, wirst ständig befördert, und niemand fragt nach, weil die Zahlen so gut aussehen.</p>
+<p>Elfen bekommen Hütten, weil Angestellten eine Unterkunft zusteht.</p>
+<button class="pick" data-q="1" data-v="A">A nehmen</button>
+</article>
+<article class="v story">
+<h3><small>&nbsp;</small>B: Der Wunschzettel</h3>
+<div class="letters">
+<div class="letter"><i>Anfang</i><b>Wunsch Nr. 48.213</b>Ein Kind wünscht sich: „Alle Bäume“. Der Wunsch ist formal gültig.</div>
+<div class="letter"><i>Mitte</i><b>Rückfrage zu Nr. 48.213</b>Das Kind möchte wissen, ob es auch schneller geht.</div>
+<div class="letter"><i>Schluss</i><b>Nachtrag zu Nr. 48.213</b>„Alle Bäume“ ist ein Buch. 24 Seiten, 4,99 €.</div>
+</div>
+<p>Der Weihnachtsmann nimmt Wünsche wörtlich, und du bist der Außendienst. Die Pointe sitzt, aber zwischen Anfang und Schluss passiert wenig.</p>
+<p>Elfen bekommen Hütten, weil der Auftrag länger dauert als gedacht.</p>
+<button class="pick" data-q="1" data-v="B">B nehmen</button>
+</article>
+<article class="v story">
+<h3><small>&nbsp;</small>C: Die Wette</h3>
+<div class="letters">
+<div class="letter"><i>Anfang</i><b>Vertraulich</b>Der Chef hat gewettet, dass der Wald wegkommt. Gegen einen Hasen.</div>
+<div class="letter"><i>Mitte</i><b>Post vom Hasen</b>Sehr schön. Ich sehe von hier aus noch sehr viel Wald.</div>
+<div class="letter"><i>Schluss</i><b>Wette gewonnen</b>Der Einsatz war ein Tannenbaum. Der Hase fragt, woher er den nehmen soll.</div>
+</div>
+<p>Mit dem Osterhasen hast du einen Gegner, der stichelt. Dafür braucht er später ein eigenes Modell, sonst fehlt er.</p>
+<p>Elfen bekommen Hütten, damit sie nicht zum Hasen überlaufen.</p>
+<button class="pick" data-q="1" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band tint" id="erzaehlen"><div class="in">
+<h2>2. Wie erfährst du davon?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Du liest, wenn du willst, und fällst dabei weiter. Mit der Wahl steht auch der Humor-Ton fest (O13). Alle drei Bilder zeigen denselben Moment: Das Sägewerk läuft zum ersten Mal.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Ein Zettel am Rand</h3>
+<div class="shot"><img src="bilder/mitte_sicht.jpg" alt="Blick auf das Sägewerk" style="object-position:100% 50%"><div class="over letter" style="right:10px;top:12px;width:56%;transform:rotate(1.2deg)"><b>Betreff: Sägewerk</b>In Betrieb seit heute. Gehörschutz wurde beantragt.<br><br>[Q] Weglegen</div></div>
+<p>Er schiebt sich ins Bild, das Spiel läuft weiter. Er bleibt, bis du ihn weglegst, und hängt danach an der Tafel zum Nachlesen. Nur der erste und der letzte Brief kommen groß. Ton: trocken und amtlich.</p>
+<button class="pick" data-q="2" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Der Chef über Funk</h3>
+<div class="shot"><img src="bilder/mitte_sicht.jpg" alt="Blick auf das Sägewerk"><div class="over opts"><span>Funk, der Chef: „Es ist laut. Das heißt, es läuft.“</span></div></div>
+<p>Eine Zeile unten im Bild, erst einmal ohne Stimme. Schnell und persönlich. Wer gerade fällt, übersieht sie leicht. Ton: knapp und trocken.</p>
+<button class="pick" data-q="2" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Große Briefe</h3>
+<div class="shot"><img src="bilder/mitte_sicht.jpg" alt="Blick auf das Sägewerk" style="filter:brightness(.42)"><div class="over letter" style="inset:7% 12%"><b>Betreff: Sägewerk</b>Der Lärm wurde gemessen und für laut befunden. Gehörschutz ist beantragt. Bearbeitungszeit: sechs Wochen.<br><br>[E] Weiter</div></div>
+<p>Das Spiel hält an, du liest eine ganze Seite. Am meisten Platz für Witze. Dafür wirst du jedes Mal aus dem Fällen gerissen.</p>
+<button class="pick" data-q="2" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band" id="ziele"><div class="in">
+<h2>3. Woher weißt du, was als Nächstes dran ist?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Du hast immer zwei oder drei klare Aufgaben, und jede Beförderung ist ein kleiner Höhepunkt. Gesperrt wird bei keiner Variante etwas, der Laden bleibt offen wie heute.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Beförderungen</h3>
+<div class="shot"><img src="bilder/start_sicht.jpg" alt="Blick in den Wald mit der Nagelfeile"><div class="over hud"><strong>Stelle 2 von 7: Aushilfe</strong>✓ Handsäge kaufen<br>✓ Rodelschlitten kaufen<br>○ 25 Bäume fällen (18)</div></div>
+<div><ol class="steps">
+<li><b>Praktikum</b><span>ersten Baum fällen und verkaufen</span></li>
+<li><b>Aushilfe</b><span>Handsäge, Schlitten, 25 Bäume</span></li>
+<li><b>Fachkraft</b><span>Kettensäge, Rückewagen</span></li>
+<li><b>Vorarbeit</b><span>Sägewerk, Polter, erster Elf</span></li>
+<li><b>Teamleitung</b><span>Holz-LKW, 500 Bäume</span></li>
+<li><b>Betriebsleitung</b><span>Schreinerei, erstes Haus</span></li>
+<li><b>Vorstand</b><span>der ganze Rest vom Wald</span></li>
+</ol></div>
+<button class="pick" data-q="3" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: 24 Türchen</h3>
+<div class="shot" style="background:#5d1620"><div class="over doors"><span class="o">✓</span><span class="o">✓</span><span class="o">✓</span><span class="o">✓</span><span class="o">✓</span><span class="o">✓</span><span class="o">✓</span><span class="n">8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span></div></div>
+<p>Ein Kalender an der Zentrale, jedes Türchen ist ein Ziel. Tür 8: „Bau ein Sägewerk“. Nummer 24 ist der letzte Baum. Sehr klar und sehr weihnachtlich, das wirkt im Juli seltsam. 24 gute Ziele sind auch mehr, als das Spiel gerade hergibt.</p>
+<button class="pick" data-q="3" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Nur der Wald zählt</h3>
+<div class="shot"><img src="bilder/fabrik.jpg" alt="Die Fabrik von oben, ringsum noch Wald"><div class="over hud"><strong>Noch 1.380 Bäume</strong>Nächster Brief bei 1.000</div></div>
+<div class="mark"><div>2.000<i style="width:100%"></i></div><div>1.500<i style="width:75%"></i></div><div>1.000<i style="width:50%"></i></div><div>500<i style="width:25%"></i></div><div>100<i style="width:5%"></i></div><div>1<i style="width:3px"></i></div><p style="margin-top:8px">Bei jeder Marke kommt Post, Aufgaben gibt es keine. Du bist völlig frei. Wer nicht weiterweiß, bekommt aber auch keine Hilfe.</p></div>
+<button class="pick" data-q="3" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band dusk" id="ende"><div class="in">
+<h2>4. Was passiert beim letzten Baum?</h2>
+<p class="why"><b>Ich würde C nehmen.</b> Du fällst den letzten Baum, und dann fragt jemand nach dem einen, um den es am Anfang ging. In allen drei Varianten hören Elfen und Harvester vor dem letzten Baum auf. Der gehört dir.</p>
+<div class="three">
+<article class="v">
+<h3><small>&nbsp;</small>A: Noch einmal mit der Feile</h3>
+<div class="shot"><img src="bilder/letzter_feile.jpg" alt="Der letzte Baum, in der Hand die Nagelfeile"><div class="over hud"><strong>Baum 2.000 von 2.000</strong>Werkzeug: Nagelfeile</div></div>
+<p>Alle anderen Werkzeuge bleiben liegen. Der Kreis schließt sich, du feilst eine Viertelminute lang ganz allein. Danach ist Schluss.</p>
+<button class="pick" data-q="4" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Du entscheidest</h3>
+<div class="shot"><img src="bilder/letzter.jpg" alt="Der letzte Baum vor der Fabrik" style="object-position:75% 50%"><div class="over opts"><span>[E] Stehen lassen</span><span>[Linksklick] Fällen</span></div></div>
+<p>Zwei kurze Schlussbriefe, je nachdem. Wer ihn stehen lässt, hat einen Baum für die Eingangshalle. Beim zweiten Durchspielen gibt es noch etwas zu sehen.</p>
+<button class="pick" data-q="4" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>Empfehlung</small>C: Jetzt fehlt einer</h3>
+<div class="shot"><img src="bilder/gepflanzt.jpg" alt="Ein winziger Setzling vor der Zentrale"><div class="over opts" style="bottom:auto;top:12px"><span>Baum für die Eingangshalle. Lieferzeit: etwa zwölf Jahre.</span></div></div>
+<p>Den letzten Baum fällst du mit der Nagelfeile wie bei A. Dann kommt der Brief, und du setzt vor der Zentrale einen neuen, kniehoch. Das ist dein letzter Auftrag.</p>
+<button class="pick" data-q="4" data-v="C">C nehmen</button>
+</article>
+</div>
+<div class="cert">
+<div class="letter"><h3>Praktikumszeugnis</h3>Bestellt war ein Baum.
+<dl><dt>Dauer</dt><dd>4 Std. 12 Min.</dd><dt>Gefällte Bäume</dt><dd>2.000</dd><dt>davon bestellt</dt><dd>1</dd><dt>Gebaute Häuser</dt><dd>31</dd><dt>Verdient</dt><dd>214.300 €</dd></dl>
+Die Beförderungen konnten im System nicht gefunden werden.<br><br>Hat sich stets bemüht.</div>
+<div class="p"><h3>Ganz am Ende: dein Zeugnis</h3><p style="margin-top:10px">Das kommt bei jedem Ende, mit deinen echten Zahlen. Die im Bild sind ausgedacht. „Hat sich stets bemüht“ ist im Zeugnisdeutsch die schlechteste Note.</p><p>Bei Geschichte B wäre es ein Lieferschein, bei C ein Wettschein.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="danach"><div class="in">
+<h2>5. Und danach?</h2>
+<p class="why"><b>Ich würde B nehmen.</b> Seilbahnen und Harvester lohnen sich erst mit viel Holz. Wer am Ende die große Fabrik stehen hat, will sie auch laufen sehen.</p>
+<div class="three">
+<article class="v">
+<h3><small>&nbsp;</small>A: Feierabend</h3>
+<div class="shot"><img src="bilder/danach_leer.jpg" alt="Fabrik auf leerer Fläche mit Baumstümpfen"></div>
+<p>Du darfst dich weiter umsehen, aber es gibt kein Holz mehr. Ein neues Spiel beginnst du im Hauptmenü. Am wenigsten zu bauen.</p>
+<button class="pick" data-q="5" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>Empfehlung</small>B: Nächstes Jahr, neuer Wald</h3>
+<div class="shot"><img src="bilder/danach_neu.jpg" alt="Dieselbe Fabrik, ringsum steht wieder dichter Wald"></div>
+<p>Auf Knopfdruck steht ringsum wieder Wald. Geld, Gebäude, Fahrzeuge und Elfen bleiben. Das geht, so oft du willst. Wer nicht mag, hört nach dem Zeugnis einfach auf.</p>
+<button class="pick" data-q="5" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Baumschule</h3>
+<div class="shot"><img src="bilder/danach_reihen.jpg" alt="Die Fabrik, davor kleine Tannen in Reihen"></div>
+<p>Du pflanzt in Reihen, wartest und verkaufst Weihnachtsbäume. Schöne Idee, aber eine ganz neue Mechanik. Das wäre eine eigene Aufgabe nach dieser.</p>
+<button class="pick" data-q="5" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band tint"><div class="in rest">
+<div>
+<h2>So plane ich den Rest</h2>
+<ul>
+<li>Stehen nur noch 50 Bäume, zeigt ein Pfeil zum nächsten. Sonst suchst du auf 280 Metern Kantenlänge.</li>
+<li>Eine Beförderung bringt eine kleine Prämie. Bei den ersten beiden gibt es keine, damit der Anfang so mühsam bleibt, wie du ihn wolltest.</li>
+<li>Alte Spielstände laufen weiter. Was du schon hast, ist beim Laden abgehakt.</li>
+<li>Es bleibt bei Text. Neue Figuren, Fundsachen und Weihnachts-Deko kommen mit ihren eigenen Aufgaben.</li>
+<li>Bei zwölf Elfen reicht der Wald hochgerechnet rund vier Stunden. Bis zum Ende gespielt hat das noch niemand.</li>
+</ul>
+</div>
+<div>
+<h2>Was ich gefunden habe</h2>
+<ul>
+<li>Microsoft rät, dass man seine Ziele jederzeit nachsehen kann. Deshalb stehen sie im Bild und die Briefe an der Tafel. (<a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/109">Xbox-Richtlinie 109</a>)</li>
+<li>Texte sollen verschwinden, wenn der Spieler es will, nicht nach Zeit. (<a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/116">Xbox-Richtlinie 116</a>)</li>
+<li>Ein Putzspiel erzählt mit Kurznachrichten bei der Arbeit. Manche mögen das sehr, anderen wird es zu viel. Deshalb höchstens drei kurze Sätze. (<a href="https://en.wikipedia.org/wiki/PowerWash_Simulator">PowerWash Simulator</a>)</li>
+<li>Bei einem kurzen Grabespiel ärgert manche, dass am Ende gar nicht mehr gegraben wird. Deshalb wird hier bis zuletzt gefällt. (<a href="https://steamcommunity.com/app/3244220/discussions/0/783166115771606402/?ctp=4">Steam-Diskussion</a>)</li>
+</ul>
+<p style="margin-top:12px;color:var(--soft)">Einzelne Fundstellen aus der Suche, keine Umfrage und nicht im Volltext gelesen.</p>
+</div>
+</div></section>
+
+<div id="bar"><output id="wahl">Noch nichts gewählt</output><button id="kopieren" disabled>Auswahl kopieren</button></div>
+
+<script>
+{
+const KEY='story-p504', out=document.getElementById('wahl'), copy=document.getElementById('kopieren');
+const picks=[...document.querySelectorAll('.pick')];
+let chosen={};
+try{chosen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const text=()=>[1,2,3,4,5].filter(q=>chosen[q]).map(q=>q+chosen[q]).join('  ');
+const show=()=>{
+  for(const b of picks){const on=chosen[b.dataset.q]===b.dataset.v;b.setAttribute('aria-pressed',on);b.textContent=b.dataset.v+(on?' gewählt':' nehmen')}
+  out.textContent=text()||'Noch nichts gewählt';copy.disabled=!text();copy.textContent='Auswahl kopieren';
+};
+for(const b of picks)b.addEventListener('click',()=>{
+  const {q,v}=b.dataset;
+  if(chosen[q]===v)delete chosen[q];else chosen[q]=v;
+  try{localStorage.setItem(KEY,JSON.stringify(chosen))}catch(e){}
+  show();
+});
+copy.addEventListener('click',()=>{
+  navigator.clipboard.writeText('Story: '+text().replace(/  /g,', ')).then(()=>copy.textContent='Kopiert',()=>copy.textContent='Bitte abtippen');
+});
+show();
+}
+</script>
+</body>
+</html>
