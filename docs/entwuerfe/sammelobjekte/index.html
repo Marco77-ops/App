@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Sammelobjekte: Entwürfe</title>
+<meta name="claude:search" content="Entwürfe für Sammelobjekte in einem Low-Poly-Holzfäller-Spiel in Ego-Sicht. Vier Fragen mit je drei Varianten: was man sammelt, wie man es findet, wo man das Set ansieht und was ein volles Set bringt, gezeigt mit Bildern aus dem Spiel. Varianten antippen, unten die Auswahl kopieren. Auch: Auswahlseite, Spielentwurf, Weihnachtsschmuck.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{--red:#b51d2b;--gold:#f3c449;--pale:#fdf0c9;--ink:#26201d;--soft:#5b5049;--deep:#15484c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;line-height:1.1;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,52px)}
+h2{font-size:clamp(28px,4.2vw,38px)}
+h3{font-size:23px}
+p{margin:0}
+img{max-width:100%}
+.band{padding:clamp(36px,5vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--red);color:#fff}
+header .band{padding-block:clamp(28px,4vw,48px) 22px}
+header p{margin-top:12px;max-width:54ch;font-size:19px}
+header>img{display:block;width:100%;aspect-ratio:16/9;max-height:62vh;object-fit:cover;object-position:50% 72%}
+nav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:18px}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;color:var(--red);font-weight:600;text-decoration:none}
+.why{margin-top:12px;max-width:66ch;color:var(--soft)}
+.why b{color:var(--ink)}
+.gold{background:var(--pale)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+.v{display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;align-content:start}
+.v p{color:var(--soft)}
+.v p+p{margin-top:8px}
+.v h3 small{display:block;font:600 15px/1.5 Barlow,sans-serif;color:var(--red)}
+.shot{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:10px;background:#ccd6e2;box-shadow:0 0 0 1px #0002}
+.shot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hud{position:absolute;color:#fff;font-weight:600;font-size:15px;line-height:1.35;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 6px #000a}
+.sum{left:0;right:0;top:12%;text-align:center;font:600 40px Fredoka,sans-serif;color:var(--gold)}
+.finder{position:absolute;inset:9% 8%;border:2px solid #fff;outline:200px solid #0007;border-radius:4px}
+.finder::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff;border-radius:50%}
+.album{position:absolute;inset:7%;background:#17212dee;border-radius:8px;color:#fff;padding:10px 12px;display:grid;grid-template-rows:auto 1fr;gap:6px;font-weight:600;font-size:15px}
+.album div{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:5px;min-height:0}
+.album span{position:relative;background:#ffffff26;border-radius:5px}
+.album img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain}
+.album .no{filter:brightness(0);opacity:.55}
+.set{list-style:none;margin:34px 0 0;padding:20px 12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px;background:var(--pale);border-radius:12px;text-align:center;font-size:15px;font-weight:500}
+.set img{display:block;width:100%;max-width:112px;margin:0 auto 2px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+ol.steps li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;color:var(--soft)}
+ol.steps b{color:var(--ink)}
+.pick{min-height:48px;border:2px solid var(--ink);border-radius:24px;background:#fff;color:var(--ink);font:600 17px Barlow,sans-serif;cursor:pointer}
+.pick[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid #2a7fd6;outline-offset:2px}
+.rest{background:var(--deep);color:#fff}
+.rest .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.rest ul{margin:14px 0 0;padding-left:20px}
+.rest li+li{margin-top:9px}
+.rest a{color:var(--gold)}
+.rest p{margin-top:12px;color:#cfe0e0}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;justify-content:center}
+#bar output{font:600 19px Fredoka,sans-serif}
+#bar button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+#bar button:disabled{opacity:.45;cursor:default}
+@media(max-width:920px){.three,.rest .in{grid-template-columns:minmax(0,1fr)}.three{gap:44px}}
+@media(max-width:600px){.set{grid-template-columns:repeat(3,minmax(0,1fr))}header>img{aspect-ratio:3/2}}
+</style>
+</head>
+<body>
+<header>
+<div class="band"><div class="in">
+<h1>Was steckt im Wald?</h1>
+<p>Entwürfe für die Sammelobjekte (P3-13). Vier Fragen, je drei Varianten. <b>Gewählt: überall A</b> (E49 bis E52, Alexandros, 31.12.2026).</p>
+<nav aria-label="Fragen"><a href="#was">1 Was</a><a href="#finden">2 Finden</a><a href="#ansehen">3 Ansehen</a><a href="#bringt">4 Belohnung</a></nav>
+</div></div>
+<img src="bilder/alle.jpg" alt="Zwölf Schmuckstücke in einer Reihe im Schnee, dahinter der Wald">
+</header>
+
+<section class="band" id="was"><div class="in">
+<h2>1. Was sammelst du?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Du fällst sowieso Bäume, also steckt die Überraschung genau dort. Es braucht keine Texte und keine neue Bedienung.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Schmuck in Baumkronen</h3>
+<div class="shot"><img src="bilder/schmuck.jpg" alt="Eine Tanne mit einer roten Kugel in der Krone"></div>
+<div><p>In zwölf Bäumen hängt etwas, das dort nicht hingehört. Baum fällen, das Stück plumpst in den Schnee, einsammeln.</p><p>Das Set ist sehr weihnachtlich. Schneemann, Socke und Gurke lockern es auf.</p></div>
+<button class="pick" data-q="1" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Wunschzettel im Schnee</h3>
+<div class="shot"><img src="bilder/zettel.jpg" alt="Ein Umschlag mit rotem Siegel liegt im Schnee vor einer Tanne"></div>
+<div><p>Zwölf Briefe liegen zwischen den Bäumen. Auf jedem steht ein kurzer, absurder Wunsch.</p><p>Viel Platz für Witze. Aber zwölf Texte sind schon fast Geschichte, und die soll ja ganz ans Ende.</p></div>
+<button class="pick" data-q="1" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Waldtiere als Fotos</h3>
+<div class="shot"><img src="bilder/tiere.jpg" alt="Fuchs und Reh vor einer Tanne, durch einen Kamerasucher gesehen"><div class="finder"></div></div>
+<div><p>Du bekommst eine Kamera und fotografierst Fuchs, Reh, Hase und so weiter.</p><p>Schön, aber der größte Brocken: Die Tiere müssen laufen und wegrennen. Das passt besser zur lebhafteren Welt (P6-07).</p></div>
+<button class="pick" data-q="1" data-v="C">C nehmen</button>
+</article>
+</div>
+<ul class="set" id="set" aria-label="Die zwölf Stücke bei Variante A"></ul>
+</div></section>
+
+<section class="band gold" id="finden"><div class="in">
+<h2>2. Wie findest du es?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Du siehst beim Arbeiten etwas funkeln und gehst hin. Kein Suchen nach Plan, aber auch kein reines Glück. Gezeigt mit dem Schmuck, für Briefe ginge es genauso.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Es funkelt</h3>
+<div class="shot"><img src="bilder/glitzern.jpg" alt="In einer Tanne funkelt es hell um eine rote Kugel"></div>
+<ol class="steps">
+<li><b>Sehen</b><span>Es funkelt von Weitem, und von Nahem klingelt es leise.</span></li>
+<li><b>Fällen</b><span>Wie jeden anderen Baum. Das Stück fällt neben den Stumpf.</span></li>
+<li><b>Nehmen</b><span>Drüberlaufen genügt, wie bei Stämmen. Es braucht keinen Platz.</span></li>
+</ol>
+<button class="pick" data-q="2" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Tafel mit Hinweis</h3>
+<div class="shot"><img src="bilder/tafel.jpg" alt="Tafel an der Zentrale: Gesucht Nussknacker, hängt bei den Birken ganz im Westen"></div>
+<p>Eine zweite Tafel an der Zentrale sagt, wo ungefähr das nächste Stück hängt. Du hast immer ein Ziel. Dafür wird aus der Überraschung ein Auftrag, und oben links stehen schon genug Aufgaben.</p>
+<button class="pick" data-q="2" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Reine Überraschung</h3>
+<div class="shot"><img src="bilder/gefaellt.jpg" alt="Neben einem Baumstumpf liegt ein Nussknacker im Schnee"></div>
+<p>Von außen sieht man nichts. Irgendwann fällt beim Fällen etwas heraus. Der schönste Moment, aber das letzte Stück kann im 1.990. Baum stecken, und du kannst nichts dafür tun.</p>
+<button class="pick" data-q="2" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band" id="ansehen"><div class="in">
+<h2>3. Wo siehst du dein Set?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Du kommst ständig an der Zentrale vorbei und siehst den Baum voller werden. Und es ist der einzige Baum im Spiel, den du nicht fällst.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Am eigenen Baum</h3>
+<div class="shot"><img src="bilder/baum.jpg" alt="Kleine Tanne neben der Zentrale mit sieben Schmuckstücken" style="object-position:78% 50%"></div>
+<p>Was du findest, hängt sofort dort. Ein kleines Schild zeigt „7 von 12“. Am Anfang ist der Baum kahl. Passt am besten zum Schmuck.</p>
+<button class="pick" data-q="3" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Im Schaukasten</h3>
+<div class="shot"><img src="bilder/kasten.jpg" alt="Holzkasten mit zwölf Fächern, sieben sind gefüllt" style="object-position:82% 50%"></div>
+<p>Zwölf Fächer neben der Zentrale, was fehlt, ist ein dunkler Umriss. Sehr übersichtlich, und Briefe oder Fotos passen genauso hinein. Aus der Ferne sieht man wenig.</p>
+<button class="pick" data-q="3" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Im Album</h3>
+<div class="shot"><img src="bilder/hof_leer.jpg" alt="" style="filter:brightness(.5)"><div class="album">Album: 7 von 12<div id="album"></div></div></div>
+<p>Eine Seite im Pausenmenü, überall aufrufbar, mit Namen und Umriss. Praktisch, aber in der Welt selbst ändert sich nichts.</p>
+<button class="pick" data-q="3" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band gold" id="bringt"><div class="in">
+<h2>4. Was bringt das volle Set?</h2>
+<p class="why"><b>Ich würde A nehmen.</b> Das mickrigste Werkzeug vom Anfang kommt als das beste zurück. Das ist ein Witz und macht trotzdem Spaß beim Fällen. Das Leuchten aus C ist bei A und B immer mit dabei.</p>
+<div class="three">
+<article class="v">
+<h3><small>Empfehlung</small>A: Die goldene Nagelfeile</h3>
+<div class="shot"><img src="bilder/feile.jpg" alt="Goldene Nagelfeile in der Hand vor einer dicken Eiche"></div>
+<div><p>Ein Strich, und der Baum fällt. Auch die Eiche, die mit der Kettensäge acht Sekunden braucht und mit der rosa Feile zwei Minuten.</p><p>Sie ersetzt die Kettensäge in der Hand. Harvester und Elfen bleiben trotzdem nützlich, denn laufen und tragen musst du weiter.</p></div>
+<button class="pick" data-q="4" data-v="A">A nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>B: Ein Batzen Geld</h3>
+<div class="shot"><img src="bilder/hof_leer.jpg" alt="Blick auf die Zentrale"><div class="hud sum">+5.000 €</div></div>
+<p>Einmal 5.000 €, mit dem großen Zahltag. Einfach und früh im Spiel viel wert. Eine gut laufende Fabrik verdient das aber in rund sechs Minuten, dann merkst du es kaum.</p>
+<button class="pick" data-q="4" data-v="B">B nehmen</button>
+</article>
+<article class="v">
+<h3><small>&nbsp;</small>C: Es leuchtet, sonst nichts</h3>
+<div class="shot"><img src="bilder/lichter.jpg" alt="Der volle Baum mit bunten Lichtern in der Dämmerung" style="object-position:72% 50%"></div>
+<p>Der Stern kommt auf die Spitze, die Lichterkette geht an. Reine Freude am Ansehen, ohne Vorteil. Manchen ist das nach zwölf Funden zu wenig.</p>
+<button class="pick" data-q="4" data-v="C">C nehmen</button>
+</article>
+</div>
+</div></section>
+
+<section class="band rest"><div class="in">
+<div>
+<h2>So plane ich den Rest</h2>
+<ul>
+<li>Es sind zwölf Stücke. Das erste hängt nah an der Zentrale, damit du früh merkst, dass es sie gibt. Die übrigen verteilen sich bis an den Rand.</li>
+<li>Verloren geht nichts: Fällt ein Elf oder der Harvester so einen Baum, liegt das Stück am Stumpf und wartet auf dich.</li>
+<li>Bei jedem Fund gibt es einen Ton und eine kurze Tafel, zum Beispiel „Nussknacker, 5 von 12“. Das Spiel läuft weiter.</li>
+<li>Gesperrt ist nichts, und in die Beförderungen kommt es nicht. Wer nicht sammeln mag, lässt es.</li>
+<li>Alte Spielstände laufen weiter. Hing etwas in einem Baum, der schon gefällt ist, liegt es am Stumpf.</li>
+<li>Die Gurke ist echt: In den USA gilt sie als alter deutscher Weihnachtsbrauch. Hier kennt ihn kaum jemand.</li>
+</ul>
+</div>
+<div>
+<h2>Was ich gefunden habe</h2>
+<ul>
+<li>Ein Entwickler sagt: Heißt die Lösung nur „such halt“, hat keiner Spaß, und alle schauen im Netz nach. Deshalb funkelt es. (<a href="https://www.pcgamer.com/games/adventure/videogame-collectibles-dont-have-to-suck-argues-seasoned-dev-im-lookin-at-you-korok-seeds">PC Gamer</a>)</li>
+<li>In großen, offenen Gegenden muss etwas dem Spieler sagen, dass sich Umsehen lohnt. (<a href="https://www.gamedeveloper.com/design/how-to-make-catchy-collectibles">Game Developer</a>)</li>
+<li>Microsoft rät, Hinweise über mehr als einen Sinn zu geben. Deshalb funkelt es und klingelt. (<a href="https://learn.microsoft.com/en-gb/gaming/accessibility/xbox-accessibility-guidelines/103">Xbox-Richtlinie 103</a>)</li>
+<li>Bei einem anderen Sammelspiel wünscht sich ein Tester, dass man sieht, was noch fehlt. Deshalb zeigen Baum, Kasten und Album die Zahl. (<a href="https://www.vice.com/en/article/how-tinykin-makes-curious-players-feel-like-completionists">Vice</a>)</li>
+</ul>
+<p>Einzelne Fundstellen aus der Suche, keine Umfrage und nicht im Volltext gelesen. Das Licht auf den Bildern ist heller als im Spiel, damit man mehr erkennt.</p>
+</div>
+</div></section>
+
+<div id="bar"><output id="wahl">Noch nichts gewählt</output><button id="kopieren" disabled>Auswahl kopieren</button></div>
+
+<script>
+{
+const set=[['kugel','Kugel'],['strohstern','Strohstern'],['glocke','Glocke'],['zuckerstange','Zuckerstange'],['nussknacker','Nussknacker'],['lebkuchen','Lebkuchen'],['kerze','Kerze'],['geschenk','Geschenk'],['schneemann','Schneemann'],['socke','Socke'],['gurke','Gurke'],['spitze','Stern']];
+document.getElementById('set').innerHTML=set.map(([f,n])=>`<li><img src="bilder/teile/${f}.png" alt="">${n}</li>`).join('');
+document.getElementById('album').innerHTML=set.map(([f],i)=>`<span><img src="bilder/teile/${f}.png" alt="" class="${i<7?'':'no'}"></span>`).join('');
+const KEY='sammeln-p313', out=document.getElementById('wahl'), copy=document.getElementById('kopieren');
+const picks=[...document.querySelectorAll('.pick')];
+let chosen={};
+try{chosen=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const text=()=>[1,2,3,4].filter(q=>chosen[q]).map(q=>q+chosen[q]).join('  ');
+const show=()=>{
+  for(const b of picks){const on=chosen[b.dataset.q]===b.dataset.v;b.setAttribute('aria-pressed',on);b.textContent=b.dataset.v+(on?' gewählt':' nehmen')}
+  out.textContent=text()||'Noch nichts gewählt';copy.disabled=!text();copy.textContent='Auswahl kopieren';
+};
+for(const b of picks)b.addEventListener('click',()=>{
+  const {q,v}=b.dataset;
+  if(chosen[q]===v)delete chosen[q];else chosen[q]=v;
+  try{localStorage.setItem(KEY,JSON.stringify(chosen))}catch(e){}
+  show();
+});
+copy.addEventListener('click',()=>{
+  navigator.clipboard.writeText('Sammelobjekte: '+text().replace(/  /g,', ')).then(()=>copy.textContent='Kopiert',()=>copy.textContent='Bitte abtippen');
+});
+show();
+}
+</script>
+</body>
+</html>

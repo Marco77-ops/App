@@ -25,6 +25,7 @@ Variante und kann sie ausprobieren. Es braucht kein Internet und keinen Server.
 | `schreinerei/` | Schreinerei und Fertighaus-Werk (`P5-01`): was die Schreinerei baut, wie ein Haus entsteht, was mit dem fertigen Haus passiert, Aussehen, dazu ein Rechner | je Frage A, B und C | Schreinerei C, Hausbau A, Haus C, Aussehen A (E37 bis E40) | https://claude.ai/artifact/H1Ry62118YSArKeZJjvxHN |
 | `foerderstrecken/` | Förderstrecken zwischen Gebäuden (`P5-03`): was sie verbinden, wie man sie baut, was der LKW danach macht, Aussehen, dazu ein Rechner fürs Sägewerk | je Frage A, B und C | Verbinden B, Bauen A, LKW A, Aussehen C, neue Säge-Stufe (E41 bis E45) | https://claude.ai/artifact/3RJa5ZHJR8sWyraT5BmSGV |
 | `story/` | Story, Ziele und Ende (`P5-04`): Geschichte, Erzählen, Ziele, Ende, danach. Eine einzelne Seite ohne `*.dc.html`, die Bilder sind aus dem Spiel (`quelle/LIESMICH.md`) | je Frage A, B und C | Ziele A (E47). Die Story kommt ganz ans Ende (E48), Geschichte, Erzählen und Ende sind offen | https://claude.ai/artifact/7sBYuRMYNCD1RmoKVYAwcH |
+| `sammelobjekte/` | Sammelobjekte (`P3-13`): was man sammelt, wie man es findet, wo man es ansieht, Belohnung. Eine einzelne Seite ohne `*.dc.html`, die Bilder sind aus dem Spiel (`quelle/LIESMICH.md`) | je Frage A, B und C | überall A (E49 bis E52) | https://claude.ai/artifact/5vpPEaFKeSKWhqu1bT4h9B |
 | `vier-weichen.html` | Vier Weichen für das Konzept, eine einzelne Seite | je Weiche mehrere | noch offen (O12 bis O16) | liegt nur hier |
 
 ## Zum Lesen
